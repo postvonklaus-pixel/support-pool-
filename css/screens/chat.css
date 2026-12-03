@@ -744,11 +744,17 @@
 .pool-chat-header {
   position: relative;
 }
-.pool-search-btn {
+.pool-chat-header__actions {
   position: absolute;
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.pool-search-btn,
+.pool-sys-toggle {
   width: 30px; height: 30px;
   display: flex; align-items: center; justify-content: center;
   background: none;
@@ -759,6 +765,8 @@
   transition: color 0.15s, background 0.15s;
 }
 .pool-search-btn:hover, .pool-search-btn--active { color: var(--accent-primary); background: var(--bg-glass); }
+.pool-sys-toggle:hover { color: var(--accent-primary); background: var(--bg-glass); }
+.pool-sys-toggle--off { color: var(--text-tertiary); opacity: 0.4; }
 
 .chat-search-bar {
   display: flex;

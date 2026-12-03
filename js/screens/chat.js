@@ -21,6 +21,7 @@ let _replyTo        = null;    // { from, text } | null — pending reply contex
 let _activeBubbleId = null;    // id of bubble whose action bar is open
 let _searchQuery    = '';      // current search filter
 let _searchIsOpen   = false;   // search bar visible
+let _showSysMsgs    = (() => { try { return localStorage.getItem('nova_showSysMsgs') !== 'false'; } catch { return true; } })();
 let _novaTypingForUI    = false;  // nova typing indicator state
 let _novaPrefillContext = '';     // pre-filled context when admin replies via Zauberstab
 let _novaPendingReply   = null;   // reply-to set by Zauberstab flow
@@ -294,9 +295,14 @@ function _renderPool(cu, msgs) {
   return `
     <div class="pool-chat-header">
       <span class="pool-online-badge" id="pool-online-count">${onlineTxt}</span>
-      <button class="pool-search-btn${_searchIsOpen ? ' pool-search-btn--active' : ''}" data-action="chat:search:toggle" aria-label="Suchen" title="Nachrichten durchsuchen">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      </button>
+      <div class="pool-chat-header__actions">
+        <button class="pool-sys-toggle${_showSysMsgs ? '' : ' pool-sys-toggle--off'}" data-action="chat:sys:toggle" aria-label="Systemaktivitäten" title="${_showSysMsgs ? 'Systemaktivitäten ausblenden' : 'Systemaktivitäten einblenden'}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+        <button class="pool-search-btn${_searchIsOpen ? ' pool-search-btn--active' : ''}" data-action="chat:search:toggle" aria-label="Suchen" title="Nachrichten durchsuchen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+      </div>
     </div>
     ${searchBarHtml}
     ${pinnedHtml}
@@ -562,6 +568,7 @@ function _poolMessages() {
   let msgs = Object.entries(raw)
     .map(([id, m]) => ({ id, ...m }))
     .filter(m => m.text && (m.from || m.type === 'system'))
+    .filter(m => _showSysMsgs || m.type !== 'system')
     .sort((a, b) => (a.ts || 0) - (b.ts || 0))
     .slice(-60);
   if (_searchQuery) {
@@ -1029,6 +1036,12 @@ function _registerHandlers(cu) {
   });
 
   // ── Chat Search ──────────────────────────────────────────
+  on('chat:sys:toggle', () => {
+    _showSysMsgs = !_showSysMsgs;
+    try { localStorage.setItem('nova_showSysMsgs', _showSysMsgs); } catch {}
+    render();
+  });
+
   on('chat:search:toggle', () => {
     _searchIsOpen = !_searchIsOpen;
     if (!_searchIsOpen) _searchQuery = '';

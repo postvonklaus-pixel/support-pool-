@@ -200,7 +200,18 @@ function _vidCardCompact(v) {
         ? `<span class="badge badge--warning">⏰ ${schedLabel}</span>`
         : `<span class="badge badge--primary">R${round} · ${r1}/${r1n}</span>`;
 
-  const progBars = !isFinished ? `
+  const progBars = isFinished ? `
+    <div class="myvid-compact__prog myvid-compact__prog--done">
+      <span class="myvid-compact__prog-label">R1</span>
+      <div class="progress-bar myvid-compact__bar"><div class="progress-bar__fill progress-bar__fill--done" style="width:100%"></div></div>
+      <span class="myvid-compact__prog-val myvid-compact__prog-val--done">${r1n}/${r1n} ✓</span>
+    </div>
+    ${v.round >= 2 ? `
+    <div class="myvid-compact__prog myvid-compact__prog--done">
+      <span class="myvid-compact__prog-label">R2</span>
+      <div class="progress-bar myvid-compact__bar"><div class="progress-bar__fill progress-bar__fill--done" style="width:100%"></div></div>
+      <span class="myvid-compact__prog-val myvid-compact__prog-val--done">${R2_NEED}/${R2_NEED} ✓</span>
+    </div>` : ''}` : `
     <div class="myvid-compact__prog">
       <span class="myvid-compact__prog-label">R1</span>
       <div class="progress-bar myvid-compact__bar"><div class="progress-bar__fill" style="width:${pct1}%"></div></div>
@@ -211,7 +222,7 @@ function _vidCardCompact(v) {
       <span class="myvid-compact__prog-label">R2</span>
       <div class="progress-bar myvid-compact__bar"><div class="progress-bar__fill" style="width:${pct2}%"></div></div>
       <span class="myvid-compact__prog-val">${r2}/${R2_NEED}</span>
-    </div>` : ''}` : '';
+    </div>` : ''}`;
 
   const countdown = isExpiring
     ? `<span class="myvid-compact__countdown" data-expires="${expiresTs}">⏰ ${_renderTimeLeft(expiresTs)}</span>`

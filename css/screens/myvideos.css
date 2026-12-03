@@ -371,6 +371,15 @@
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
+.myvid-compact__prog--done .myvid-compact__prog-label,
+.myvid-compact__prog-val--done {
+  color: var(--text-tertiary);
+  opacity: 0.6;
+}
+.progress-bar__fill--done {
+  background: var(--text-tertiary);
+  opacity: 0.35;
+}
 .myvid-compact__footer {
   display: flex;
   align-items: center;
