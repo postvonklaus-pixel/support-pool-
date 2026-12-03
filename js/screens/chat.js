@@ -453,7 +453,7 @@ function _reactionsHtml(m, cu, roomKey) {
 // ── DM List ────────────────────────────────────────────────
 function _renderDMList(cu, threads) {
   const members = Object.entries(state.db.members || {})
-    .filter(([key]) => key !== cu)
+    .filter(([key, m]) => key !== cu && !m.ghost)
     .map(([key, m]) => {
       const thread = threads.find(t => t.partner === key);
       return { key, m, thread };

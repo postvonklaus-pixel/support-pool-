@@ -387,7 +387,7 @@ function _renderLeaderboardTab(cu) {
   // Members with any history — primary sort: weeklyGiven DESC, tiebreaker: stats.given DESC
   // This means: after reset all weeklyGiven=0 → order by total; during week leader rises instantly
   const members = allEntries
-    .filter(([, m]) => (m.weeklyGiven || 0) > 0 || (m.stats?.given || 0) > 0)
+    .filter(([, m]) => !m.ghost && ((m.weeklyGiven || 0) > 0 || (m.stats?.given || 0) > 0))
     .sort(([, a], [, b]) => {
       const wDiff = (b.weeklyGiven || 0) - (a.weeklyGiven || 0);
       return wDiff !== 0 ? wDiff : (b.stats?.given || 0) - (a.stats?.given || 0);
