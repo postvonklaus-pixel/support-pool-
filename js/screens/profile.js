@@ -49,7 +49,7 @@ export function render() {
 
   // Weekly leaderboard position
   const _lbEntries = Object.entries(state.db.members || {})
-    .filter(([, m]) => (m.weeklyGiven || 0) > 0 || (m.stats?.given || 0) > 0)
+    .filter(([, m]) => !m.ghost && ((m.weeklyGiven || 0) > 0 || (m.stats?.given || 0) > 0))
     .sort(([, a], [, b]) => {
       const w = (b.weeklyGiven || 0) - (a.weeklyGiven || 0);
       return w !== 0 ? w : (b.stats?.given || 0) - (a.stats?.given || 0);

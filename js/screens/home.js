@@ -295,11 +295,16 @@ function _poolPulseSection() {
 
   let topUser = null, topVal = 0;
   Object.entries(members).forEach(([k, m]) => {
+    if (m.ghost) return;
     if ((m.weeklyGiven || 0) > topVal) { topVal = m.weeklyGiven; topUser = k; }
   });
 
   const newVid = Object.values(videos)
-    .filter(v => v.postedAt && new Date(v.postedAt).toISOString().slice(0, 10) === today)
+    .filter(v => {
+      if (!v.postedAt || new Date(v.postedAt).toISOString().slice(0, 10) !== today) return false;
+      const ok = v.ownerKey || v.owner || '';
+      return !ok || !state.db.members?.[ok]?.ghost;
+    })
     .sort((a, b) => (b.postedAt || 0) - (a.postedAt || 0))[0];
 
   return `
