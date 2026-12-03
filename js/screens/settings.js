@@ -268,7 +268,7 @@ export function render() {
             <div class="settings-row-item__icon">✨</div>
             <div class="settings-row-item__body">
               <div class="settings-row-item__label">NOVA Support Pool</div>
-              <div class="settings-row-item__sub">v2.5 — Phase 2.5</div>
+              <div class="settings-row-item__sub">v3.0 — Phase 3</div>
             </div>
           </div>
           <div class="settings-group__divider"></div>
