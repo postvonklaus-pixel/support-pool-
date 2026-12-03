@@ -245,3 +245,202 @@
 }
 .expire-warn-banner__btn { flex-shrink: 0; }
 .myvid-notif-cta { margin-top: 6px; }
+
+/* ── Tab Bar ──────────────────────────────────────────────── */
+.myvid-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: var(--sp-3, 12px);
+  background: var(--bg-elevated);
+  border-radius: var(--radius-xl, 16px);
+  padding: 4px;
+}
+.myvid-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius-lg, 12px);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--weight-medium, 500);
+  cursor: pointer;
+  transition: background var(--dur-fast, 150ms), color var(--dur-fast, 150ms);
+}
+.myvid-tab--active {
+  background: var(--bg-glass, rgba(255,255,255,0.08));
+  color: var(--text-primary);
+  font-weight: var(--weight-bold, 700);
+  box-shadow: var(--shadow-sm);
+}
+.myvid-tab__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--bg-overlay, rgba(0,0,0,0.2));
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 700;
+}
+.myvid-tab__badge--unread {
+  background: var(--accent-danger, #ef4444);
+  color: #fff;
+}
+
+/* ── Filter Bar ───────────────────────────────────────────── */
+.myvid-filter-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: var(--sp-3, 12px);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.myvid-filter-bar::-webkit-scrollbar { display: none; }
+.myvid-filter-btn {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: var(--weight-medium, 500);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--dur-fast, 150ms), color var(--dur-fast, 150ms), border-color var(--dur-fast, 150ms);
+}
+.myvid-filter-btn--active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #fff;
+  font-weight: var(--weight-bold, 700);
+}
+
+/* ── Compact Video Card ───────────────────────────────────── */
+.myvid-card--compact {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.myvid-compact__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.myvid-compact__link {
+  font-size: var(--text-xs, 0.75rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+.myvid-compact__prog {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.myvid-compact__prog-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  width: 20px;
+  flex-shrink: 0;
+}
+.myvid-compact__bar {
+  flex: 1;
+  height: 5px;
+  border-radius: 99px;
+}
+.myvid-compact__prog-val {
+  font-size: 11px;
+  color: var(--text-secondary);
+  width: 36px;
+  text-align: right;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.myvid-compact__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  gap: 8px;
+}
+.myvid-compact__countdown {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-warning, #f59e0b);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.myvid-compact__actions {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+/* ── Activities Tab ───────────────────────────────────────── */
+.myvid-act-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px 8px;
+  flex-wrap: wrap;
+}
+.myvid-act-head__meta {
+  font-size: var(--text-xs, 0.75rem);
+  color: var(--text-secondary);
+}
+.myvid-act-head__meta strong {
+  color: var(--accent-primary);
+}
+.myvid-act-head__btns {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.myvid-notif-group__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+  color: var(--accent-primary);
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+/* ── Empty States ─────────────────────────────────────────── */
+.myvid-empty-filter {
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: var(--text-sm, 0.875rem);
+  padding: 32px 16px;
+}
+.myvid-empty-activities {
+  text-align: center;
+  padding: 40px 16px 24px;
+}
+.myvid-empty-activities__icon {
+  font-size: 44px;
+  margin-bottom: 10px;
+}
+.myvid-empty-activities__text {
+  color: var(--text-secondary);
+  font-size: var(--text-sm, 0.875rem);
+}
