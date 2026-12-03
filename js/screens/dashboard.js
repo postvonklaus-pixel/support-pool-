@@ -71,7 +71,9 @@ export function render() {
 
   const _allOpen = Object.values(state.db.videos || {}).filter(v => {
     if (v.status === 'done' || v.status === 'expired') return false;
-    if ((v.ownerKey || v.owner || '').toLowerCase() === myKey) return false;
+    const ownerKey = v.ownerKey || v.owner || '';
+    if (ownerKey && state.db.members?.[ownerKey]?.ghost) return false;
+    if (ownerKey.toLowerCase() === myKey) return false;
     const r1 = (v.r1Supporters || []).map(k => k.toLowerCase());
     const r2 = (v.r2Supporters || []).map(k => k.toLowerCase());
     if (r1.includes(myKey) || r2.includes(myKey)) return false;
@@ -93,7 +95,9 @@ export function render() {
   const TWO_HOURS = 2 * 60 * 60 * 1000;
   const urgentCnt = Object.values(state.db.videos || {}).filter(v => {
     if (v.status === 'done' || v.status === 'expired') return false;
-    if ((v.ownerKey || v.owner || '').toLowerCase() === myKey) return false;
+    const _uk = v.ownerKey || v.owner || '';
+    if (_uk && state.db.members?.[_uk]?.ghost) return false;
+    if (_uk.toLowerCase() === myKey) return false;
     if (!v.expiresR1 || v.expiresR1 < now || v.expiresR1 - now > TWO_HOURS) return false;
     const r1 = (v.r1Supporters || []).map(k => k.toLowerCase());
     if (r1.includes(myKey)) return false;
