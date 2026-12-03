@@ -472,6 +472,8 @@ function _openVideos(myKey) {
     if (v.status === 'done' || v.status === 'expired') return false;
     if (v.status === 'scheduled' && (v.scheduledFor || 0) > Date.now()) return false;
     if ((v.ownerKey || v.owner || '').toLowerCase() === myKey) return false;
+    const ownerKey = v.ownerKey || v.owner || '';
+    if (ownerKey && state.db.members?.[ownerKey]?.ghost) return false;
     const r1 = (v.r1Supporters || []).map(k => k.toLowerCase());
     const r2 = (v.r2Supporters || []).map(k => k.toLowerCase());
     if (r1.includes(myKey) || r2.includes(myKey)) return false;

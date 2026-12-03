@@ -142,8 +142,9 @@ function onDBUpdate(snapshot) {
     }
   }
 
-  // Auto-logout if current user was banned while online
-  if (state.currentUser && state.db.members?.[state.currentUser]?.status === 'banned') {
+  // Auto-logout if current user was banned or ghosted while online
+  const _curMember = state.db.members?.[state.currentUser];
+  if (state.currentUser && (_curMember?.status === 'banned' || _curMember?.ghost === true)) {
     logout();
     return;
   }
@@ -204,6 +205,13 @@ export async function loginAs(username, { silent = false, isNew = false } = {}) 
   }
 
   if (u.status === 'banned') {
+    if (!silent) {
+      import('./i18n.js').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
+    }
+    return false;
+  }
+
+  if (u.ghost === true) {
     if (!silent) {
       import('./i18n.js').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
     }

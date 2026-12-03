@@ -581,28 +581,39 @@ function _adminMemberRow(key, m) {
   const initials = fbDec(key).replace(/^@/, '').slice(0, 2).toUpperCase();
   const balCls   = bal > 0 ? 'pos' : bal < 0 ? 'neg' : '';
   const online   = (m.lastSeen || 0) > Date.now() - 10 * 60 * 1000;
-  const inactive = m.status === 'inactive';
+  const ghosted  = m.ghost === true;
+  const inactive = m.status === 'inactive' && !ghosted;
   const banned   = m.status === 'banned';
-  const dimmed   = inactive || banned;
+  const dimmed   = inactive || banned || ghosted;
+
+  const statusBadge = ghosted
+    ? `<span class="badge badge--ghost" style="margin-left:4px;font-size:10px">👻 unsichtbar</span>`
+    : inactive
+    ? `<span class="badge badge--warning" style="margin-left:4px;font-size:10px">${t('memberInactive') || 'inaktiv'}</span>`
+    : banned
+    ? `<span class="badge badge--danger" style="margin-left:4px;font-size:10px">🚫 gesperrt</span>`
+    : '';
+
+  const restoreTitle = ghosted ? 'Wiederherstellen' : banned ? 'Entsperren' : 'Reaktivieren';
 
   return `<div class="admin-member-row${dimmed ? ' admin-member-row--inactive' : ''}">
-    <div class="admin-member-row__av-wrap">
-      <div class="admin-member-row__av" style="background:${grad};opacity:${dimmed?'0.45':'1'}">${initials}</div>
-      ${online && !dimmed ? '<span class="admin-member-row__online"></span>' : ''}
-    </div>
-    <div class="admin-member-row__body">
-      <div class="admin-member-row__name">
-        ${esc(fbDec(m.name || key).replace(/^@/, ''))}${m.role==='admin'?' 👑':''}
-        ${inactive ? `<span class="badge badge--warning" style="margin-left:4px;font-size:10px">${t('memberInactive') || 'inaktiv'}</span>` : ''}
-        ${banned   ? `<span class="badge badge--danger"  style="margin-left:4px;font-size:10px">🚫 gesperrt</span>` : ''}
+    <div class="admin-member-row__top">
+      <div class="admin-member-row__av-wrap">
+        <div class="admin-member-row__av" style="background:${grad};opacity:${dimmed?'0.45':'1'}">${initials}</div>
+        ${online && !dimmed ? '<span class="admin-member-row__online"></span>' : ''}
       </div>
-      <div class="admin-member-row__meta">G:${m.stats?.given||0} · R:${m.stats?.received||0} · W:${m.weeklyGiven||0}</div>
+      <div class="admin-member-row__body">
+        <div class="admin-member-row__name">
+          ${esc(fbDec(m.name || key).replace(/^@/, ''))}${m.role==='admin'?' 👑':''}${statusBadge}
+        </div>
+        <div class="admin-member-row__meta">G:${m.stats?.given||0} · R:${m.stats?.received||0} · W:${m.weeklyGiven||0}</div>
+      </div>
+      <div class="admin-member-row__bal admin-member-row__bal--${balCls}">${bal > 0 ? '+' : ''}${bal}</div>
     </div>
-    <div class="admin-member-row__bal admin-member-row__bal--${balCls}">${bal > 0 ? '+' : ''}${bal}</div>
     <div class="admin-member-row__actions">
-      ${inactive || banned ? `
+      ${inactive || banned || ghosted ? `
         <button class="btn btn--ghost btn--icon btn--sm"
-          data-action="admin:member:reactivate" data-key="${esc(key)}" title="${banned ? 'Entsperren' : 'Reaktivieren'}" aria-label="Reaktivieren">
+          data-action="admin:member:reactivate" data-key="${esc(key)}" title="${restoreTitle}" aria-label="Reaktivieren">
           ✓
         </button>
         <button class="btn btn--danger btn--icon btn--sm"
@@ -628,6 +639,11 @@ function _adminMemberRow(key, m) {
         <button class="btn btn--ghost btn--icon btn--sm"
           data-action="admin:member:view-as" data-key="${esc(key)}" title="Als Mitglied anzeigen" aria-label="Ansehen">
           👁
+        </button>
+        <span class="admin-member-row__sep"></span>
+        <button class="btn btn--ghost btn--icon btn--sm"
+          data-action="admin:member:ghost" data-key="${esc(key)}" title="Unsichtbar machen" aria-label="Unsichtbar">
+          👻
         </button>
         <button class="btn btn--ghost btn--icon btn--sm"
           data-action="admin:member:ban" data-key="${esc(key)}" title="Sperren" aria-label="Sperren">
@@ -948,7 +964,19 @@ function _registerHandlers() {
     const key = el.dataset.key;
     if (!key) return;
     writeDB(`members/${key}/status`, 'active');
+    writeDB(`members/${key}/ghost`, null);
     toast(`@${key} reaktiviert`, 'success');
+    setTimeout(render, 300);
+  });
+
+  on('admin:member:ghost', async (el) => {
+    const key = el.dataset.key;
+    if (!key) return;
+    const ok = await confirm(`@${key} unsichtbar machen?`, 'Das Mitglied wird inaktiv gesetzt, verliert den Systemzugang und ist für alle anderen Mitglieder unsichtbar. Statistiken bleiben erhalten.');
+    if (!ok) return;
+    writeDB(`members/${key}/ghost`, true);
+    writeDB(`members/${key}/status`, 'inactive');
+    toast(`👻 @${key} ist jetzt unsichtbar`, 'success');
     setTimeout(render, 300);
   });
 
