@@ -594,7 +594,8 @@ function _dmThreads(cu) {
       const last    = msgs[0] || null;
       const unread  = msgs.filter(m => m.from !== cu && !m.read).length;
       return { partner, lastText: last?.text || '', lastTs: last?.ts || 0, unread };
-    });
+    })
+    .filter(th => !!state.db.members?.[th.partner]);
 }
 
 // ── Re-render messages area only (preserves input / reply bar) ──
