@@ -87,6 +87,118 @@ const HOMESCREEN = {
       '→ Confirm <strong>"Add"</strong>',
     ],
   },
+  id: {
+    ios: [
+      'Buka halaman di <strong>Safari</strong>',
+      'Ketuk ikon bagikan <strong>□↑</strong>',
+      '→ Pilih <strong>"Tambahkan ke Layar Utama"</strong>',
+      '→ Konfirmasi <strong>"Tambah"</strong>',
+    ],
+    and: [
+      'Buka halaman di <strong>Chrome</strong>',
+      'Ketuk menu <strong>⋮</strong> kanan atas',
+      '→ Pilih <strong>"Instal aplikasi"</strong> atau <strong>"Tambahkan ke Layar Utama"</strong>',
+      '→ Konfirmasi <strong>"Tambah"</strong>',
+    ],
+  },
+  it: {
+    ios: [
+      'Apri la pagina in <strong>Safari</strong>',
+      'Tocca l\'icona di condivisione <strong>□↑</strong>',
+      '→ Seleziona <strong>"Aggiungi alla schermata Home"</strong>',
+      '→ Conferma <strong>"Aggiungi"</strong>',
+    ],
+    and: [
+      'Apri la pagina in <strong>Chrome</strong>',
+      'Tocca il menu <strong>⋮</strong> in alto a destra',
+      '→ Seleziona <strong>"Installa app"</strong> o <strong>"Aggiungi alla schermata Home"</strong>',
+      '→ Conferma <strong>"Aggiungi"</strong>',
+    ],
+  },
+  es: {
+    ios: [
+      'Abre la página en <strong>Safari</strong>',
+      'Toca el icono de compartir <strong>□↑</strong>',
+      '→ Selecciona <strong>"Añadir a pantalla de inicio"</strong>',
+      '→ Confirma <strong>"Añadir"</strong>',
+    ],
+    and: [
+      'Abre la página en <strong>Chrome</strong>',
+      'Toca el menú <strong>⋮</strong> arriba a la derecha',
+      '→ Selecciona <strong>"Instalar app"</strong> o <strong>"Añadir a pantalla de inicio"</strong>',
+      '→ Confirma <strong>"Añadir"</strong>',
+    ],
+  },
+  tr: {
+    ios: [
+      '<strong>Safari</strong>\'de sayfayı aç',
+      'Paylaş simgesine <strong>□↑</strong> dokun',
+      '→ <strong>"Ana Ekrana Ekle"</strong>yi seç',
+      '→ <strong>"Ekle"</strong>yi onayla',
+    ],
+    and: [
+      '<strong>Chrome</strong>\'da sayfayı aç',
+      'Sağ üstteki menüye <strong>⋮</strong> dokun',
+      '→ <strong>"Uygulamayı yükle"</strong> veya <strong>"Ana Ekrana Ekle"</strong>yi seç',
+      '→ <strong>"Ekle"</strong>yi onayla',
+    ],
+  },
+  ar: {
+    ios: [
+      'افتح الصفحة في <strong>Safari</strong>',
+      'اضغط على أيقونة المشاركة <strong>□↑</strong>',
+      '→ اختر <strong>«إضافة إلى الشاشة الرئيسية»</strong>',
+      '→ أكّد <strong>«إضافة»</strong>',
+    ],
+    and: [
+      'افتح الصفحة في <strong>Chrome</strong>',
+      'اضغط على القائمة <strong>⋮</strong> أعلى اليمين',
+      '→ اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>',
+      '→ أكّد <strong>«إضافة»</strong>',
+    ],
+  },
+  zh: {
+    ios: [
+      '在 <strong>Safari</strong> 中打开页面',
+      '点击分享图标 <strong>□↑</strong>',
+      '→ 选择 <strong>"添加到主屏幕"</strong>',
+      '→ 确认 <strong>"添加"</strong>',
+    ],
+    and: [
+      '在 <strong>Chrome</strong> 中打开页面',
+      '点击右上角菜单 <strong>⋮</strong>',
+      '→ 选择 <strong>"安装应用"</strong> 或 <strong>"添加到主屏幕"</strong>',
+      '→ 确认 <strong>"添加"</strong>',
+    ],
+  },
+  ja: {
+    ios: [
+      '<strong>Safari</strong> でページを開く',
+      '共有ボタン <strong>□↑</strong> をタップ',
+      '→ <strong>「ホーム画面に追加」</strong>を選ぶ',
+      '→ <strong>「追加」</strong>で確認',
+    ],
+    and: [
+      '<strong>Chrome</strong> でページを開く',
+      '右上のメニュー <strong>⋮</strong> をタップ',
+      '→ <strong>「アプリをインストール」</strong>または<strong>「ホーム画面に追加」</strong>を選ぶ',
+      '→ <strong>「追加」</strong>で確認',
+    ],
+  },
+  pl: {
+    ios: [
+      'Otwórz stronę w <strong>Safari</strong>',
+      'Dotknij ikony udostępniania <strong>□↑</strong>',
+      '→ Wybierz <strong>„Dodaj do ekranu głównego"</strong>',
+      '→ Potwierdź <strong>„Dodaj"</strong>',
+    ],
+    and: [
+      'Otwórz stronę w <strong>Chrome</strong>',
+      'Dotknij menu <strong>⋮</strong> w prawym górnym rogu',
+      '→ Wybierz <strong>„Zainstaluj aplikację"</strong> lub <strong>„Dodaj do ekranu głównego"</strong>',
+      '→ Potwierdź <strong>„Dodaj"</strong>',
+    ],
+  },
 };
 
 export function render() {

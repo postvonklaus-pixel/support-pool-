@@ -163,11 +163,11 @@ function _openPostForm(cu, u, slotTs) {
 
   openModal({
     id: 'post-modal',
-    title: isQueue ? '⏰ Vormerken' : `🎬 ${t('postBtn')}`,
+    title: isQueue ? `⏰ ${(t('postSubmitQueue') || '✓ Vormerken').replace(/^✓\s*/, '')}` : `🎬 ${t('postBtn')}`,
     body: `
       <p style="color:var(--text-secondary);font-size:13px;margin-bottom:16px">
         ${isQueue
-          ? `Video wird automatisch am <strong>${_fmtDate(slotTs)}</strong> live gestellt.`
+          ? (t('schedModalBody') || 'Video wird automatisch am {time} live gestellt.').replace('{time}', `<strong>${_fmtDate(slotTs)}</strong>`)
           : t('postModalSub')}
       </p>
       <div class="input-wrap">
