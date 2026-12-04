@@ -285,8 +285,7 @@
   width: calc(100vw - 2 * var(--sp-4));
   max-width: var(--max-w);
   margin: 0 var(--sp-4) var(--sp-4);
-  max-height: 90vh;
-  max-height: 90svh; /* iOS Safari: excludes browser chrome from height calculation */
+  max-height: 90dvh; /* dvh = current dynamic viewport, correct on iOS Safari */
   background: var(--bg-elevated);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-2xl) var(--radius-2xl) var(--radius-xl) var(--radius-xl);
@@ -311,6 +310,8 @@
   overflow-y: auto;
   min-height: 0;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
 }
 .modal__title {
   font-size: var(--text-xl);
