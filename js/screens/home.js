@@ -242,8 +242,8 @@ function _videoCard(v, locked = false) {
             <span class="round-pill round-pill--r${round}">R${round}</span>
           </div>
           <div class="vc-owner">
-            <div class="feed-card__avatar feed-card__avatar--sm" style="background:${gradient}" aria-hidden="true">
-              ${owner.slice(0, 2).toUpperCase()}
+            <div class="feed-card__avatar feed-card__avatar--sm" style="background:${ownerUser?.avatar ? 'transparent' : gradient}" aria-hidden="true">
+              ${ownerUser?.avatar ? `<img src="${esc(ownerUser.avatar)}" alt="${owner.slice(0,2).toUpperCase()}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : owner.slice(0, 2).toUpperCase()}
             </div>
             <span class="vc-owner-name">${trust}${verBadge} @${esc(owner)}</span>
           </div>
@@ -442,7 +442,7 @@ function _renderLeaderboardTab(cu) {
           const badge = isVerified(state.db.members?.[m.key]) ? VERIFIED_BADGE : '';
           const s = _streak(m);
           return `<div class="lb-podium__place lb-podium__place--${orig + 1}">
-            <div class="lb-podium__avatar" style="background:${grad}">${(m.name || fbDec(m.key) || '?').slice(0,2).toUpperCase()}</div>
+            <div class="lb-podium__avatar" style="background:${state.db.members?.[m.key]?.avatar ? 'transparent' : grad}">${state.db.members?.[m.key]?.avatar ? `<img src="${esc(state.db.members[m.key].avatar)}" alt="${(m.name || fbDec(m.key) || '?').slice(0,2).toUpperCase()}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : (m.name || fbDec(m.key) || '?').slice(0,2).toUpperCase()}</div>
             <div class="lb-podium__medal">${medals[orig]}</div>
             <div class="lb-podium__name">${esc((m.name || fbDec(m.key) || '').split(' ')[0])}${badge}</div>
             ${s > 0 ? `<div class="lb-streak">🔥 ${s}</div>` : ''}
@@ -461,7 +461,7 @@ function _renderLeaderboardTab(cu) {
           const s = _streak(m);
           return `<div class="lb-row${isMe ? ' lb-row--me' : ''}">
             <div class="lb-row__rank">${i + 4}</div>
-            <div class="lb-row__avatar" style="background:${grad}">${(m.name || fbDec(m.key) || '?').slice(0,2).toUpperCase()}</div>
+            <div class="lb-row__avatar" style="background:${state.db.members?.[m.key]?.avatar ? 'transparent' : grad}">${state.db.members?.[m.key]?.avatar ? `<img src="${esc(state.db.members[m.key].avatar)}" alt="${(m.name || fbDec(m.key) || '?').slice(0,2).toUpperCase()}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : (m.name || fbDec(m.key) || '?').slice(0,2).toUpperCase()}</div>
             <div class="lb-row__name">${esc(m.name || fbDec(m.key) || '?')}${badge}${isMe ? ` <span class="lb-row__you">${t('lbYou')}</span>` : ''}${s > 0 ? ` <span class="lb-streak">🔥 ${s}</span>` : ''}</div>
             <div class="lb-row__score">${_score(m)}</div>
           </div>`;

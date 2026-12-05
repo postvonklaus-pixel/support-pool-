@@ -292,7 +292,7 @@ export function render() {
 
       <!-- ── User card ─────────────────────────────────── -->
       <div class="settings-user-card card--glass">
-        <div class="settings-user-card__avatar" style="background:${gradient}">${initial}</div>
+        <div class="settings-user-card__avatar" style="background:${u.avatar ? 'transparent' : gradient}">${u.avatar ? `<img src="${esc(u.avatar)}" alt="${initial}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : initial}</div>
         <div class="settings-user-card__info">
           <div class="settings-user-card__name">${esc(u.name || fbDec(cu) || '–')}</div>
           <div class="settings-user-card__handle">@${esc(fbDec(cu) || '–')}</div>

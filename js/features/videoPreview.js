@@ -57,7 +57,7 @@ export function openVideoPreview(vidId) {
 
       <div class="vpm-info">
         <div class="vpm-owner">
-          <div class="vpm-avatar" style="background:${gradient}">${owner.slice(0,2).toUpperCase()}</div>
+          <div class="vpm-avatar" style="background:${ownerData.avatar ? 'transparent' : gradient}">${ownerData.avatar ? `<img src="${esc(ownerData.avatar)}" alt="${owner.slice(0,2).toUpperCase()}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : owner.slice(0,2).toUpperCase()}</div>
           <span class="vpm-owner-name">${trust}${verBadge} @${esc(owner)}</span>
           <span class="round-pill round-pill--r${round}" style="margin-left:auto">R${round}</span>
         </div>

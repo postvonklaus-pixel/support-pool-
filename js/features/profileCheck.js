@@ -69,10 +69,11 @@ function _renderModal() {
 
   const verified = isVerified(u);
   const gradient = `linear-gradient(135deg,#7c3aed,#06b6d4)`;
+  const profileInit = esc((cu || '?').slice(0, 2).toUpperCase());
   const avatarHeader = `
     <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:14px;border-radius:14px;background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.18)">
-      <div style="width:52px;height:52px;border-radius:50%;background:${gradient};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;flex-shrink:0;border:2px solid rgba(255,255,255,0.15)">
-        ${esc((cu || '?').slice(0, 2).toUpperCase())}
+      <div style="width:52px;height:52px;border-radius:50%;background:${u.avatar ? 'transparent' : gradient};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;flex-shrink:0;border:2px solid rgba(255,255,255,0.15);overflow:hidden">
+        ${u.avatar ? `<img src="${esc(u.avatar)}" alt="${profileInit}" style="width:100%;height:100%;object-fit:cover;display:block">` : profileInit}
       </div>
       <div>
         <div style="font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px">

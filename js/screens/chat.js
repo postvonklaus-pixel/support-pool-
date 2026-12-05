@@ -415,7 +415,7 @@ function _poolBubble(m, cu, { roomKey = '' } = {}) {
 
   return `
     <div class="bubble-row ${isMe ? 'bubble-row--me' : ''}">
-      ${!isMe ? `<div class="bubble-avatar" style="background:${grad}" title="@${esc(fromDec)}">${initials}</div>` : ''}
+      ${!isMe ? `<div class="bubble-avatar" style="background:${u.avatar ? 'transparent' : grad}" title="@${esc(fromDec)}">${u.avatar ? `<img src="${esc(u.avatar)}" alt="${initials}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : initials}</div>` : ''}
       <div class="bubble-col">
         ${!isMe ? `<div class="bubble-meta"><span class="bubble-username">@${esc(name)}</span>${(() => {
           const senderRole = state.db.members?.[m.from]?.role;
@@ -487,7 +487,7 @@ function _renderDMList(cu, threads) {
 
         return `<button class="dm-row" data-action="chat:dm:open" data-partner="${esc(key)}">
           <div class="dm-row__avatar-wrap">
-            <div class="dm-row__avatar" style="background:${grad}">${initials}</div>
+            <div class="dm-row__avatar" style="background:${m.avatar ? 'transparent' : grad}">${m.avatar ? `<img src="${esc(m.avatar)}" alt="${initials}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : initials}</div>
             ${online ? '<span class="dm-row__online"></span>' : ''}
           </div>
           <div class="dm-row__body">
@@ -529,7 +529,7 @@ function _renderDMThread(el, cu, partner) {
         <button class="chat-back-btn" data-action="chat:dm:back" aria-label="Zurück">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
-        <div class="dm-header-avatar" style="background:${grad}">${partner.slice(0,2).toUpperCase()}</div>
+        <div class="dm-header-avatar" style="background:${u.avatar ? 'transparent' : grad}">${u.avatar ? `<img src="${esc(u.avatar)}" alt="${partner.slice(0,2).toUpperCase()}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : partner.slice(0,2).toUpperCase()}</div>
         <div class="dm-header-name">@${esc(name)}</div>
         ${u.online ? `<span class="dm-header-online">● ${(t('online') || 'online').toLowerCase()}</span>` : ''}
       </div>

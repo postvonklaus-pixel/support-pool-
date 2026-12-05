@@ -268,9 +268,11 @@ function _renderAnalytics() {
   const topUsersHTML = a.topUsers.length ? a.topUsers.map((m, i) => {
     const medals = ['🥇','🥈','🥉','4.','5.'];
     const grad = avatarGradient(m.name || '?');
+    const anMember = state.db.members?.[m.name];
+    const anInit = (m.name||'?').slice(0,2).toUpperCase();
     return `<div class="an-row">
       <span class="an-medal">${medals[i]}</span>
-      <div class="an-av" style="background:${grad}">${(m.name||'?').slice(0,2).toUpperCase()}</div>
+      <div class="an-av" style="background:${anMember?.avatar ? 'transparent' : grad}">${anMember?.avatar ? `<img src="${esc(anMember.avatar)}" alt="${anInit}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : anInit}</div>
       <span class="an-name">${esc(m.name||'?')}</span>
       <span class="an-val">${m.weeklyGiven||0}</span>
     </div>`;
@@ -280,9 +282,10 @@ function _renderAnalytics() {
     const ownerRaw = v.ownerKey || v.owner || '?';
     const owner    = fbDec(ownerRaw).replace(/^@/, '');
     const grad = avatarGradient(ownerRaw);
+    const anVidMember = state.db.members?.[ownerRaw];
     const pct = Math.min(100, Math.round(v.suppCount / (v.r1Need || 10) * 100));
     return `<div class="an-row">
-      <div class="an-av" style="background:${grad}">${owner.slice(0,2).toUpperCase()}</div>
+      <div class="an-av" style="background:${anVidMember?.avatar ? 'transparent' : grad}">${anVidMember?.avatar ? `<img src="${esc(anVidMember.avatar)}" alt="${owner.slice(0,2).toUpperCase()}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : owner.slice(0,2).toUpperCase()}</div>
       <div class="an-row__body">
         <span class="an-name">@${esc(owner)}</span>
         <div class="admin-vid-prog"><div class="admin-vid-prog__bar"><div style="width:${pct}%"></div></div><span>${v.suppCount}/${v.r1Need||10}</span></div>
@@ -418,9 +421,11 @@ function _renderOverview() {
         ${topThisWeek.map((m, i) => {
           const medals = ['🥇','🥈','🥉'];
           const grad = avatarGradient(m.name || '?');
+          const ovMember = state.db.members?.[m.name];
+          const ovInit = (m.name||'?').slice(0,2).toUpperCase();
           return `<div class="admin-mini-row">
             <span>${medals[i]}</span>
-            <div class="admin-mini-avatar" style="background:${grad}">${(m.name||'?').slice(0,2).toUpperCase()}</div>
+            <div class="admin-mini-avatar" style="background:${ovMember?.avatar ? 'transparent' : grad}">${ovMember?.avatar ? `<img src="${esc(ovMember.avatar)}" alt="${ovInit}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : ovInit}</div>
             <span class="admin-mini-name">${esc(m.name||'?')}</span>
             <span class="admin-mini-score">${m.weeklyGiven||0}</span>
           </div>`;
@@ -599,7 +604,7 @@ function _adminMemberRow(key, m) {
   return `<div class="admin-member-row${dimmed ? ' admin-member-row--inactive' : ''}">
     <div class="admin-member-row__top">
       <div class="admin-member-row__av-wrap">
-        <div class="admin-member-row__av" style="background:${grad};opacity:${dimmed?'0.45':'1'}">${initials}</div>
+        <div class="admin-member-row__av" style="background:${m.avatar ? 'transparent' : grad};opacity:${dimmed?'0.45':'1'}">${m.avatar ? `<img src="${esc(m.avatar)}" alt="${initials}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : initials}</div>
         ${online && !dimmed ? '<span class="admin-member-row__online"></span>' : ''}
       </div>
       <div class="admin-member-row__body">
@@ -684,9 +689,10 @@ function _renderVideos() {
       const status  = v.status || 'open';
       const round   = v.round || 1;
       const grad    = avatarGradient(ownerRaw);
+      const vidMember = state.db.members?.[ownerRaw];
 
       return `<div class="admin-vid-row">
-        <div class="admin-vid-row__av" style="background:${grad}">${owner.slice(0,2).toUpperCase()}</div>
+        <div class="admin-vid-row__av" style="background:${vidMember?.avatar ? 'transparent' : grad}">${vidMember?.avatar ? `<img src="${esc(vidMember.avatar)}" alt="${owner.slice(0,2).toUpperCase()}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : owner.slice(0,2).toUpperCase()}</div>
         <div class="admin-vid-row__body">
           <div class="admin-vid-row__owner">@${esc(owner)} <span class="round-pill round-pill--r${round}">R${round}</span></div>
           <div class="admin-vid-row__link">${esc(link.replace(/^https?:\/\/(www\.)?/,'').slice(0,36))}</div>
