@@ -310,27 +310,28 @@ export async function drawStoryCanvas() {
     { v: String(memberDays),                   l: t('streakDays') || 'Tage im Pool' },
     { v: activeLast7 + '/7',                   l: t('storyActive')|| 'Aktiv (7 Tage)' },
   ];
+  // Template box centres (measured: 1215/1545 were the bottom edges, centres are ~125px higher)
   const boxCenters = [
-    { x: 265, y: 1215 }, { x: 815, y: 1215 },
-    { x: 265, y: 1545 }, { x: 815, y: 1545 },
+    { x: 265, y: 1090 }, { x: 815, y: 1090 },
+    { x: 265, y: 1420 }, { x: 815, y: 1420 },
   ];
 
   statsData.forEach((s, i) => {
     const { x: bcx, y: bcy } = boxCenters[i];
 
-    // Label — top of box, just under template icon (~bcy-80)
+    // Label — upper portion of box, just below the template icon
     ctx.font = '500 28px Inter, Arial, sans-serif';
     ctx.fillStyle = '#CCCCCC';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(s.l, bcx, bcy - 78);
+    ctx.fillText(s.l, bcx, bcy - 52);
 
-    // Gold value — center-lower area of box (~bcy+18)
+    // Gold value — lower portion of box, visually centred
     ctx.save();
     ctx.font = 'bold 108px Inter, Arial, sans-serif';
     ctx.fillStyle = '#FFD700';
     ctx.shadowColor = 'rgba(212,175,55,0.75)'; ctx.shadowBlur = 24;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(s.v, bcx, bcy + 18);
+    ctx.fillText(s.v, bcx, bcy + 32);
     ctx.restore();
   });
 
