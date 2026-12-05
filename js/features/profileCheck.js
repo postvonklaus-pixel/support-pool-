@@ -209,193 +209,136 @@ export async function drawStoryCanvas() {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  // Load background photo
+  // ── BACKGROUND (black-gold template) ────────────────────────
   await new Promise((resolve) => {
     const img = new Image();
-    img.crossOrigin = 'anonymous';
     img.onload = () => { ctx.drawImage(img, 0, 0, W, H); resolve(); };
-    img.onerror = () => { ctx.fillStyle = '#010008'; ctx.fillRect(0, 0, W, H); resolve(); };
-    img.src = '/assets/story-bg.jpg';
+    img.onerror = () => { ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H); resolve(); };
+    img.src = '/assets/story-bg-gold.webp';
   });
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  // ── BANNER PILL ─────────────────────────────────────────────
-  const banW = 800, banH = 76, banX = (W - banW) / 2, banY = 96;
-  // Glow behind pill
-  ctx.save();
-  ctx.shadowColor = 'rgba(167,139,250,0.55)'; ctx.shadowBlur = 32;
-  _rrect(ctx, banX, banY - banH/2, banW, banH, 38);
-  ctx.fillStyle = 'rgba(0,0,0,0.01)'; ctx.fill();
-  ctx.restore();
-  // Glass fill
-  _rrect(ctx, banX, banY - banH/2, banW, banH, 38);
-  const banFill = ctx.createLinearGradient(banX, banY - banH/2, banX, banY + banH/2);
-  banFill.addColorStop(0, 'rgba(255,255,255,0.22)');
-  banFill.addColorStop(0.4, 'rgba(255,255,255,0.12)');
-  banFill.addColorStop(1, 'rgba(20,5,60,0.72)');
-  ctx.fillStyle = banFill; ctx.fill();
-  // Border
-  _rrect(ctx, banX, banY - banH/2, banW, banH, 38);
-  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2; ctx.stroke();
-  // Inner top shine
-  ctx.save(); _rrect(ctx, banX, banY - banH/2, banW, banH, 38); ctx.clip();
-  const bSh = ctx.createLinearGradient(banX, banY - banH/2, banX, banY);
-  bSh.addColorStop(0, 'rgba(255,255,255,0.30)'); bSh.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = bSh; ctx.fillRect(banX, banY - banH/2, banW, banH/2); ctx.restore();
-  // Text
-  ctx.font = 'bold 34px Inter, Arial, sans-serif';
-  ctx.fillStyle = '#ffffff';
-  ctx.shadowColor = 'rgba(200,170,255,0.90)'; ctx.shadowBlur = 14;
-  ctx.fillText('⭐  NOVA SUPPORT POOL  ⭐', W/2, banY);
-  ctx.shadowBlur = 0;
+  // ── AVATAR (cx=540, cy=630, r=185 — matches template circle) ─
+  const cx = W / 2, cy = 630, avR = 185;
 
-  // ── AVATAR ──────────────────────────────────────────────────
-  const cx = W/2, cy = 520, avR = 160;
-
-  // Outer glow rings
-  for (const [rr, rw, ra] of [[avR+12, 3.5, 0.65], [avR+28, 1.5, 0.30], [avR+52, 1, 0.14]]) {
-    ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI*2);
-    ctx.strokeStyle = `rgba(200,170,255,${ra})`; ctx.lineWidth = rw; ctx.stroke();
+  // Gold outer rings
+  for (const [rr, rw, ra] of [[avR + 10, 4, 0.90], [avR + 26, 1.5, 0.40]]) {
+    ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(212,175,55,${ra})`; ctx.lineWidth = rw; ctx.stroke();
   }
 
-  // Avatar fill
-  ctx.beginPath(); ctx.arc(cx, cy, avR, 0, Math.PI*2);
-  const avG = ctx.createLinearGradient(cx - avR, cy - avR, cx + avR, cy + avR);
-  avG.addColorStop(0, '#a855f7'); avG.addColorStop(0.45, '#7c3aed'); avG.addColorStop(1, '#2563eb');
-  ctx.fillStyle = avG; ctx.fill();
-  ctx.strokeStyle = 'rgba(235,220,255,0.38)'; ctx.lineWidth = 3.5; ctx.stroke();
+  if (u.avatar) {
+    // Draw uploaded photo inside clipped circle
+    await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, avR, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(img, cx - avR, cy - avR, avR * 2, avR * 2);
+        ctx.restore();
+        resolve();
+      };
+      img.onerror = () => resolve();
+      img.src = u.avatar;
+    });
+  } else {
+    // Gradient sphere with initials
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, avR, 0, Math.PI * 2);
+    const avG = ctx.createLinearGradient(cx - avR, cy - avR, cx + avR, cy + avR);
+    avG.addColorStop(0, '#a78bfa'); avG.addColorStop(0.5, '#7c3aed'); avG.addColorStop(1, '#2563eb');
+    ctx.fillStyle = avG; ctx.fill();
+    // 3D sphere shading
+    ctx.beginPath(); ctx.arc(cx, cy, avR, 0, Math.PI * 2); ctx.clip();
+    const sHi = ctx.createRadialGradient(cx - avR * 0.42, cy - avR * 0.45, 0, cx - avR * 0.42, cy - avR * 0.45, avR * 1.1);
+    sHi.addColorStop(0, 'rgba(255,255,255,0.55)'); sHi.addColorStop(0.3, 'rgba(255,255,255,0.18)'); sHi.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sHi; ctx.fillRect(cx - avR, cy - avR, avR * 2, avR * 2);
+    ctx.restore();
+    // Initials
+    ctx.font = 'bold 115px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 20;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText((cu || '?').slice(0, 2).toUpperCase(), cx, cy);
+    ctx.shadowBlur = 0;
+  }
 
-  // 3D sphere shading
-  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, avR, 0, Math.PI*2); ctx.clip();
-  const sHi = ctx.createRadialGradient(cx - avR*0.42, cy - avR*0.45, 0, cx - avR*0.42, cy - avR*0.45, avR*1.1);
-  sHi.addColorStop(0, 'rgba(255,255,255,0.60)'); sHi.addColorStop(0.3, 'rgba(255,255,255,0.20)'); sHi.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = sHi; ctx.fillRect(cx - avR, cy - avR, avR*2, avR*2);
-  const sSh = ctx.createRadialGradient(cx + avR*0.45, cy + avR*0.42, 0, cx + avR*0.45, cy + avR*0.42, avR);
-  sSh.addColorStop(0, 'rgba(0,0,50,0.60)'); sSh.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = sSh; ctx.fillRect(cx - avR, cy - avR, avR*2, avR*2);
-  ctx.restore();
+  // Gold border ring drawn on top of photo for clean edge
+  ctx.beginPath(); ctx.arc(cx, cy, avR, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(212,175,55,0.75)'; ctx.lineWidth = 4; ctx.stroke();
 
-  // Crown
-  if (verified) { ctx.font = '85px serif'; ctx.textBaseline = 'middle'; ctx.fillText('👑', cx, cy - avR - 44); }
-
-  // Initials
-  ctx.font = 'bold 115px Inter, Arial, sans-serif';
-  ctx.fillStyle = '#ffffff';
-  ctx.shadowColor = 'rgba(0,0,0,0.60)'; ctx.shadowBlur = 22;
-  ctx.textBaseline = 'middle';
-  ctx.fillText((cu || '?').slice(0, 2).toUpperCase(), cx, cy);
-  ctx.shadowBlur = 0;
+  // Crown (verified) — template already has one but we reinforce it
+  if (verified) {
+    ctx.font = '80px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('👑', cx, cy - avR - 48);
+  }
 
   // ── USERNAME ────────────────────────────────────────────────
-  const nameY = 920;
-  ctx.font = 'bold 66px Inter, Arial, sans-serif';
-  ctx.fillStyle = '#ffffff';
-  ctx.textBaseline = 'middle';
-  ctx.shadowColor = 'rgba(255,255,255,0.85)'; ctx.shadowBlur = 22;
+  const nameY = cy + avR + 68; // ~883
+  ctx.font = 'bold 62px Inter, Arial, sans-serif';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,0,0,0.90)'; ctx.shadowBlur = 18;
   const uname = '@' + (u.name || fbDec(cu) || '');
   ctx.fillText(uname, cx, nameY);
   ctx.shadowBlur = 0;
 
-  // Verified badge
+  // Verified tick next to username
   if (verified) {
     const tw = ctx.measureText(uname).width;
-    const bx2 = cx + tw/2 + 42, by2 = nameY;
+    const bx2 = cx + tw / 2 + 38, by2 = nameY;
     ctx.save();
-    ctx.shadowColor = 'rgba(59,130,246,0.90)'; ctx.shadowBlur = 14;
-    ctx.beginPath(); ctx.arc(bx2, by2, 24, 0, Math.PI*2);
+    ctx.shadowColor = 'rgba(59,130,246,0.85)'; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(bx2, by2, 22, 0, Math.PI * 2);
     ctx.fillStyle = '#3b82f6'; ctx.fill();
     ctx.restore();
-    ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 3.5;
-    ctx.beginPath(); ctx.moveTo(bx2 - 11, by2 + 2); ctx.lineTo(bx2 - 2, by2 + 12); ctx.lineTo(bx2 + 13, by2 - 9); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(bx2 - 10, by2 + 2); ctx.lineTo(bx2 - 2, by2 + 11); ctx.lineTo(bx2 + 12, by2 - 8); ctx.stroke();
   }
 
-  // ── SUBTITLES ────────────────────────────────────────────────
-  ctx.font = '600 38px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(196,181,253,0.96)';
-  ctx.shadowColor = 'rgba(124,58,237,0.65)'; ctx.shadowBlur = 12;
-  ctx.fillText('NOVA Support Pool', cx, 1008);
-  ctx.shadowBlur = 0;
-
-  ctx.font = '400 28px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.42)';
-  ctx.fillText('novapool.official · TikTok Community', cx, 1058);
-
-  // Divider
-  const divY = 1118;
-  const divG = ctx.createLinearGradient(cx - 410, divY, cx + 410, divY);
-  divG.addColorStop(0, 'rgba(196,181,253,0)'); divG.addColorStop(0.5, 'rgba(196,181,253,0.85)'); divG.addColorStop(1, 'rgba(196,181,253,0)');
-  ctx.strokeStyle = divG; ctx.lineWidth = 1.8;
-  ctx.beginPath(); ctx.moveTo(cx - 410, divY); ctx.lineTo(cx + 410, divY); ctx.stroke();
-
-  // ── STAT CARDS ───────────────────────────────────────────────
+  // ── STAT VALUES (positioned inside template boxes) ───────────
+  // Template box centers measured from NOVA_Template_final_komprimiert.webp (1080×1920):
+  //   Top-left  (♥  Gegeben):  x=265, y=1215
+  //   Top-right (+  Guthaben): x=815, y=1215
+  //   Bot-left  (📅 Tage):    x=265, y=1545
+  //   Bot-right (🔥 Aktiv):   x=815, y=1545
   const statsData = [
-    { v: String(given),                       l: t('given') || 'Gegeben' },
-    { v: (bal >= 0 ? '+' : '') + String(bal), l: t('balance') || 'Guthaben' },
-    { v: String(memberDays),                  l: t('streakDays') },
-    { v: activeLast7 + '/7',                  l: t('storyActive') },
+    { v: String(given),                        l: t('given')      || 'Gegeben'  },
+    { v: (bal >= 0 ? '+' : '') + String(bal),  l: t('balance')    || 'Guthaben' },
+    { v: String(memberDays),                   l: t('streakDays') || 'Tage im Pool' },
+    { v: activeLast7 + '/7',                   l: t('storyActive')|| 'Aktiv (7 Tage)' },
+  ];
+  const boxCenters = [
+    { x: 265, y: 1215 }, { x: 815, y: 1215 },
+    { x: 265, y: 1545 }, { x: 815, y: 1545 },
   ];
 
-  const cW = 474, cH = 268, gap = 48;
-  const startX = (W - (2*cW + gap)) / 2;
-  const startY = 1148;
-
   statsData.forEach((s, i) => {
-    const col = i % 2, row = Math.floor(i / 2);
-    const bx = startX + col*(cW + gap), by = startY + row*(cH + gap);
-    const bcx = bx + cW/2, bcy = by + cH/2;
+    const { x: bcx, y: bcy } = boxCenters[i];
 
-    // Glow shadow
+    // Gold value
     ctx.save();
-    ctx.shadowColor = 'rgba(109,40,217,0.55)'; ctx.shadowBlur = 38; ctx.shadowOffsetY = 16;
-    _rrect(ctx, bx, by + 14, cW, cH, 24); ctx.fillStyle = 'rgba(45,20,90,0.01)'; ctx.fill();
+    ctx.font = 'bold 108px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#FFD700';
+    ctx.shadowColor = 'rgba(212,175,55,0.75)'; ctx.shadowBlur = 24;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(s.v, bcx, bcy - 22);
     ctx.restore();
 
-    // Glass body
-    _rrect(ctx, bx, by, cW, cH, 24);
-    const cF = ctx.createLinearGradient(bx, by, bx + cW, by + cH);
-    cF.addColorStop(0, 'rgba(65,20,140,0.82)');
-    cF.addColorStop(0.5, 'rgba(30,8,72,0.88)');
-    cF.addColorStop(1, 'rgba(15,20,75,0.80)');
-    ctx.fillStyle = cF; ctx.fill();
-
-    // Gradient border
-    _rrect(ctx, bx, by, cW, cH, 24);
-    const bord = ctx.createLinearGradient(bx, by, bx + cW, by + cH);
-    bord.addColorStop(0,    'rgba(120,180,255,0.70)');
-    bord.addColorStop(0.35, 'rgba(196,181,253,0.80)');
-    bord.addColorStop(0.65, 'rgba(100,160,255,0.35)');
-    bord.addColorStop(1,    'rgba(55,18,120,0.12)');
-    ctx.strokeStyle = bord; ctx.lineWidth = 2; ctx.stroke();
-
-    // Top rim shine
-    ctx.save(); _rrect(ctx, bx, by, cW, cH, 24); ctx.clip();
-    const rim = ctx.createLinearGradient(bx, by, bx, by + 58);
-    rim.addColorStop(0, 'rgba(255,255,255,0.26)'); rim.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = rim; ctx.fillRect(bx, by, cW, 58); ctx.restore();
-
-    // Value
-    ctx.save();
-    ctx.shadowColor = 'rgba(167,139,250,0.80)'; ctx.shadowBlur = 22;
-    const valG = ctx.createLinearGradient(bx, by, bx + cW, by + cH);
-    valG.addColorStop(0, '#c4b5fd'); valG.addColorStop(0.5, '#a78bfa'); valG.addColorStop(1, '#60a5fa');
-    ctx.font = 'bold 104px Inter, Arial, sans-serif';
-    ctx.fillStyle = valG; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(s.v, bcx, bcy - 14); ctx.restore();
-
-    // Label
-    ctx.font = '600 32px Inter, Arial, sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    // Light-grey label
+    ctx.font = '500 30px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#CCCCCC';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(s.l, bcx, bcy + 66);
   });
 
-  // ── FOOTER ───────────────────────────────────────────────────
-  ctx.font = '400 27px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  // ── FOOTER — metallic gold, above template's autosocial.cc ───
+  ctx.font = '400 26px Inter, Arial, sans-serif';
+  ctx.fillStyle = 'rgba(212,175,55,0.70)';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('✦  novapool.official  ·  TikTok Community  ✦', W/2, H - 90);
+  ctx.fillText('novapool.official  ·  TikTok Community', W / 2, H - 142);
 }
 
 export async function downloadStoryCard() {
