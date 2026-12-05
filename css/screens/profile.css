@@ -114,6 +114,26 @@
   opacity: 0.85;
 }
 
+/* Delete avatar badge (top-right) — only rendered when avatar exists */
+.profile-avatar-del {
+  position: absolute;
+  top: -2px; right: -2px;
+  width: 22px; height: 22px;
+  background: var(--accent-danger, #ef4444);
+  border: none;
+  border-radius: var(--radius-full);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #fff;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  z-index: 3;
+  line-height: 1;
+  padding: 0;
+  transition: transform var(--duration-fast), background var(--duration-fast);
+}
+.profile-avatar-del:hover { transform: scale(1.1); background: #dc2626; }
+.profile-avatar-del:active { transform: scale(0.95); }
+
 /* Camera edit badge (bottom-left, mirroring rank badge on bottom-right) */
 .profile-avatar-cam {
   position: absolute;

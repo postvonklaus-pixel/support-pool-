@@ -81,6 +81,7 @@ export function render() {
           </div>
           <div class="profile-rank-badge" title="${rank.label}">${rank.icon}</div>
           <div class="profile-avatar-cam" aria-label="${t('editPhoto') || 'Foto ändern'}">📷</div>
+          ${avatarSrc ? `<button class="profile-avatar-del" data-action="profile:avatar:delete" aria-label="${t('avatarDelete') || 'Foto entfernen'}" title="${t('avatarDelete') || 'Foto entfernen'}">✕</button>` : ''}
         </div>
         <div class="profile-name">${esc(u.name || fbDec(cu))}${isVerified(u) ? '<span class="verified-badge verified-badge--lg" title="Verifiziert" aria-label="Verifiziert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3b82f6"/><polyline points="7 12 10.5 15.5 17 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : ''}</div>
         <div class="profile-handle">@${esc(fbDec(cu))}</div>
@@ -266,7 +267,8 @@ function _registerHandlers() {
     });
   });
 
-  on('profile:avatar:pick', _pickAvatar);
+  on('profile:avatar:pick',   _pickAvatar);
+  on('profile:avatar:delete', _deleteAvatar);
 }
 
 // ── Avatar upload ─────────────────────────────────────────
@@ -316,6 +318,44 @@ async function _onAvatarPicked(e) {
   } catch (err) {
     console.error('[avatar] upload failed', err);
     toast(t('avatarError') || 'Fehler beim Speichern', 'error');
+  }
+}
+
+async function _deleteAvatar() {
+  const cu = state.currentUser;
+  if (!cu) return;
+  try {
+    await writeDB(`members/${cu}/avatar`, null);
+
+    // Revert profile hero avatar to gradient+initials
+    const avatarEl = document.querySelector('#screen-profile .profile-avatar');
+    if (avatarEl) {
+      const u    = state.db.members?.[cu] || {};
+      const name = u.name || fbDec(cu) || '?';
+      import('../utils.js').then(({ avatarGradient }) => {
+        avatarEl.style.background = avatarGradient(cu);
+        avatarEl.innerHTML = name.slice(0, 2).toUpperCase();
+      });
+    }
+    // Hide delete button, it re-appears only after re-render with new avatar
+    document.querySelector('#screen-profile .profile-avatar-del')?.remove();
+
+    // Revert header chip
+    const headerAvatar = document.getElementById('header-avatar');
+    if (headerAvatar) {
+      const u    = state.db.members?.[cu] || {};
+      const name = u.name || fbDec(cu) || '?';
+      import('../utils.js').then(({ avatarGradient }) => {
+        headerAvatar.style.cssText = '';
+        headerAvatar.textContent = name.slice(0, 2).toUpperCase();
+        headerAvatar.style.background = avatarGradient(cu);
+      });
+    }
+
+    toast(t('avatarDeleted') || 'Profilbild entfernt', 'success');
+  } catch (err) {
+    console.error('[avatar] delete failed', err);
+    toast(t('avatarError') || 'Fehler', 'error');
   }
 }
 
