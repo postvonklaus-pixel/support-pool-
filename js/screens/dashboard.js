@@ -115,8 +115,14 @@ export function render() {
   const delay       = (n) => `style="animation-delay:${n * 50}ms"`;
 
   el.innerHTML = `
-    <div class="page-header">
+    <div class="page-header page-header--flex">
       <div class="page-header__title">Dashboard</div>
+      <button class="story-btn" data-action="dash:story" aria-label="Story Card erstellen">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFD700" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        <span class="story-btn__text">Story</span>
+      </button>
     </div>
     <div class="dash-scroll">
 

@@ -149,6 +149,38 @@
 #screen-dashboard { overflow: hidden; padding-bottom: 0; }
 #screen-dashboard .page-header { padding-top: 6px; padding-bottom: 2px; }
 
+/* Dashboard header with Story button */
+.page-header--flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 4px;
+}
+
+.story-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #111111;
+  border: 1px solid #D4AF37;
+  border-radius: 20px;
+  padding: 6px 13px 6px 10px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 0 8px rgba(212,175,55,0.20);
+  flex-shrink: 0;
+}
+.story-btn:active { transform: scale(0.94); box-shadow: 0 0 14px rgba(212,175,55,0.45); }
+
+.story-btn__text {
+  font-family: 'Cinzel', 'Times New Roman', serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #FFD700;
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+
 .dash-scroll {
   flex: 1;
   overflow-y: auto;

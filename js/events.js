@@ -174,6 +174,11 @@ on('profile:check', () => {
   import('./features/profileCheck.js').then(m => m.openProfileCheck());
 });
 
+// Dashboard Story shortcut — opens profileCheck directly on story tab
+on('dash:story', () => {
+  import('./features/profileCheck.js').then(m => m.switchTab('story'));
+});
+
 on('profile:tab', (el) => {
   import('./features/profileCheck.js').then(m => m.switchTab(el.dataset.tab));
 });
