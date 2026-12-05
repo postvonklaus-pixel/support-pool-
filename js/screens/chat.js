@@ -369,10 +369,11 @@ function _poolBubble(m, cu, { roomKey = '' } = {}) {
 
   // System messages (Tickets 2+3) — no avatar, no reply, no reactions
   if (m.type === 'system') {
+    const sysText = _renderSysMsg(m);
     return `
       <div class="sys-msg" role="status">
         <span class="sys-msg__line"></span>
-        <span class="sys-msg__text">${esc(fbDec(m.text || ''))}</span>
+        <span class="sys-msg__text">${esc(sysText)}</span>
         <span class="sys-msg__line"></span>
       </div>
     `;
@@ -1121,4 +1122,36 @@ function _buildNovaModal() {
       </div>
     </div>
   `;
+}
+
+// ── System message i18n rendering ─────────────────────────
+function _renderSysMsg(m) {
+  const dn = key => state.db.members?.[key]?.name || fbDec(key) || key;
+
+  if (m.event === 'support' && m.owner && m._batch?.length) {
+    const owner  = dn(m.owner);
+    const names  = m._batch.map(dn);
+    if (names.length === 1)
+      return (t('sysMsgSupport1') || `🎉 @${names[0]} hat @${owner} supportet`)
+        .replace('{s1}', names[0]).replace('{owner}', owner);
+    if (names.length === 2)
+      return (t('sysMsgSupport2') || `🎉 @${names[0]} und @${names[1]} haben @${owner} supportet`)
+        .replace('{s1}', names[0]).replace('{s2}', names[1]).replace('{owner}', owner);
+    return (t('sysMsgSupportN') || `🎉 @${names[0]}, @${names[1]} und ${names.length - 2} weitere haben @${owner} supportet`)
+      .replace('{s1}', names[0]).replace('{s2}', names[1]).replace('{n}', names.length - 2).replace('{owner}', owner);
+  }
+
+  if (m.event === 'milestone' && m.owner && m.count) {
+    const owner = dn(m.owner);
+    return (t('sysMsgMilestone') || `🔥 @${owner} hat ${m.count} Supporter erreicht!`)
+      .replace('{owner}', owner).replace('{n}', m.count);
+  }
+
+  if (m.event === 'newMember' && m.username) {
+    const display = dn(m.username);
+    return (t('sysMsgJoin') || `👋 @${display} ist dem Pool beigetreten`)
+      .replace('{user}', display);
+  }
+
+  return fbDec(m.text || '');
 }

@@ -31,6 +31,7 @@ export function postSupportActivity(supporter, ownerKey) {
   writeDB(`chat/pool/messages/${msgKey}`, {
     type:   'system',
     event:  'support',
+    owner:  ownerKey,
     text,
     ts:     existing?.ts || Date.now(),
     _batch: batch,
@@ -49,6 +50,8 @@ export function postMilestoneActivity(ownerKey, count) {
   writeDB(`chat/pool/messages/${msgKey}`, {
     type:  'system',
     event: 'milestone',
+    owner: ownerKey,
+    count,
     text:  `🔥 @${ownerDisplay} hat ${count} Supporter erreicht!`,
     ts:    Date.now(),
   });
@@ -64,10 +67,11 @@ export function postNewMemberActivity(username) {
 
   const display = _displayName(username);
   writeDB(`chat/pool/messages/${msgKey}`, {
-    type:  'system',
-    event: 'newMember',
-    text:  `👋 @${display} ist dem Pool beigetreten`,
-    ts:    Date.now(),
+    type:     'system',
+    event:    'newMember',
+    username: username,
+    text:     `👋 @${display} ist dem Pool beigetreten`,
+    ts:       Date.now(),
   });
 }
 
