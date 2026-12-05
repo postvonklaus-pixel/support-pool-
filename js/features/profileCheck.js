@@ -220,8 +220,8 @@ export async function drawStoryCanvas() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  // ── AVATAR (cx=540, cy=630, r=185 — matches template circle) ─
-  const cx = W / 2, cy = 630, avR = 185;
+  // ── AVATAR (cx=540, cy=630, r=182 — slightly smaller to keep template ring visible) ─
+  const cx = W / 2, cy = 630, avR = 182;
 
   // Gold outer rings
   for (const [rr, rw, ra] of [[avR + 10, 4, 0.90], [avR + 26, 1.5, 0.40]]) {
@@ -275,8 +275,8 @@ export async function drawStoryCanvas() {
     ctx.fillText('👑', cx, cy - avR - 48);
   }
 
-  // ── USERNAME ────────────────────────────────────────────────
-  const nameY = cy + avR + 68; // ~883
+  // ── USERNAME — sits clearly between avatar bottom and top of boxes ─
+  const nameY = cy + avR + 42; // ~854 — above globe equator
   ctx.font = 'bold 62px Inter, Arial, sans-serif';
   ctx.fillStyle = '#FFFFFF';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -318,27 +318,27 @@ export async function drawStoryCanvas() {
   statsData.forEach((s, i) => {
     const { x: bcx, y: bcy } = boxCenters[i];
 
-    // Gold value
+    // Label — top of box, just under template icon (~bcy-80)
+    ctx.font = '500 28px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#CCCCCC';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(s.l, bcx, bcy - 78);
+
+    // Gold value — center-lower area of box (~bcy+18)
     ctx.save();
     ctx.font = 'bold 108px Inter, Arial, sans-serif';
     ctx.fillStyle = '#FFD700';
     ctx.shadowColor = 'rgba(212,175,55,0.75)'; ctx.shadowBlur = 24;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(s.v, bcx, bcy - 22);
+    ctx.fillText(s.v, bcx, bcy + 18);
     ctx.restore();
-
-    // Light-grey label
-    ctx.font = '500 30px Inter, Arial, sans-serif';
-    ctx.fillStyle = '#CCCCCC';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(s.l, bcx, bcy + 66);
   });
 
-  // ── FOOTER — metallic gold, above template's autosocial.cc ───
+  // ── FOOTER — metallic gold, clearly above the gold bar in template ─
   ctx.font = '400 26px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(212,175,55,0.70)';
+  ctx.fillStyle = 'rgba(212,175,55,0.72)';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('novapool.official  ·  TikTok Community', W / 2, H - 142);
+  ctx.fillText('novapool.official  ·  TikTok Community', W / 2, H - 272);
 }
 
 export async function downloadStoryCard() {
