@@ -217,6 +217,16 @@ export async function drawStoryCanvas() {
     img.src = '/assets/story-bg-gold.webp';
   });
 
+  // ── PRELOAD CINZEL (regal serif matching NOVA's font style) ──
+  if (!document.getElementById('cinzel-css')) {
+    const lnk = document.createElement('link');
+    lnk.id = 'cinzel-css';
+    lnk.rel = 'stylesheet';
+    lnk.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap';
+    document.head.appendChild(lnk);
+  }
+  await document.fonts.load('bold 56px Cinzel').catch(() => {});
+
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
@@ -275,18 +285,30 @@ export async function drawStoryCanvas() {
     ctx.fillText('👑', cx, cy - avR - 48);
   }
 
-  // ── USERNAME — sits clearly between avatar bottom and top of boxes ─
-  const nameY = cy + avR + 42; // ~854 — above globe equator
-  ctx.font = 'bold 62px Inter, Arial, sans-serif';
-  ctx.fillStyle = '#FFFFFF';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.shadowColor = 'rgba(0,0,0,0.90)'; ctx.shadowBlur = 18;
+  // ── USERNAME — Cinzel serif + golden glow + dark pill anchor ─
+  const nameY = cy + avR + 42; // ~854
   const uname = '@' + (u.name || fbDec(cu) || '');
+  const nameFontStr = 'bold 56px Cinzel, "Times New Roman", serif';
+  ctx.font = nameFontStr;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  // Dark pill for readability on the gold globe
+  const tw0 = ctx.measureText(uname).width;
+  _rrect(ctx, cx - tw0 / 2 - 36, nameY - 32, tw0 + 72, 64, 32);
+  ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.fill();
+
+  // Creamy gold text with golden glow
+  ctx.save();
+  ctx.font = nameFontStr;
+  ctx.fillStyle = '#FFF8DC';
+  ctx.shadowColor = '#D4AF37'; ctx.shadowBlur = 20;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(uname, cx, nameY);
-  ctx.shadowBlur = 0;
+  ctx.restore();
 
   // Verified tick next to username
   if (verified) {
+    ctx.font = nameFontStr;
     const tw = ctx.measureText(uname).width;
     const bx2 = cx + tw / 2 + 38, by2 = nameY;
     ctx.save();
