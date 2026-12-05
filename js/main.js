@@ -373,10 +373,17 @@ function updateHeader(username, u) {
   const avatar  = ge('header-avatar');
   const name    = ge('header-username');
   if (avatar) {
-    avatar.textContent = (decoded || '?').slice(0, 2).toUpperCase();
-    import('./utils.js').then(({ avatarGradient }) => {
-      avatar.style.background = avatarGradient(username);
-    });
+    if (u?.avatar) {
+      avatar.textContent = '';
+      avatar.style.cssText = 'background:transparent;padding:0;overflow:hidden';
+      avatar.innerHTML = `<img src="${u.avatar}" alt="${(decoded || '?').slice(0,2).toUpperCase()}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">`;
+    } else {
+      avatar.textContent = (decoded || '?').slice(0, 2).toUpperCase();
+      avatar.innerHTML = '';
+      import('./utils.js').then(({ avatarGradient }) => {
+        avatar.style.background = avatarGradient(username);
+      });
+    }
   }
   if (name) name.textContent = decoded;
 }

@@ -4,11 +4,13 @@
 
 import { state }      from '../state.js';
 import { t }          from '../i18n.js?v=20261205';
-import { esc, avatarGradient, getNextFridayWIB, todayWIB, fbDec } from '../utils.js';
+import { esc, avatarGradient, getNextFridayWIB, todayWIB, fbDec, compressImage } from '../utils.js';
 import { on }         from '../events.js';
 import { progressRing, streakFlames } from '../components/progress.js';
 import { renderAchievements, ACHIEVEMENTS } from '../features/achievements.js';
 import { isVerified, VERIFIED_BADGE } from '../features/verification.js';
+import { writeDB }    from '../firebase.js';
+import { toast }      from '../components/toast.js';
 
 function _ranks() {
   return [
@@ -41,8 +43,9 @@ export function render() {
   const rank     = rankFor(u, ranks);
   const _joinTs  = u.joinedAt || u.joined || 0;
   const daysIn   = _joinTs ? Math.max(0, Math.floor((Date.now() - _joinTs) / 86400000)) : 0;
-  const initial  = (cu || '?').slice(0, 2).toUpperCase();
-  const gradient = avatarGradient(cu);
+  const initial   = (cu || '?').slice(0, 2).toUpperCase();
+  const gradient  = avatarGradient(cu);
+  const avatarSrc = u.avatar || null;
   const streak   = _currentStreak(u);
   const nextRank = ranks[ranks.indexOf(rank) + 1] || null;
   const toNext   = nextRank ? nextRank.min - given : 0;
@@ -71,10 +74,13 @@ export function render() {
       <!-- ── Hero ── -->
       <div class="profile-hero" style="--rank-color:${rank.color}">
         <div class="profile-hero__bg" aria-hidden="true"></div>
-        <div class="profile-avatar-wrap" data-rank="${ranks.indexOf(rank)}">
+        <div class="profile-avatar-wrap profile-avatar-wrap--edit" data-rank="${ranks.indexOf(rank)}" data-action="profile:avatar:pick" title="${t('editPhoto') || 'Foto ändern'}">
           <div class="profile-rank-ring" aria-hidden="true"></div>
-          <div class="profile-avatar" style="background:${gradient}">${initial}</div>
+          <div class="profile-avatar" style="background:${avatarSrc ? 'transparent' : gradient}">
+            ${avatarSrc ? `<img src="${avatarSrc}" alt="${initial}" class="profile-avatar__img">` : initial}
+          </div>
           <div class="profile-rank-badge" title="${rank.label}">${rank.icon}</div>
+          <div class="profile-avatar-cam" aria-label="${t('editPhoto') || 'Foto ändern'}">📷</div>
         </div>
         <div class="profile-name">${esc(u.name || fbDec(cu))}${isVerified(u) ? '<span class="verified-badge verified-badge--lg" title="Verifiziert" aria-label="Verifiziert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3b82f6"/><polyline points="7 12 10.5 15.5 17 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : ''}</div>
         <div class="profile-handle">@${esc(fbDec(cu))}</div>
@@ -259,6 +265,58 @@ function _registerHandlers() {
       }, 300);
     });
   });
+
+  on('profile:avatar:pick', _pickAvatar);
+}
+
+// ── Avatar upload ─────────────────────────────────────────
+function _pickAvatar() {
+  let inp = document.getElementById('profile-avatar-input');
+  if (!inp) {
+    inp = document.createElement('input');
+    inp.type = 'file';
+    inp.id = 'profile-avatar-input';
+    inp.accept = 'image/*';
+    inp.style.display = 'none';
+    inp.addEventListener('change', _onAvatarPicked);
+    document.body.appendChild(inp);
+  }
+  inp.value = '';
+  inp.click();
+}
+
+async function _onAvatarPicked(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 15 * 1024 * 1024) {
+    toast(t('avatarTooBig') || 'Bild zu groß (max. 15 MB)', 'warning');
+    return;
+  }
+  try {
+    const dataUrl = await compressImage(file, 200, 0.80);
+    const cu = state.currentUser;
+
+    // Immediate preview
+    const avatarEl = document.querySelector('#screen-profile .profile-avatar');
+    if (avatarEl) {
+      avatarEl.innerHTML = `<img src="${dataUrl}" alt="" class="profile-avatar__img">`;
+      avatarEl.style.background = 'transparent';
+    }
+
+    // Persist to Firebase RTDB
+    await writeDB(`members/${cu}/avatar`, dataUrl);
+    toast(t('avatarSaved') || 'Profilbild gespeichert ✓', 'success');
+
+    // Update the global header avatar chip
+    const headerAvatar = document.getElementById('header-avatar');
+    if (headerAvatar) {
+      headerAvatar.style.cssText = 'background:transparent;padding:0;overflow:hidden';
+      headerAvatar.innerHTML = `<img src="${dataUrl}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+    }
+  } catch (err) {
+    console.error('[avatar] upload failed', err);
+    toast(t('avatarError') || 'Fehler beim Speichern', 'error');
+  }
 }
 
 function _openTeamAdminModal() {

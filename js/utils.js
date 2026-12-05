@@ -169,6 +169,42 @@ export function fbDec(key) {
   try { return decodeURIComponent(String(key)); } catch { return String(key); }
 }
 
+// ── Avatar image compression ─────────────────────────────
+export async function compressImage(file, maxSide = 200, quality = 0.80) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      // Center-crop to square, then scale to maxSide × maxSide
+      const side = Math.min(img.width, img.height);
+      const sx = (img.width - side) / 2;
+      const sy = (img.height - side) / 2;
+      const c = document.createElement('canvas');
+      c.width = c.height = maxSide;
+      c.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, maxSide, maxSide);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image load failed')); };
+    img.src = url;
+  });
+}
+
+// ── Avatar HTML helper ────────────────────────────────────
+// member: the member's data object (may have .avatar, .name)
+export function avatarHtml(key, member, { size = 40, style = '' } = {}) {
+  const img     = member?.avatar;
+  const name    = member?.name || fbDec(key) || '?';
+  const initial = name.slice(0, 2).toUpperCase();
+  const baseStyle = `width:${size}px;height:${size}px;border-radius:50%;flex-shrink:0;overflow:hidden;${style}`;
+  if (img) {
+    return `<img src="${img}" alt="${initial}" style="${baseStyle};object-fit:cover;display:block">`;
+  }
+  const grad = avatarGradient(key);
+  const fs = Math.floor(size * 0.37);
+  return `<div style="background:${grad};${baseStyle};display:flex;align-items:center;justify-content:center;font-size:${fs}px;font-weight:700;color:#fff">${initial}</div>`;
+}
+
 // ── Gradient avatar color ─────────────────────────────────
 const AVATAR_GRADIENTS = [
   'linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%)',

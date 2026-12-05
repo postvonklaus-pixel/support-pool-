@@ -96,7 +96,39 @@
   flex-shrink: 0;
   position: relative;
   z-index: 1;
+  overflow: hidden;
 }
+.profile-avatar__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+}
+
+/* Editable avatar — cursor + tap feedback */
+.profile-avatar-wrap--edit {
+  cursor: pointer;
+}
+.profile-avatar-wrap--edit:active .profile-avatar {
+  opacity: 0.85;
+}
+
+/* Camera edit badge (bottom-left, mirroring rank badge on bottom-right) */
+.profile-avatar-cam {
+  position: absolute;
+  bottom: -2px; left: -2px;
+  width: 28px; height: 28px;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-full);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  border: 2px solid var(--border-subtle);
+  z-index: 2;
+  pointer-events: none;
+}
+
 .profile-rank-badge {
   position: absolute;
   bottom: -2px; right: -2px;
