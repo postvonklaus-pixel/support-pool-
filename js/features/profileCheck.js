@@ -36,11 +36,12 @@ function _renderModal() {
   const joined = u.joinedAt || u.joined || Date.now();
   const memberDays = Math.max(0, Math.floor((Date.now() - joined) / 86400000));
 
-  // Active days last 7
+  // Active days last 7 — capped to memberDays so new members can't show impossible values
   const today   = new Date();
   const supportDays = u.supportDays || [];
   let activeLast7 = 0;
-  for (let i = 0; i < 7; i++) {
+  const checkDays = Math.min(7, Math.max(1, memberDays + 1)); // +1 for today
+  for (let i = 0; i < checkDays; i++) {
     const d = new Date(today); d.setDate(d.getDate() - i);
     const ds = d.toISOString().slice(0, 10);
     if (supportDays.includes(ds)) activeLast7++;
@@ -196,7 +197,8 @@ export async function drawStoryCanvas() {
   const supportDays = u.supportDays || [];
   let activeLast7 = 0;
   const today = new Date();
-  for (let i = 0; i < 7; i++) {
+  const checkDays2 = Math.min(7, Math.max(1, memberDays + 1));
+  for (let i = 0; i < checkDays2; i++) {
     const d = new Date(today); d.setDate(d.getDate() - i);
     if (supportDays.includes(d.toISOString().slice(0, 10))) activeLast7++;
   }

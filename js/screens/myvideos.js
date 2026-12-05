@@ -161,8 +161,8 @@ function _groupNotifs(notifs, cu) {
       const name  = state.db.members?.[g.from]?.name || fbDec(g.from);
       const count = g._ids.length;
       const text  = count > 1
-        ? `${name} hat dein Video ${count}× supportet`
-        : `${name} hat dein Video supportet`;
+        ? (t('supportMsgMulti') || `${name} hat dein Video ${count}× supportet 💪`).replace('{from}', name).replace('{n}', count)
+        : (t('supportMsg')      || `${name} hat dein Video supportet 💪`).replace('{from}', name);
       return { ...g, text, count };
     }
     if (g._single) {
