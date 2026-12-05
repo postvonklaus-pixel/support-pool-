@@ -185,7 +185,7 @@ on('story:save', () => {
 // ── Lang picker ───────────────────────────────────────────
 on('lang:set', (el) => {
   const lang = el.dataset.lang;
-  if (lang) import('./i18n.js?v=20261128b').then(m => m.setLang(lang));
+  if (lang) import('./i18n.js?v=20261205').then(m => m.setLang(lang));
 });
 
 // ── Admin actions ─────────────────────────────────────────

@@ -52,12 +52,25 @@ export function formatTime(ms) {
 export function timeAgo(ts, lang = 'de') {
   const diff = Date.now() - (ts || 0);
   const mins = Math.floor(diff / 60000);
-  if (mins < 1)  return lang === 'de' ? 'gerade eben' : 'just now';
-  if (mins < 60) return lang === 'de' ? `vor ${mins} Min` : `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24)  return lang === 'de' ? `vor ${hrs} Std` : `${hrs}h ago`;
+  const hrs  = Math.floor(mins / 60);
   const days = Math.floor(hrs / 24);
-  return lang === 'de' ? `vor ${days} Tagen` : `${days}d ago`;
+  const L = {
+    de: ['gerade eben', m=>`vor ${m} Min`,   h=>`vor ${h} Std`,    d=>`vor ${d} Tagen`],
+    en: ['just now',    m=>`${m}m ago`,       h=>`${h}h ago`,       d=>`${d}d ago`],
+    id: ['baru saja',   m=>`${m} mnt lalu`,   h=>`${h} jam lalu`,   d=>`${d} hari lalu`],
+    it: ['adesso',      m=>`${m} min fa`,      h=>`${h} ore fa`,     d=>`${d} giorni fa`],
+    es: ['ahora',       m=>`hace ${m} min`,    h=>`hace ${h} h`,     d=>`hace ${d} días`],
+    tr: ['şimdi',       m=>`${m} dk önce`,     h=>`${h} sa önce`,    d=>`${d} gün önce`],
+    ar: ['الآن',        m=>`منذ ${m} دقيقة`,  h=>`منذ ${h} ساعة`,  d=>`منذ ${d} يوم`],
+    zh: ['刚刚',        m=>`${m}分钟前`,       h=>`${h}小时前`,      d=>`${d}天前`],
+    ja: ['たった今',    m=>`${m}分前`,         h=>`${h}時間前`,      d=>`${d}日前`],
+    pl: ['przed chwilą',m=>`${m} min temu`,    h=>`${h} godz. temu`, d=>`${d} dni temu`],
+  };
+  const f = L[lang] || L.en;
+  if (mins < 1)  return f[0];
+  if (mins < 60) return f[1](mins);
+  if (hrs  < 24) return f[2](hrs);
+  return f[3](days);
 }
 
 export function fmtDate(ts) {

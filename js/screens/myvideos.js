@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }    from '../state.js';
-import { t }        from '../i18n.js?v=20261128b';
+import { t }        from '../i18n.js?v=20261205';
 import { esc, timeAgo, fbDec } from '../utils.js';
 import { renderNotification } from '../features/notifications.js';
 import { on }       from '../events.js';
@@ -52,10 +52,10 @@ export function render() {
   const tabBar = `
     <div class="myvid-tabs">
       <button class="myvid-tab ${_tab === 'videos' ? 'myvid-tab--active' : ''}" data-action="myvid:tab" data-tab="videos">
-        🎬 Videos${myVids.length > 0 ? ` <span class="myvid-tab__badge">${myVids.length}</span>` : ''}
+        ${t('mvTabVideos') || '🎬 Videos'}${myVids.length > 0 ? ` <span class="myvid-tab__badge">${myVids.length}</span>` : ''}
       </button>
       <button class="myvid-tab ${_tab === 'activities' ? 'myvid-tab--active' : ''}" data-action="myvid:tab" data-tab="activities">
-        🔔 Aktivitäten${unreadCnt > 0 ? ` <span class="myvid-tab__badge myvid-tab__badge--unread">${unreadCnt}</span>` : (grouped.length > 0 ? ` <span class="myvid-tab__badge">${grouped.length}</span>` : '')}
+        ${t('mvTabActivities') || '🔔 Aktivitäten'}${unreadCnt > 0 ? ` <span class="myvid-tab__badge myvid-tab__badge--unread">${unreadCnt}</span>` : (grouped.length > 0 ? ` <span class="myvid-tab__badge">${grouped.length}</span>` : '')}
       </button>
     </div>`;
 
@@ -77,14 +77,14 @@ function _renderVideosTab(myVids, filteredVids) {
 
   const filterBar = `
     <div class="myvid-filter-bar">
-      <button class="myvid-filter-btn ${_filter === 'all'    ? 'myvid-filter-btn--active' : ''}" data-action="myvid:filter" data-filter="all">Alle (${myVids.length})</button>
-      <button class="myvid-filter-btn ${_filter === 'active' ? 'myvid-filter-btn--active' : ''}" data-action="myvid:filter" data-filter="active">Aktiv (${activeCount})</button>
-      <button class="myvid-filter-btn ${_filter === 'done'   ? 'myvid-filter-btn--active' : ''}" data-action="myvid:filter" data-filter="done">Fertig (${doneCount})</button>
+      <button class="myvid-filter-btn ${_filter === 'all'    ? 'myvid-filter-btn--active' : ''}" data-action="myvid:filter" data-filter="all">${t('mvFilterAll') || 'Alle'} (${myVids.length})</button>
+      <button class="myvid-filter-btn ${_filter === 'active' ? 'myvid-filter-btn--active' : ''}" data-action="myvid:filter" data-filter="active">${t('active') || 'Aktiv'} (${activeCount})</button>
+      <button class="myvid-filter-btn ${_filter === 'done'   ? 'myvid-filter-btn--active' : ''}" data-action="myvid:filter" data-filter="done">${t('mvFilterDone') || 'Fertig'} (${doneCount})</button>
     </div>`;
 
   const cards = filteredVids.length
     ? filteredVids.map(v => _vidCardCompact(v)).join('')
-    : `<div class="myvid-empty-filter">Keine Videos in dieser Kategorie.</div>`;
+    : `<div class="myvid-empty-filter">${t('mvNoFilter') || 'Keine Videos in dieser Kategorie.'}</div>`;
 
   return filterBar + cards;
 }
@@ -94,7 +94,7 @@ function _renderActivitiesTab(grouped, allNotifs, _cu) {
   if (!grouped.length) {
     return `<div class="myvid-empty-activities">
       <div class="myvid-empty-activities__icon">🔔</div>
-      <div class="myvid-empty-activities__text">Keine Aktivitäten</div>
+      <div class="myvid-empty-activities__text">${t('mvNoActivities') || 'Keine Aktivitäten'}</div>
     </div>`;
   }
 
@@ -102,10 +102,10 @@ function _renderActivitiesTab(grouped, allNotifs, _cu) {
 
   const head = `
     <div class="myvid-act-head">
-      <span class="myvid-act-head__meta">${grouped.length} Aktivitäten${unreadGroups > 0 ? ` · <strong>${unreadGroups} neu</strong>` : ''}</span>
+      <span class="myvid-act-head__meta">${grouped.length} ${t('mvActivities') || 'Aktivitäten'}${unreadGroups > 0 ? ` · <strong>${unreadGroups} ${t('mvNew') || 'neu'}</strong>` : ''}</span>
       <div class="myvid-act-head__btns">
-        ${unreadGroups > 0 ? `<button class="btn btn--ghost btn--sm" data-action="myvid:notif:markread">✓ Gelesen</button>` : ''}
-        <button class="btn btn--ghost btn--sm" data-action="myvid:notif:clearall">🗑 Löschen</button>
+        ${unreadGroups > 0 ? `<button class="btn btn--ghost btn--sm" data-action="myvid:notif:markread">${t('mvMarkRead') || '✓ Gelesen'}</button>` : ''}
+        <button class="btn btn--ghost btn--sm" data-action="myvid:notif:clearall">🗑 ${t('notifsDelAll') || 'Löschen'}</button>
       </div>
     </div>`;
 
@@ -116,7 +116,7 @@ function _renderActivitiesTab(grouped, allNotifs, _cu) {
         <div class="myvid-notif-item__text">
           ${esc(g.text)}${g.count > 1 ? ` <span class="myvid-notif-group__badge">×${g.count}</span>` : ''}
         </div>
-        <div class="myvid-notif-item__meta">${g.ts ? timeAgo(g.ts) : ''}</div>
+        <div class="myvid-notif-item__meta">${g.ts ? timeAgo(g.ts, state.lang) : ''}</div>
       </div>
     </div>`).join('');
 
