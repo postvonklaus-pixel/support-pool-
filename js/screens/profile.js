@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }      from '../state.js';
-import { t }          from '../i18n.js?v=20261207';
+import { t }          from '../i18n.js?v=20261208';
 import { esc, avatarGradient, getNextFridayWIB, todayWIB, fbDec, compressImage } from '../utils.js';
 import { on }         from '../events.js';
 import { progressRing, streakFlames } from '../components/progress.js';
@@ -454,5 +454,5 @@ function _weeklyChipText() {
   const mins  = Math.floor((diff % 3600000) / 60000);
   const rem   = t('remaining') || 'noch';
   const when  = t('weeklyResetWhen') || 'Fr 00:00 WIB';
-  return `🔄 ${t('weeklyResetLabel') || 'Wochen-Reset'}: ${when} · ${rem} ${days}d ${hours}h ${mins}m`;
+  return `🔄 ${t('weeklyResetLabel') || 'Wochen-Reset'}: ${when} · ${rem} ${days}${t('abbD')||'d'} ${hours}${t('abbH')||'h'} ${mins}${t('abbM')||'m'}`;
 }

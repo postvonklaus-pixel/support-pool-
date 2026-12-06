@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state, subscribe }   from '../state.js';
-import { t, setLang }         from '../i18n.js?v=20261207';
+import { t, setLang }         from '../i18n.js?v=20261208';
 import { on }                 from '../events.js';
 import { ge, haptic, fbEnc, fbDec, copyToClipboard } from '../utils.js';
 import { toast }              from '../components/toast.js';
@@ -557,7 +557,7 @@ function _handleForgot() {
     if (window._nova?.loginAs) window._nova.loginAs(keyAtReset);
     else import('../main.js').then(m => m.loginAs(keyAtReset));
     setTimeout(() => {
-      import('../screens/settings.js?v=20261207').then(m => m.openPinSetup());
+      import('../screens/settings.js?v=20261208').then(m => m.openPinSetup());
     }, 600);
   }, 300);
 }
