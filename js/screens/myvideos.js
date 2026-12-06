@@ -340,7 +340,7 @@ function _registerHandlers() {
         writeDB(`messages/${id}/read`, true);
       }
     });
-    toast('✓ Als gelesen markiert', 'success', 1800);
+    toast(t('mvMarkReadDone') || '✓ Als gelesen markiert', 'success', 1800);
     setTimeout(render, 300);
   });
 
