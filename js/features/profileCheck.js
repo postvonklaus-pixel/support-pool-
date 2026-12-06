@@ -34,13 +34,16 @@ function _renderModal() {
   const vids   = u.postsTotal || 0;
   const wGiven = u.weeklyGiven || 0;
   const joined = u.joinedAt || u.joined || Date.now();
-  const memberDays = Math.max(0, Math.floor((Date.now() - joined) / 86400000));
+  // Calendar-day count: join day = 1, next calendar day = 2, etc.
+  const _jd0 = new Date(joined); _jd0.setHours(0,0,0,0);
+  const _td0 = new Date(); _td0.setHours(0,0,0,0);
+  const memberDays = Math.max(1, Math.floor((_td0 - _jd0) / 86400000) + 1);
 
-  // Active days last 7 — capped to memberDays so new members can't show impossible values
+  // Active days last 7
   const today   = new Date();
   const supportDays = u.supportDays || [];
   let activeLast7 = 0;
-  const checkDays = Math.min(7, Math.max(1, memberDays + 1)); // +1 for today
+  const checkDays = Math.min(7, memberDays);
   for (let i = 0; i < checkDays; i++) {
     const d = new Date(today); d.setDate(d.getDate() - i);
     const ds = d.toISOString().slice(0, 10);
@@ -194,11 +197,13 @@ export async function drawStoryCanvas() {
   const recv  = stats.received || 0;
   const bal   = Math.min(given - recv, 20);
   const joined = u.joinedAt || u.joined || Date.now();
-  const memberDays = Math.max(0, Math.floor((Date.now() - joined) / 86400000));
+  const _jd2 = new Date(joined); _jd2.setHours(0,0,0,0);
+  const _td2 = new Date(); _td2.setHours(0,0,0,0);
+  const memberDays = Math.max(1, Math.floor((_td2 - _jd2) / 86400000) + 1);
   const supportDays = u.supportDays || [];
   let activeLast7 = 0;
   const today = new Date();
-  const checkDays2 = Math.min(7, Math.max(1, memberDays + 1));
+  const checkDays2 = Math.min(7, memberDays);
   for (let i = 0; i < checkDays2; i++) {
     const d = new Date(today); d.setDate(d.getDate() - i);
     if (supportDays.includes(d.toISOString().slice(0, 10))) activeLast7++;

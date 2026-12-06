@@ -173,6 +173,12 @@
   color: var(--text-tertiary);
   margin-top: var(--space-1);
 }
+.profile-join-date {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+  opacity: 0.75;
+}
 .profile-rank-label {
   margin-top: var(--space-2);
   font-size: var(--text-sm);

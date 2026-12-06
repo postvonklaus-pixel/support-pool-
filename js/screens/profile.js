@@ -42,7 +42,13 @@ export function render() {
   const ranks    = _ranks();
   const rank     = rankFor(u, ranks);
   const _joinTs  = u.joinedAt || u.joined || 0;
-  const daysIn   = _joinTs ? Math.max(0, Math.floor((Date.now() - _joinTs) / 86400000)) : 0;
+  // Calendar-day count starting at 1 on join day
+  const _jdP = _joinTs ? new Date(_joinTs) : null;
+  if (_jdP) _jdP.setHours(0,0,0,0);
+  const _tdP = new Date(); _tdP.setHours(0,0,0,0);
+  const daysIn = _jdP ? Math.max(1, Math.floor((_tdP - _jdP) / 86400000) + 1) : 0;
+  const _localeMap = { de:'de-DE', en:'en-US', id:'id-ID', it:'it-IT', es:'es-ES', tr:'tr-TR', ar:'ar-SA', zh:'zh-CN', ja:'ja-JP', pl:'pl-PL' };
+  const _joinDateStr = _joinTs ? new Date(_joinTs).toLocaleDateString(_localeMap[state.lang] || undefined, { day:'numeric', month:'short', year:'numeric' }) : '';
   const initial   = (cu || '?').slice(0, 2).toUpperCase();
   const gradient  = avatarGradient(cu);
   const avatarSrc = u.avatar || null;
@@ -85,6 +91,7 @@ export function render() {
         </div>
         <div class="profile-name">${esc(u.name || fbDec(cu))}${isVerified(u) ? '<span class="verified-badge verified-badge--lg" title="Verifiziert" aria-label="Verifiziert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3b82f6"/><polyline points="7 12 10.5 15.5 17 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : ''}</div>
         <div class="profile-handle">@${esc(fbDec(cu))}</div>
+        ${_joinDateStr ? `<div class="profile-join-date">🗓 ${t('profJoinedOn') || 'Dabei seit'} ${_joinDateStr}</div>` : ''}
         <div class="profile-rank-label" style="color:${rank.color}">${rank.icon} ${rank.label}</div>
         <div class="profile-weekly-chip" id="profile-weekly-chip">${_weeklyChipText()}</div>
       </div>
