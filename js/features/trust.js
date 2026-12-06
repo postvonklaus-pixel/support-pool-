@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state } from '../state.js';
-import { t } from '../i18n.js?v=20261213';
+import { t } from '../i18n.js?v=20261214';
 
 const LEVELS = [
   { min: 0,   icon: '🔰', key: 'trustNew',      fallback: 'Neu',               color: '#94a3b8' },

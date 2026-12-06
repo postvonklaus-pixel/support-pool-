@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }    from '../state.js';
-import { t }        from '../i18n.js?v=20261213';
+import { t }        from '../i18n.js?v=20261214';
 import { esc, fbDec } from '../utils.js';
 import { openModal, closeModal } from '../components/modal.js';
 import { toast }    from '../components/toast.js';
@@ -383,7 +383,7 @@ export async function downloadStoryCard() {
       if (navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title: 'NOVA Support Pool Story' });
-          toast('Teilen-Sheet geöffnet 📱', 'success');
+          toast(t('storySaved') || '✅ In Galerie gespeichert', 'success');
           return;
         } catch (e) {
           if (e.name === 'AbortError') return; // user cancelled — no error needed
