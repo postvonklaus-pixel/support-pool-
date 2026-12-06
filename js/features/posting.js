@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }      from '../state.js';
-import { t }          from '../i18n.js?v=20261209';
+import { t }          from '../i18n.js?v=20261210';
 import { writeDB }    from '../firebase.js';
 import { toast }      from '../components/toast.js';
 import { openModal, closeModal } from '../components/modal.js';
@@ -276,7 +276,7 @@ on('post:submit', () => {
 
   const isScheduled = scheduledFor !== null && scheduledFor > now + 30000;
 
-  writeDB(`videos/${id}`, {
+  const newVid = {
     id, link: url, owner: cu, ownerKey: cu,
     status: isScheduled ? 'scheduled' : 'open',
     round: 1,
@@ -284,19 +284,27 @@ on('post:submit', () => {
     r1Need: R1_NEED,
     postedAt: now,
     ...(isScheduled ? { scheduledFor } : {}),
-  });
+  };
+  writeDB(`videos/${id}`, newVid);
+
+  // Optimistic local update so myvideos list shows new video immediately
+  if (!state.db.videos) state.db.videos = {};
+  state.db.videos[id] = newVid;
 
   if (!isScheduled) writeDB(`members/${cu}/lastPost`, now);
-  writeDB(`members/${cu}/postsTotal`, (u.postsTotal || 0) + 1);
+  const newTotal = (u.postsTotal || 0) + 1;
+  writeDB(`members/${cu}/postsTotal`, newTotal);
+  if (state.db.members?.[cu]) state.db.members[cu].postsTotal = newTotal;
 
   closeModal('post-modal');
   if (isScheduled) {
     toast(`${t('postScheduledFor') || '📅 Geplant für'} ${_fmtDate(scheduledFor)} ⏰`, 'success', 4000);
+    goScreen('myvideos');
   } else {
     toast(t('postPosted'), 'success');
     // Fire-and-forget: fetch thumbnail in background (non-blocking, via Vercel proxy)
     import('./thumbnails.js').then(m => m.fetchMissingThumbnail(id, url, null, 0));
-    setTimeout(() => goScreen('myvideos'), 800);
+    goScreen('myvideos');
   }
 });
 
