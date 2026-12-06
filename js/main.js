@@ -199,21 +199,21 @@ export async function loginAs(username, { silent = false, isNew = false } = {}) 
   if (resolvedKey && resolvedKey !== username) username = resolvedKey;
   if (!u) {
     if (!silent) {
-      import('./i18n.js').then(({ t }) => toast(t('loginNotFound') || 'Nutzer nicht gefunden', 'error'));
+      import('./i18n.js?v=20261206').then(({ t }) => toast(t('loginNotFound') || 'Nutzer nicht gefunden', 'error'));
     }
     return false;
   }
 
   if (u.status === 'banned') {
     if (!silent) {
-      import('./i18n.js').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
+      import('./i18n.js?v=20261206').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
     }
     return false;
   }
 
   if (u.ghost === true) {
     if (!silent) {
-      import('./i18n.js').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
+      import('./i18n.js?v=20261206').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
     }
     return false;
   }
