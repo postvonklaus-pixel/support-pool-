@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }    from '../state.js';
-import { t }        from '../i18n.js?v=20261208';
+import { t }        from '../i18n.js?v=20261209';
 import { esc, fbDec } from '../utils.js';
 import { openModal, closeModal } from '../components/modal.js';
 import { toast }    from '../components/toast.js';
@@ -30,7 +30,7 @@ function _renderModal() {
   const stats  = u.stats || {};
   const given  = stats.given    || 0;
   const recv   = stats.received || 0;
-  const bal    = Math.min(given - recv, 20);
+  const bal    = given - recv;
   const vids   = u.postsTotal || 0;
   const wGiven = u.weeklyGiven || 0;
   const joined = u.joinedAt || u.joined || Date.now();
@@ -195,7 +195,7 @@ export async function drawStoryCanvas() {
   const stats = u.stats || {};
   const given = stats.given || 0;
   const recv  = stats.received || 0;
-  const bal   = Math.min(given - recv, 20);
+  const bal   = given - recv;
   const joined = u.joinedAt || u.joined || Date.now();
   const _jd2 = new Date(joined); _jd2.setHours(0,0,0,0);
   const _td2 = new Date(); _td2.setHours(0,0,0,0);
