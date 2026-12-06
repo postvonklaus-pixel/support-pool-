@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }      from '../state.js';
-import { t }          from '../i18n.js?v=20261212';
+import { t }          from '../i18n.js?v=20261213';
 import { esc, avatarGradient, timeAgo, fbDec, copyToClipboard } from '../utils.js';
 import { on }         from '../events.js';
 import { startTimer } from '../components/timer.js';
@@ -99,7 +99,7 @@ function _poolStatusBar(openCount, todaySupports, u, bal) {
 
   return `
     <div class="pool-status-bar">
-      <div class="pool-status-item">
+      <div class="pool-status-item pool-status-item--link" data-action="home:tab" data-tab="feed" style="cursor:pointer">
         <div class="pool-status-item__val">${openCount}</div>
         <div class="pool-status-item__label">${t('statOpen')}</div>
       </div>
