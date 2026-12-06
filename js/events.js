@@ -63,7 +63,7 @@ function handleKeydown(e) {
       return;
     }
     if (document.querySelector('[data-modal="support-modal"]')) {
-      import('./features/support.js?v=20261211').then(m => m.clearPendingSupport());
+      import('./features/support.js?v=20261212').then(m => m.clearPendingSupport());
     }
     import('./components/modal.js').then(m => m.closeTopModal());
   }
@@ -107,7 +107,7 @@ on('nav:profile', () => goScreen('profile'));
 on('modal:close', (el) => {
   const id = el.dataset.modal || el.closest('.modal-backdrop')?.dataset.modal;
   if (id === 'support-modal') {
-    import('./features/support.js?v=20261211').then(m => m.clearPendingSupport());
+    import('./features/support.js?v=20261212').then(m => m.clearPendingSupport());
   }
   import('./components/modal.js').then(m => m.closeModal(id));
 });
@@ -140,22 +140,22 @@ on('vpm:support', (el) => {
   import('./features/videoPreview.js').then(m => m.closeVideoPreview());
   // Open support modal directly at Step 2 — TikTok opens via native href (return false below)
   setTimeout(() => {
-    import('./features/support.js?v=20261211').then(m => m.handleSupportStep2(el.dataset.vid));
+    import('./features/support.js?v=20261212').then(m => m.handleSupportStep2(el.dataset.vid));
   }, 200);
   return false; // let <a href> navigate natively — iOS Safari safe
 });
 
 // ── Support actions ───────────────────────────────────────
 on('support:open', (el) => {
-  import('./features/support.js?v=20261211').then(m => m.handleSupport(el.dataset.vid));
+  import('./features/support.js?v=20261212').then(m => m.handleSupport(el.dataset.vid));
 });
 
 on('support:copy', (el) => {
-  import('./features/support.js?v=20261211').then(m => m.copyComment(el.dataset.comment));
+  import('./features/support.js?v=20261212').then(m => m.copyComment(el.dataset.comment));
 });
 
 on('support:skip-comment', () => {
-  import('./features/support.js?v=20261211').then(m => m.skipComment());
+  import('./features/support.js?v=20261212').then(m => m.skipComment());
 });
 
 on('support:video-opened', () => {});  // overridden by support.js after load
@@ -190,7 +190,7 @@ on('story:save', () => {
 // ── Lang picker ───────────────────────────────────────────
 on('lang:set', (el) => {
   const lang = el.dataset.lang;
-  if (lang) import('./i18n.js?v=20261211').then(m => m.setLang(lang));
+  if (lang) import('./i18n.js?v=20261212').then(m => m.setLang(lang));
 });
 
 // ── Admin actions ─────────────────────────────────────────

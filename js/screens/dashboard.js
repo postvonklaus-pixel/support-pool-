@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }       from '../state.js';
-import { t }           from '../i18n.js?v=20261211';
+import { t }           from '../i18n.js?v=20261212';
 import { goScreen }    from '../router.js';
 import { on }          from '../events.js';
 

@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }      from '../state.js';
-import { t }          from '../i18n.js?v=20261211';
+import { t }          from '../i18n.js?v=20261212';
 import { esc, avatarGradient, timeAgo, fbDec, copyToClipboard } from '../utils.js';
 import { on }         from '../events.js';
 import { startTimer } from '../components/timer.js';
