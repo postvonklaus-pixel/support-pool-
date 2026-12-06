@@ -360,7 +360,7 @@ function _doSupport(vidId) {
   }
 
   // Ticket 2+3: support activity + milestone in pool chat
-  import('./systemMessages.js?v=20261205').then(m => {
+  import('./systemMessages.js?v=20261207').then(m => {
     m.postSupportActivity(cu, owner);
     m.postMilestoneActivity(owner, newSups.length);
   });

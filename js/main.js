@@ -316,7 +316,7 @@ function _setupNewMember(key, u) {
       });
 
       // Ticket 3: System message "👋 @username ist dem Pool beigetreten"
-      import('./features/systemMessages.js?v=20261205').then(m => m.postNewMemberActivity(key));
+      import('./features/systemMessages.js?v=20261207').then(m => m.postNewMemberActivity(key));
     });
   });
 }
