@@ -221,7 +221,6 @@ export function render() {
           role="button" tabindex="0" ${delay(6)}>
           <div class="dash-tile__head">
             <div class="dash-tile__ic dash-tile__ic--gray">${IC.settings}</div>
-            <div class="dash-tile__value">⚙</div>
           </div>
           <div class="dash-tile__label">${t('dashTileSettings') || 'EINSTELLUNGEN'}</div>
           <div class="dash-tile__sub">${t('settingsSub') || 'App anpassen'}</div>
