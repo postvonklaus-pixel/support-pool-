@@ -284,7 +284,7 @@ function _videoCard(v, locked = false) {
 let _pulseTimer = null;
 
 function _poolPulseSection() {
-  const today   = new Date().toISOString().slice(0, 10);
+  const today   = _wibDateKey(new Date());
   const members = state.db.members || {};
   const videos  = state.db.videos  || {};
 
@@ -495,7 +495,7 @@ function _openVideos(myKey) {
 }
 
 function _todaySupports(cu) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = _wibDateKey(new Date());
   const todayKey = today.replace(/-/g, '_');
   const u = state.db.members?.[cu] || {};
   const direct = u.todayGiven?.[todayKey];
