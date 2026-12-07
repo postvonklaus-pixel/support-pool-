@@ -64,7 +64,7 @@ async function renderScreen(id, { debounce = false } = {}) {
 async function loadScreenMod(id) {
   if (_mods[id]) return _mods[id];
   try {
-    const mod = await import(`./screens/${id}.js?v=20261216`);
+    const mod = await import(`./screens/${id}.js?v=20261217`);
     _mods[id] = mod;
     return mod;
   } catch { return null; }

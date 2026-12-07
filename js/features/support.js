@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }   from '../state.js';
-import { t }       from '../i18n.js?v=20261216';
+import { t }       from '../i18n.js?v=20261217';
 import { esc, openUrl, todayWIB } from '../utils.js';
 import { writeDB, getAuthUser } from '../firebase.js';
 import { toast }   from '../components/toast.js';
@@ -292,14 +292,20 @@ function _doSupport(vidId) {
     toast('⚠️ Kein Auth-Token — Support wird lokal gespeichert, aber nicht in Firebase', 'warning', 6000);
   }
 
+  const r2n = v.r2Need || 10;
+
   writeDB(`videos/${dbVidId}/${field}`, newSups);
   if (rnd === 1 && newSups.length >= r1n) {
     writeDB(`videos/${dbVidId}/round`, 2);
+  }
+  if (rnd === 2 && newSups.length >= r2n) {
+    writeDB(`videos/${dbVidId}/status`, 'done');
   }
 
   if (state.db.videos?.[dbVidId]) {
     state.db.videos[dbVidId][field] = newSups;
     if (rnd === 1 && newSups.length >= r1n) state.db.videos[dbVidId].round = 2;
+    if (rnd === 2 && newSups.length >= r2n) state.db.videos[dbVidId].status = 'done';
   }
 
   const u = state.db.members?.[cu] || {};
@@ -360,7 +366,7 @@ function _doSupport(vidId) {
   }
 
   // Ticket 2+3: support activity + milestone in pool chat
-  import('./systemMessages.js?v=20261216').then(m => {
+  import('./systemMessages.js?v=20261217').then(m => {
     m.postSupportActivity(cu, owner);
     m.postMilestoneActivity(owner, newSups.length);
   });
