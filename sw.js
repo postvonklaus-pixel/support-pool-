@@ -4,7 +4,7 @@
    Responds to SKIP_WAITING message from the page.
    ═══════════════════════════════════════════════════════ */
 
-const CACHE = 'nova-v92';
+const CACHE = 'nova-v93';
 
 const STATIC_CSS = [
   '/css/tokens.css',
@@ -21,6 +21,7 @@ const STATIC_CSS = [
   '/css/screens/caption.css',
   '/css/screens/chat.css',
   '/css/components/video-preview.css',
+  '/css/components/achievement-modal.css',
 ];
 
 self.addEventListener('install', e => {
