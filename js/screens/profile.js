@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }      from '../state.js';
-import { t }          from '../i18n.js?v=20261214';
+import { t }          from '../i18n.js?v=20261215';
 import { esc, avatarGradient, getNextFridayWIB, todayWIB, fbDec, compressImage } from '../utils.js';
 import { on }         from '../events.js';
 import { progressRing, streakFlames } from '../components/progress.js';
@@ -280,18 +280,56 @@ function _registerHandlers() {
 
 // ── Avatar upload ─────────────────────────────────────────
 function _pickAvatar() {
-  let inp = document.getElementById('profile-avatar-input');
+  // Custom localized sheet — avoids native iOS dialog showing device language
+  const existing = document.getElementById('avatar-pick-sheet');
+  if (existing) existing.remove();
+
+  const sheet = document.createElement('div');
+  sheet.id = 'avatar-pick-sheet';
+  sheet.innerHTML = `
+    <div id="avatar-pick-backdrop" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45)"></div>
+    <div style="position:fixed;bottom:0;left:0;right:0;z-index:9001;background:var(--card-bg,#fff);border-radius:20px 20px 0 0;padding:16px 0 32px;box-shadow:0 -4px 24px rgba(0,0,0,.18)">
+      <div style="width:40px;height:4px;border-radius:2px;background:var(--border,#ddd);margin:0 auto 16px"></div>
+      <button class="avatar-sheet-btn" data-pick="gallery" style="display:flex;align-items:center;gap:14px;width:100%;padding:14px 24px;background:none;border:none;font-size:16px;color:var(--text,#111);cursor:pointer">
+        🖼️ ${t('photoLibrary') || 'Fotomediathek'}
+      </button>
+      <button class="avatar-sheet-btn" data-pick="camera" style="display:flex;align-items:center;gap:14px;width:100%;padding:14px 24px;background:none;border:none;font-size:16px;color:var(--text,#111);cursor:pointer">
+        📷 ${t('takePhoto') || 'Foto aufnehmen'}
+      </button>
+      <button class="avatar-sheet-btn" data-pick="file" style="display:flex;align-items:center;gap:14px;width:100%;padding:14px 24px;background:none;border:none;font-size:16px;color:var(--text,#111);cursor:pointer">
+        📁 ${t('chooseFile') || 'Datei auswählen'}
+      </button>
+    </div>
+  `;
+  document.body.appendChild(sheet);
+
+  const close = () => sheet.remove();
+  sheet.querySelector('#avatar-pick-backdrop').addEventListener('click', close);
+
+  sheet.querySelectorAll('.avatar-sheet-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      close();
+      const pick = btn.dataset.pick;
+      const inp = _makeAvatarInput(pick);
+      inp.click();
+    });
+  });
+}
+
+function _makeAvatarInput(mode) {
+  let inp = document.getElementById('profile-avatar-input-' + mode);
   if (!inp) {
     inp = document.createElement('input');
     inp.type = 'file';
-    inp.id = 'profile-avatar-input';
+    inp.id = 'profile-avatar-input-' + mode;
     inp.accept = 'image/*';
+    if (mode === 'camera') inp.capture = 'user';
     inp.style.display = 'none';
     inp.addEventListener('change', _onAvatarPicked);
     document.body.appendChild(inp);
   }
   inp.value = '';
-  inp.click();
+  return inp;
 }
 
 async function _onAvatarPicked(e) {

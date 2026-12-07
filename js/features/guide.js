@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { openModal } from '../components/modal.js';
-import { t }         from '../i18n.js?v=20261214';
+import { t }         from '../i18n.js?v=20261215';
 import { esc }       from '../utils.js';
 
 export function openGuide() {
