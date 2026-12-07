@@ -137,7 +137,6 @@ export function render() {
 
         <div class="dash-tile dash-tile--support dash-tile--hero ${openCnt > 0 ? 'dash-tile--active' : ''}"
           data-action="dash:support" role="button" tabindex="0" ${delay(0)}>
-          ${openCnt > 0 ? `<div class="dash-badge dash-badge--cyan">${openCnt}</div>` : ''}
           <div class="dash-tile__head">
             <div class="dash-tile__ic dash-tile__ic--cyan">${IC.videos}</div>
             <div class="dash-tile__value">${openCnt}${scheduledCnt > 0 ? `<span class="dash-tile__sched-badge">+${scheduledCnt}⏰</span>` : ''}</div>
