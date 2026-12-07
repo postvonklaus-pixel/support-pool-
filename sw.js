@@ -4,7 +4,7 @@
    Responds to SKIP_WAITING message from the page.
    ═══════════════════════════════════════════════════════ */
 
-const CACHE = 'nova-v94';
+const CACHE = 'nova-v95';
 
 const STATIC_CSS = [
   '/css/tokens.css',
@@ -51,7 +51,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
 
   if (e.request.method !== 'GET') return;
-  if (!url.origin.includes('github.io') && !url.origin.includes('localhost')) return;
+  if (!url.origin.includes('github.io') && !url.origin.includes('localhost') && !url.origin.includes('autosocial.cc')) return;
 
   // HTML + JS + CSS: network-first so every push reaches users immediately
   if (
