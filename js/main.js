@@ -7,7 +7,7 @@ import { storage, loadSession, getLang, clearSession, saveSession } from './stor
 import { initTheme } from './features/theme.js';
 import { ge, toast, getLastFridayWIB, fbDec } from './utils.js';
 import { initFirebase, saveDB, writeDB, getPendingPaths } from './firebase.js';
-import { initI18n, setLang } from './i18n.js?v=20261215';
+import { initI18n, setLang } from './i18n.js?v=20261216';
 import { initEvents } from './events.js';
 import { initRouter, goScreen } from './router.js';
 import { initOffline } from './features/offline.js';
@@ -199,21 +199,21 @@ export async function loginAs(username, { silent = false, isNew = false } = {}) 
   if (resolvedKey && resolvedKey !== username) username = resolvedKey;
   if (!u) {
     if (!silent) {
-      import('./i18n.js?v=20261215').then(({ t }) => toast(t('loginNotFound') || 'Nutzer nicht gefunden', 'error'));
+      import('./i18n.js?v=20261216').then(({ t }) => toast(t('loginNotFound') || 'Nutzer nicht gefunden', 'error'));
     }
     return false;
   }
 
   if (u.status === 'banned') {
     if (!silent) {
-      import('./i18n.js?v=20261215').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
+      import('./i18n.js?v=20261216').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
     }
     return false;
   }
 
   if (u.ghost === true) {
     if (!silent) {
-      import('./i18n.js?v=20261215').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
+      import('./i18n.js?v=20261216').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
     }
     return false;
   }
@@ -316,7 +316,7 @@ function _setupNewMember(key, u) {
       });
 
       // Ticket 3: System message "👋 @username ist dem Pool beigetreten"
-      import('./features/systemMessages.js?v=20261215').then(m => m.postNewMemberActivity(key));
+      import('./features/systemMessages.js?v=20261216').then(m => m.postNewMemberActivity(key));
     });
   });
 }

@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }      from '../state.js';
-import { t }          from '../i18n.js?v=20261215';
+import { t }          from '../i18n.js?v=20261216';
 import { esc, avatarGradient, getNextFridayWIB, todayWIB, fbDec, compressImage } from '../utils.js';
 import { on }         from '../events.js';
 import { progressRing, streakFlames } from '../components/progress.js';
@@ -310,10 +310,36 @@ function _pickAvatar() {
     btn.addEventListener('click', () => {
       close();
       const pick = btn.dataset.pick;
-      const inp = _makeAvatarInput(pick);
-      inp.click();
+      if (pick === 'camera') {
+        // Camera: capture attribute opens camera directly — no native iOS sheet
+        const inp = _makeAvatarInput('camera');
+        inp.click();
+      } else {
+        // Gallery / File: use showOpenFilePicker (iOS 16+, Chrome) to skip native iOS sheet
+        // Falls back to input.click() on older browsers
+        _openFilePicker(pick === 'gallery');
+      }
     });
   });
+}
+
+async function _openFilePicker(imagesOnly) {
+  if (window.showOpenFilePicker) {
+    try {
+      const opts = imagesOnly
+        ? { types: [{ description: 'Images', accept: { 'image/*': ['.jpg','.jpeg','.png','.gif','.webp'] } }], multiple: false }
+        : { multiple: false };
+      const [fh] = await window.showOpenFilePicker(opts);
+      const file = await fh.getFile();
+      await _processAvatarFile(file);
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+      // showOpenFilePicker failed — fall through to input.click()
+    }
+  }
+  const inp = _makeAvatarInput('gallery');
+  inp.click();
 }
 
 function _makeAvatarInput(mode) {
@@ -325,16 +351,17 @@ function _makeAvatarInput(mode) {
     inp.accept = 'image/*';
     if (mode === 'camera') inp.capture = 'user';
     inp.style.display = 'none';
-    inp.addEventListener('change', _onAvatarPicked);
+    inp.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) _processAvatarFile(file);
+    });
     document.body.appendChild(inp);
   }
   inp.value = '';
   return inp;
 }
 
-async function _onAvatarPicked(e) {
-  const file = e.target.files[0];
-  if (!file) return;
+async function _processAvatarFile(file) {
   if (file.size > 15 * 1024 * 1024) {
     toast(t('avatarTooBig') || 'Bild zu groß (max. 15 MB)', 'warning');
     return;

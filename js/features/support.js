@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }   from '../state.js';
-import { t }       from '../i18n.js?v=20261215';
+import { t }       from '../i18n.js?v=20261216';
 import { esc, openUrl, todayWIB } from '../utils.js';
 import { writeDB, getAuthUser } from '../firebase.js';
 import { toast }   from '../components/toast.js';
@@ -360,7 +360,7 @@ function _doSupport(vidId) {
   }
 
   // Ticket 2+3: support activity + milestone in pool chat
-  import('./systemMessages.js?v=20261215').then(m => {
+  import('./systemMessages.js?v=20261216').then(m => {
     m.postSupportActivity(cu, owner);
     m.postMilestoneActivity(owner, newSups.length);
   });
