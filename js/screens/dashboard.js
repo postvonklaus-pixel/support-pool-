@@ -163,49 +163,110 @@ async function _shareCert(spotData) {
   ctx.beginPath(); ctx.arc(cx, avCY, avR, 0, Math.PI * 2);
   ctx.strokeStyle = 'rgba(212,175,55,0.75)'; ctx.lineWidth = 4; ctx.stroke();
 
-  // ── Texte in der großen Glass-Box (Y 55 / 65 / 75 %) ─────
-  // @Username — Cinzel, weiß mit goldenem Glow
-  const uname = '@' + winnerName;
+  // ── Dark overlay über die Template-Kacheln — saubere Glass-Box ──────────
+  const bx = 60, bY = Math.round(H * 0.52), bW = W - 120, bH = Math.round(H * 0.34);
   ctx.save();
-  ctx.font = 'bold 62px Cinzel, "Times New Roman", serif';
+  _rr(ctx, bx, bY, bW, bH, 52);
+  ctx.fillStyle = 'rgba(6,4,2,0.76)';
+  ctx.fill();
+  // Gold-Rahmen
+  ctx.strokeStyle = 'rgba(212,175,55,0.70)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  // Inneres Glow
+  _rr(ctx, bx + 6, bY + 6, bW - 12, bH - 12, 46);
+  ctx.strokeStyle = 'rgba(212,175,55,0.18)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
+
+  // ── Texte in der Glass-Box ────────────────────────────────────────────────
+  const supLabel  = (t('spotlightSupCount') || '{n} Supports diese Woche').replace('{n}', supportCount);
+  const certTitle = t('spotlightCert') || 'VIDEO DER WOCHE';
+  const textCX    = cx;
+  const midY      = bY + bH / 2;
+
+  // @Username — Cinzel, cream-weiß, gold Glow
+  ctx.save();
+  ctx.font = 'bold 60px Cinzel, "Times New Roman", serif';
   ctx.fillStyle = '#FFF8DC';
-  ctx.shadowColor = '#D4AF37'; ctx.shadowBlur = 22;
+  ctx.shadowColor = '#D4AF37'; ctx.shadowBlur = 24;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(uname, cx, H * 0.55);   // Y ≈ 1056
+  ctx.fillText('@' + winnerName, textCX, midY - bH * 0.24);
   ctx.restore();
 
   // Support-Count — Inter, gold
-  const supLabel = (t('spotlightSupCount') || '{n} Supports diese Woche').replace('{n}', supportCount);
   ctx.save();
-  ctx.font = 'bold 46px Inter, Arial, sans-serif';
+  ctx.font = 'bold 44px Inter, Arial, sans-serif';
   ctx.fillStyle = '#FFD700';
   ctx.shadowColor = 'rgba(212,175,55,0.55)'; ctx.shadowBlur = 14;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('🏆  ' + supLabel, cx, H * 0.65);  // Y ≈ 1248
+  ctx.fillText('🏆  ' + supLabel, textCX, midY + bH * 0.04);
   ctx.restore();
 
-  // "VIDEO DER WOCHE" — klein, silber, dezent
+  // Trennlinie
   ctx.save();
-  ctx.font = '500 26px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(220,220,220,0.75)';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText((t('spotlightCert') || 'VIDEO DER WOCHE').toUpperCase(), cx, H * 0.75);  // Y ≈ 1440
+  ctx.strokeStyle = 'rgba(212,175,55,0.30)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(bx + 80, midY + bH * 0.22); ctx.lineTo(bx + bW - 80, midY + bH * 0.22); ctx.stroke();
   ctx.restore();
 
-  // Share / Download
+  // "VIDEO DER WOCHE" — klein, silber, letter-spaced
+  ctx.save();
+  ctx.font = '500 24px Inter, Arial, sans-serif';
+  ctx.fillStyle = 'rgba(220,220,220,0.68)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.letterSpacing = '4px';
+  ctx.fillText(certTitle.toUpperCase(), textCX, midY + bH * 0.34);
+  ctx.restore();
+
+  // ── Preview-Overlay anzeigen, dann erst teilen ───────────────────────────
   canvas.toBlob(async (blob) => {
-    if (!blob) { import('../components/toast.js').then(({ toast }) => toast('Fehler beim Erstellen', 'error')); return; }
-    const file = new File([blob], 'nova-spotlight.png', { type: 'image/png' });
-    if (navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: '🏆 NOVA Spotlight' }); return; }
-      catch (e) { if (e.name === 'AbortError') return; }
+    if (!blob) {
+      import('../components/toast.js').then(({ toast }) => toast('Fehler beim Erstellen', 'error'));
+      return;
     }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.download = 'nova-spotlight-cert.png'; a.href = url;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    import('../components/toast.js').then(({ toast }) => toast('🏆 Zertifikat gespeichert!', 'success'));
+    const previewUrl = URL.createObjectURL(blob);
+
+    const ov = document.createElement('div');
+    ov.style.cssText = [
+      'position:fixed', 'inset:0', 'z-index:9000',
+      'background:rgba(0,0,0,0.93)',
+      'display:flex', 'flex-direction:column',
+      'align-items:center', 'justify-content:flex-end',
+      'padding-bottom:env(safe-area-inset-bottom,0px)',
+    ].join(';');
+    ov.innerHTML = `
+      <img src="${previewUrl}"
+        style="width:100%;max-height:72vh;object-fit:contain;display:block;border-radius:0">
+      <div style="display:flex;gap:12px;padding:14px 20px;width:100%;max-width:480px;box-sizing:border-box">
+        <button id="_cert-share-btn"
+          style="flex:1;padding:14px;background:linear-gradient(135deg,#c9922a,#f0d060);color:#1a1000;font-weight:800;font-size:16px;border:none;border-radius:14px;cursor:pointer">
+          🚀 Jetzt teilen
+        </button>
+        <button id="_cert-close-btn"
+          style="padding:14px 18px;background:rgba(255,255,255,0.10);color:#fff;font-size:16px;border:1px solid rgba(255,255,255,0.20);border-radius:14px;cursor:pointer">
+          ✕
+        </button>
+      </div>`;
+    document.body.appendChild(ov);
+
+    const cleanup = () => { ov.remove(); setTimeout(() => URL.revokeObjectURL(previewUrl), 2000); };
+
+    document.getElementById('_cert-close-btn').addEventListener('click', cleanup);
+    document.getElementById('_cert-share-btn').addEventListener('click', async () => {
+      const file = new File([blob], 'nova-spotlight.png', { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: '🏆 NOVA Spotlight' }); }
+        catch (e) { if (e.name !== 'AbortError') console.warn(e); }
+      } else {
+        const a = document.createElement('a');
+        a.download = 'nova-spotlight-cert.png'; a.href = previewUrl;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        import('../components/toast.js').then(({ toast }) => toast('🏆 Zertifikat gespeichert!', 'success'));
+      }
+      cleanup();
+    });
   }, 'image/png');
 }
 
