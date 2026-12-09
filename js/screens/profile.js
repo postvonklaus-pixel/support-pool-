@@ -4,7 +4,7 @@
 
 import { state }      from '../state.js';
 import { t }          from '../i18n.js?v=20261221';
-import { esc, avatarGradient, getNextFridayWIB, todayWIB, getNextMidnightWIB, fmtCountdown, fbDec, compressImage } from '../utils.js';
+import { esc, avatarGradient, avatarHtml, getNextFridayWIB, todayWIB, getNextMidnightWIB, fmtCountdown, fbDec, compressImage } from '../utils.js';
 import { on }         from '../events.js';
 import { progressRing, streakFlames } from '../components/progress.js';
 import { renderAchievements, ACHIEVEMENTS } from '../features/achievements.js';
@@ -183,14 +183,13 @@ export function render() {
           ${lbWindow.map(([key, m], i) => {
             const pos    = lbStart + i + 1;
             const isMe   = key === cu;
-            const grad   = avatarGradient(key);
             const medals = { 1:'🥇', 2:'🥈', 3:'🥉' };
             const posLabel = medals[pos] || `#${pos}`;
             const mbr    = state.db.members?.[key];
             const vBadge = mbr && isVerified(mbr) ? VERIFIED_BADGE : '';
             return `<div class="profile-lb-row${isMe ? ' profile-lb-row--me' : ''}">
               <div class="profile-lb-row__pos">${posLabel}</div>
-              <div class="profile-lb-row__avatar" style="background:${grad}">${(m.name || fbDec(key) || '?').slice(0,2).toUpperCase()}</div>
+              ${avatarHtml(key, mbr, { size: 32 })}
               <div class="profile-lb-row__name">${esc(m.name || fbDec(key) || key)}${vBadge}${isMe ? ` <span class="lb-row__you">${t('lbYou')}</span>` : ''}</div>
               <div class="profile-lb-row__score">${m.weeklyGiven || 0}<span class="lb-score__sep">/</span><span class="lb-score__total">${m.stats?.given || 0}</span></div>
             </div>`;
