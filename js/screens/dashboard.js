@@ -201,7 +201,7 @@ async function _shareCert(spotData) {
   ctx.fillStyle = '#D4AF37';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.letterSpacing = '4px';
-  ctx.fillText('✦  COMMUNITY AWARD DER WOCHE  ✦', cx, bY + 152);
+  ctx.fillText('✦  ' + (t('certAwardTitle') || 'COMMUNITY AWARD DER WOCHE') + '  ✦', cx, bY + 152);
   ctx.letterSpacing = '0px';
   ctx.restore();
 
@@ -235,7 +235,7 @@ async function _shareCert(spotData) {
   ctx.font = '700 32px Inter, Arial, sans-serif';
   ctx.fillStyle = '#D4AF37';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('Community-Supports  ·  7 Tage', cx, bY + 598);
+  ctx.fillText(t('certSupports') || 'Community-Supports · 7 Tage', cx, bY + 598);
   ctx.restore();
 
   // ── Zeile 6: "ausgewählt von der NOVA Community" ─────────────────────────
@@ -243,7 +243,7 @@ async function _shareCert(spotData) {
   ctx.font = '400 22px Inter, Arial, sans-serif';
   ctx.fillStyle = 'rgba(240,240,240,0.80)';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('ausgewählt von der NOVA Community', cx, bY + 660);
+  ctx.fillText(t('certSelected') || 'ausgewählt von der NOVA Community', cx, bY + 660);
   ctx.restore();
 
   // ── Preview-Overlay anzeigen, dann erst teilen ───────────────────────────
