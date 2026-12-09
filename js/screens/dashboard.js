@@ -563,6 +563,14 @@ function _registerHandlers() {
     if (sp?.calculatedAt && (Date.now() - sp.calculatedAt < _SPOT_WEEK) && sp.winnerName) {
       _openSpotlightModal(sp);
     } else {
+      const cu   = state.currentUser || '';
+      const role = state.db.members?.[cu]?.role || '';
+      const adminPreview = role === 'admin'
+        ? `<button class="btn btn--ghost btn--full" data-action="spotlight:preview-cert"
+             style="margin-top:14px;font-size:13px;opacity:0.75">
+             🧪 Zertifikat-Vorschau (Admin)
+           </button>`
+        : '';
       import('../components/modal.js').then(({ openModal }) => {
         openModal({
           id: 'nova-branding-modal',
@@ -572,10 +580,23 @@ function _registerHandlers() {
             <p style="font-weight:700;font-size:16px;margin:0 0 8px;color:var(--text-primary)">${t('brandingTitle') || 'NOVA POOL'}</p>
             <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px">${t('brandingSub') || '100% kostenlos. Für immer.'}</p>
             <p style="font-size:12px;color:var(--text-tertiary)">${t('brandingTagline') || 'Unterstütze Videos und bau dein Netzwerk auf.'}</p>
+            ${adminPreview}
           </div>`
         });
       });
     }
+  });
+  on('spotlight:preview-cert', () => {
+    const cu  = state.currentUser || '';
+    const mbr = state.db.members?.[cu] || {};
+    _shareCert({
+      winnerKey:    cu,
+      winnerName:   mbr.name || cu,
+      winnerAvatar: mbr.avatar || null,
+      supportCount: 42,
+      link:         'https://www.tiktok.com/@novapool',
+      calculatedAt: Date.now(),
+    }).catch(() => {});
   });
   on('spotlight:cert', () => {
     const sp = state.db.spotlight?.currentWeek;
