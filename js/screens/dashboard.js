@@ -2,10 +2,13 @@
    NOVA Support Pool — Dashboard Screen (Bento redesign)
    ═══════════════════════════════════════════════════════ */
 
-import { state }       from '../state.js';
-import { t }           from '../i18n.js?v=20261221';
-import { goScreen }    from '../router.js';
-import { on }          from '../events.js';
+import { state }              from '../state.js';
+import { t }                  from '../i18n.js?v=20261221';
+import { goScreen }           from '../router.js';
+import { on }                 from '../events.js';
+import { writeDB }            from '../firebase.js';
+import { esc, fbDec, avatarHtml } from '../utils.js';
+import { confetti }           from '../components/confetti.js';
 
 const R1_NEED = 10;
 const R2_NEED = 10;
@@ -44,7 +47,70 @@ const IC = {
   settings: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
   admin:    `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
   weekly:   `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+  spotlight: `<span style="font-size:18px;line-height:1">🏆</span>`,
+  branding:  `<span style="font-size:18px;line-height:1">🛡️</span>`,
 };
+
+// ── Spotlight: berechne Wochen-Gewinner client-side (Spark-Plan, keine Cloud Functions) ──
+const _SPOT_WEEK = 7 * 24 * 60 * 60 * 1000;
+
+function _tryCalcWinner() {
+  const existing = state.db.spotlight?.currentWeek;
+  if (existing?.calculatedAt && (Date.now() - existing.calculatedAt < _SPOT_WEEK)) return;
+
+  const weekAgo = Date.now() - _SPOT_WEEK;
+  let bestVidId = null, bestCount = 0, bestVid = null;
+
+  Object.entries(state.db.videos || {}).forEach(([vid, v]) => {
+    if ((v.postedAt || 0) < weekAgo) return;
+    if (!v.link) return;
+    if (v.status === 'done' || v.status === 'expired') return;
+    const cnt = (v.r1Supporters?.length || 0) + (v.r2Supporters?.length || 0);
+    if (cnt > bestCount) { bestCount = cnt; bestVidId = vid; bestVid = v; }
+  });
+
+  if (!bestVid || bestCount < 3) return;
+
+  const ownerKey  = bestVid.ownerKey || bestVid.owner || '';
+  const member    = state.db.members?.[ownerKey] || {};
+  writeDB('spotlight/currentWeek', {
+    vidId:        bestVidId,
+    link:         bestVid.link,
+    winnerKey:    ownerKey,
+    winnerName:   member.name || fbDec(ownerKey) || ownerKey,
+    winnerAvatar: member.avatar || null,
+    supportCount: bestCount,
+    calculatedAt: Date.now(),
+  });
+}
+
+function _openSpotlightModal(spotData) {
+  const { winnerName = '', winnerAvatar, link = '', supportCount = 0 } = spotData;
+  const member   = state.db.members?.[spotData.winnerKey] || {};
+  const avHtml   = avatarHtml(spotData.winnerKey || '', member, { size: 72, style: 'border:3px solid #D4AF37;' });
+  const certTitle = t('spotlightCert') || 'VIDEO DER WOCHE';
+  const viewLabel = t('spotlightView') || 'Ansehen →';
+  const congLabel = t('spotlightCongrats') || 'Glückwunsch kopieren';
+  const supLabel  = (t('spotlightSupCount') || '{n} Supports diese Woche').replace('{n}', supportCount);
+
+  const body = `
+    <div style="text-align:center;padding:8px 0 4px">
+      <div style="font-size:10px;font-weight:800;letter-spacing:3px;color:#D4AF37;margin-bottom:14px;text-transform:uppercase">${certTitle}</div>
+      <div style="display:flex;justify-content:center;margin-bottom:12px">${avHtml}</div>
+      <div style="font-size:18px;font-weight:800;color:var(--text-primary);margin-bottom:4px">@${esc(winnerName)}</div>
+      <div style="font-size:13px;color:#D4AF37;font-weight:600;margin-bottom:20px">🏆 ${supLabel}</div>
+      <a href="${esc(link)}" target="_blank" rel="noopener" class="btn btn--gold btn--full"
+         style="display:block;text-decoration:none;margin-bottom:10px"
+         data-action="spotlight:noop">🎬 ${viewLabel}</a>
+      <button class="btn btn--ghost btn--full" data-action="spotlight:copy"
+         data-link="${esc(link)}" data-name="${esc(winnerName)}">💬 ${congLabel}</button>
+    </div>`;
+
+  import('../components/modal.js').then(({ openModal }) => {
+    openModal({ id: 'spotlight-modal', title: '🏆 SPOTLIGHT', body });
+  });
+  confetti({ count: 90, duration: 2800 });
+}
 
 export function render() {
   const el = document.getElementById('screen-dashboard');
@@ -91,19 +157,14 @@ export function render() {
     m.to === cu && (m.type === 'notif' || m.type === 'dm' || m.reply) && !m.read
   ).length;
 
-  const now = Date.now();
-  const TWO_HOURS = 2 * 60 * 60 * 1000;
-  const urgentCnt = Object.values(state.db.videos || {}).filter(v => {
-    if (v.status === 'done' || v.status === 'expired') return false;
-    const _uk = v.ownerKey || v.owner || '';
-    if (_uk && state.db.members?.[_uk]?.ghost) return false;
-    if (_uk.toLowerCase() === myKey) return false;
-    if (!v.expiresR1 || v.expiresR1 < now || v.expiresR1 - now > TWO_HOURS) return false;
-    const r1 = (v.r1Supporters || []).map(k => k.toLowerCase());
-    if (r1.includes(myKey)) return false;
-    if ((v.round || 1) === 1 && r1.length >= (v.r1Need || R1_NEED)) return false;
-    return true;
-  }).length;
+  // ── Spotlight state ───────────────────────────────────────
+  const _spotData  = state.db.spotlight?.currentWeek || null;
+  const spotActive = !!(
+    _spotData?.calculatedAt &&
+    (Date.now() - _spotData.calculatedAt < _SPOT_WEEK) &&
+    _spotData.winnerName
+  );
+  if (!spotActive) _tryCalcWinner();
 
   const realBalance = given - received;
   const balColor    = realBalance >= 0 ? 'var(--accent-success)' : 'var(--accent-danger)';
@@ -206,15 +267,19 @@ export function render() {
           <div class="dash-tile__sub">${unreadNotifs > 0 ? `${unreadNotifs} ${t('notifs') || 'neu'}` : myVids > 0 ? `${myVids} ${t('active') || 'aktiv'}` : t('noMy') || 'Noch kein Video'}</div>
         </div>
 
-        <div class="dash-tile dash-tile--urgent ${urgentCnt > 0 ? 'dash-tile--active' : ''}"
-          data-action="dash:urgent" role="button" tabindex="0" ${delay(5)}>
-          ${urgentCnt > 0 ? `<div class="dash-badge dash-badge--red">${urgentCnt}</div>` : ''}
+        <div class="dash-tile dash-tile--spotlight${spotActive ? ' dash-tile--spotlight-active' : ''}"
+          data-action="dash:spotlight" role="button" tabindex="0" ${delay(5)}>
           <div class="dash-tile__head">
-            <div class="dash-tile__ic dash-tile__ic--amber">${IC.urgent}</div>
-            <div class="dash-tile__value">${urgentCnt}</div>
+            <div class="dash-tile__ic dash-tile__ic--gold-flat">${spotActive ? IC.spotlight : IC.branding}</div>
+            <div class="dash-tile__value" style="font-size:${spotActive ? '14px' : '11px'};color:#D4AF37;text-align:right;max-width:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+              ${spotActive ? (_spotData.supportCount || '') : '∞'}
+            </div>
           </div>
-          <div class="dash-tile__label">${t('dashTileUrgent') || 'DRINGEND'}</div>
-          <div class="dash-tile__sub">${urgentCnt > 0 ? `${urgentCnt} ${t('urgentSub') || 'läuft bald ab'}` : t('noUrgent') || 'Alles gut ✓'}</div>
+          <div class="dash-tile__label">${spotActive ? (t('spotlightTitle') || 'SPOTLIGHT') : (t('brandingTitle') || 'NOVA POOL')}</div>
+          <div class="dash-tile__sub">${spotActive
+            ? `@${esc((_spotData.winnerName || '').split(' ')[0])}`
+            : (t('brandingSub') || '100% kostenlos.')
+          }</div>
         </div>
 
         <div class="dash-tile dash-tile--settings" data-action="nav:goto" data-screen="settings"
@@ -267,8 +332,34 @@ function _registerHandlers() {
     state.ui._pendingHomeTab = 'leaderboard';
     goScreen('home');
   });
-  on('dash:urgent', () => {
-    state.ui._pendingHomeTab = 'feed';
-    goScreen('home');
+  on('dash:spotlight', () => {
+    const sp = state.db.spotlight?.currentWeek;
+    if (sp?.calculatedAt && (Date.now() - sp.calculatedAt < _SPOT_WEEK) && sp.winnerName) {
+      _openSpotlightModal(sp);
+    } else {
+      import('../components/modal.js').then(({ openModal }) => {
+        openModal({
+          id: 'nova-branding-modal',
+          title: `🛡️ ${t('brandingTitle') || 'NOVA POOL'}`,
+          body: `<div style="text-align:center;padding:8px 0 4px">
+            <p style="font-size:32px;margin:0 0 12px">🌟</p>
+            <p style="font-weight:700;font-size:16px;margin:0 0 8px;color:var(--text-primary)">${t('brandingTitle') || 'NOVA POOL'}</p>
+            <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px">${t('brandingSub') || '100% kostenlos. Für immer.'}</p>
+            <p style="font-size:12px;color:var(--text-tertiary)">Unterstütze Videos und bau dein Netzwerk auf.</p>
+          </div>`
+        });
+      });
+    }
+  });
+  on('spotlight:noop', () => false); // <a> link — lass native Navigation durch
+  on('spotlight:copy', (el) => {
+    const name = el.dataset.name || '';
+    const link = el.dataset.link || '';
+    const text = `🏆 ${name} gewinnt Video der Woche im NOVA Pool! 🎉 ${link} #NOVAPool`;
+    navigator.clipboard.writeText(text).catch(() => {}).finally(() => {
+      import('../components/toast.js').then(({ toast }) => {
+        toast(t('spotlightCopied') || '📋 Kommentar kopiert!', 'success', 2500);
+      });
+    });
   });
 }

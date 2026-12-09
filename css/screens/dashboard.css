@@ -307,6 +307,23 @@
 
 /* Row 3 small tiles */
 .dash-tile--myvideos { background: linear-gradient(135deg,rgba(99,102,241,.08),rgba(99,102,241,.03)); border-color:rgba(99,102,241,.18); box-shadow:0 4px 20px rgba(0,0,0,0.05); }
+.dash-tile--spotlight {
+  background: linear-gradient(145deg, rgba(18,16,8,.96) 0%, rgba(10,9,4,.98) 100%);
+  border-color: rgba(212,175,55,.28);
+  box-shadow: 0 4px 20px rgba(0,0,0,.14), inset 0 0 18px rgba(212,175,55,.03);
+}
+.dash-tile--spotlight .dash-tile__label { color: #D4AF37; letter-spacing: 0.5px; }
+.dash-tile--spotlight .dash-tile__sub   { color: rgba(255,255,255,.6); }
+.dash-tile--spotlight-active {
+  border-color: rgba(212,175,55,.55) !important;
+  box-shadow: 0 4px 20px rgba(212,175,55,.14), inset 0 0 20px rgba(212,175,55,.06) !important;
+  animation: spotlight-pulse 3s ease-in-out infinite;
+}
+@keyframes spotlight-pulse {
+  0%,100% { box-shadow: 0 4px 20px rgba(212,175,55,.14), inset 0 0 20px rgba(212,175,55,.06); }
+  50%     { box-shadow: 0 4px 28px rgba(212,175,55,.26), inset 0 0 28px rgba(212,175,55,.12); }
+}
+.dash-tile__ic--gold-flat { font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; }
 .dash-tile--urgent   { background: linear-gradient(135deg,rgba(234,88,12,.10),rgba(234,88,12,.03)); border-color:rgba(234,88,12,.22); box-shadow:0 4px 20px rgba(0,0,0,0.05); }
 .dash-tile--settings { background: var(--bg-glass); border-color:var(--border-subtle); box-shadow:0 4px 20px rgba(0,0,0,0.05); }
 .dash-tile--admin    { background: linear-gradient(135deg,rgba(76,29,149,.3),rgba(30,8,64,.2)); border-color:rgba(124,58,237,.3); box-shadow:0 4px 20px rgba(0,0,0,0.08); }

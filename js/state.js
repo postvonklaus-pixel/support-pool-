@@ -13,7 +13,8 @@ export const state = {
     videos:   {},
     messages: {},
     chat:     {},
-    settings: {}
+    settings: {},
+    spotlight: {}
   },
   ui: {
     activeScreen: 'login',
@@ -48,6 +49,7 @@ export function mergeDB(snapshot) {
   state.db.messages = data.messages || {};
   state.db.chat     = data.chat     || {};
   state.db.settings = data.settings || {};
+  state.db.spotlight = data.spotlight || {};
   _notify({ path: 'db', value: state.db });
 }
 
