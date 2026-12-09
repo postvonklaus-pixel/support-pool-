@@ -589,25 +589,59 @@
 }
 
 /* ── Minus warning banner (State 2: minus but not deadlocked) ── */
-.balance-warning-banner {
+.balance-quest-card {
+  background: rgba(124, 58, 237, 0.07);
+  border: 1px solid rgba(124, 58, 237, 0.2);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.balance-quest-card__top {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: rgba(245,158,11,0.08);
-  border: 1px solid rgba(245,158,11,0.3);
-  color: #f59e0b;
+  gap: 10px;
+}
+.balance-quest-card__icon {
+  font-size: 22px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.balance-quest-card__texts { flex: 1; }
+.balance-quest-card__title {
   font-size: 0.82rem;
-  font-weight: 500;
+  font-weight: 700;
+  color: var(--accent-primary, #7c3aed);
+  margin-bottom: 3px;
+}
+.balance-quest-card__sub {
+  font-size: 0.82rem;
+  color: var(--text-secondary, #64748b);
   line-height: 1.4;
 }
-.balance-warning-banner__reset {
-  font-size: 0.75rem;
-  opacity: 0.75;
-  margin-top: 4px;
+.balance-quest-card__sub strong {
+  font-weight: 800;
+  color: var(--accent-primary, #7c3aed);
 }
-.balance-warning-banner__reset strong {
+.balance-quest-card__progress-bar {
+  height: 5px;
+  background: rgba(124, 58, 237, 0.15);
+  border-radius: 99px;
+  overflow: hidden;
+  margin: 10px 0 8px;
+}
+.balance-quest-card__progress-fill {
+  height: 100%;
+  background: linear-gradient(to right, #7c3aed, #a78bfa);
+  border-radius: 99px;
+  transition: width 0.6s ease;
+}
+.balance-quest-card__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  color: var(--text-tertiary, #94a3b8);
+}
+.balance-quest-card__footer strong {
   font-weight: 700;
-  opacity: 1;
+  color: var(--accent-primary, #7c3aed);
 }

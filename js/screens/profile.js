@@ -143,11 +143,20 @@ export function render() {
       </div>` : ''}
       <!-- ── Minus Warning (not yet deadlock) ── -->
       ${!isDeadlock && bal < 0 ? `
-      <div class="balance-warning-banner">
-        <span style="flex-shrink:0">⚠️</span>
-        <div>
-          <div>${(t('minusWarningBanner') || 'Guthaben im Minus ({bal}). Noch {left} Supports heute möglich.').replace('{bal}', bal).replace('{left}', 20 - givenToday)}</div>
-          <div class="balance-warning-banner__reset">⏱ Reset in <strong>${fmtCountdown(_resetTarget)}</strong></div>
+      <div class="balance-quest-card">
+        <div class="balance-quest-card__top">
+          <span class="balance-quest-card__icon">🎯</span>
+          <div class="balance-quest-card__texts">
+            <div class="balance-quest-card__title">${t('minusQuestTitle') || 'Guthaben aufbauen'}</div>
+            <div class="balance-quest-card__sub">${(t('minusWarningBanner') || 'Gib heute noch {left} Supports · Konto: {bal}').replace('{bal}', `<strong>${bal}</strong>`).replace('{left}', `<strong>${20 - givenToday}</strong>`)}</div>
+          </div>
+        </div>
+        <div class="balance-quest-card__progress-bar">
+          <div class="balance-quest-card__progress-fill" style="width:${Math.min(100, (givenToday / 20) * 100)}%"></div>
+        </div>
+        <div class="balance-quest-card__footer">
+          <span>${givenToday} / 20 Supports</span>
+          <span>⏱ <strong>${fmtCountdown(_resetTarget)}</strong></span>
         </div>
       </div>` : ''}
 
