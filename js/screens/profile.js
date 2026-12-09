@@ -144,8 +144,11 @@ export function render() {
       <!-- ── Minus Warning (not yet deadlock) ── -->
       ${!isDeadlock && bal < 0 ? `
       <div class="balance-warning-banner">
-        <span>⚠️</span>
-        <span>${(t('minusWarningBanner') || 'Guthaben im Minus ({bal}). Noch {left} Supports heute möglich.').replace('{bal}', bal).replace('{left}', 20 - givenToday)}</span>
+        <span style="flex-shrink:0">⚠️</span>
+        <div>
+          <div>${(t('minusWarningBanner') || 'Guthaben im Minus ({bal}). Noch {left} Supports heute möglich.').replace('{bal}', bal).replace('{left}', 20 - givenToday)}</div>
+          <div class="balance-warning-banner__reset">⏱ Reset in <strong>${fmtCountdown(_resetTarget)}</strong></div>
+        </div>
       </div>` : ''}
 
       <!-- ── Streak ── -->
