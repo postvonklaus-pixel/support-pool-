@@ -84,14 +84,171 @@ function _tryCalcWinner() {
   });
 }
 
+// ── Rounded rect helper (Canvas) ─────────────────────────
+function _rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+// ── Spotlight-Zertifikat als Canvas generieren & teilen ───
+async function _shareCert(spotData) {
+  const { winnerName = '', winnerAvatar, supportCount = 0 } = spotData;
+  const W = 1080, H = 1920;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Background
+  await new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => { ctx.drawImage(img, 0, 0, W, H); resolve(); };
+    img.onerror = () => {
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#1c1a0e'); bg.addColorStop(0.5, '#111'); bg.addColorStop(1, '#0a0a0a');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); resolve();
+    };
+    img.src = '/assets/story-bg-gold.webp';
+  });
+
+  // Cinzel font
+  if (!document.getElementById('cinzel-css')) {
+    const lnk = document.createElement('link');
+    lnk.id = 'cinzel-css'; lnk.rel = 'stylesheet';
+    lnk.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap';
+    document.head.appendChild(lnk);
+  }
+  await document.fonts.load('bold 56px Cinzel').catch(() => {});
+
+  const cx = W / 2;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  // Trophy
+  ctx.font = '130px serif'; ctx.fillText('🏆', cx, 310);
+
+  // "VIDEO DER WOCHE" title
+  ctx.save();
+  ctx.font = 'bold 58px Cinzel, "Times New Roman", serif';
+  ctx.fillStyle = '#D4AF37';
+  ctx.shadowColor = 'rgba(212,175,55,0.9)'; ctx.shadowBlur = 24;
+  ctx.fillText(t('spotlightCert') || 'VIDEO DER WOCHE', cx, 445);
+  ctx.restore();
+
+  // Gold divider line
+  ctx.save();
+  const gLine = ctx.createLinearGradient(cx - 300, 0, cx + 300, 0);
+  gLine.addColorStop(0, 'rgba(212,175,55,0)');
+  gLine.addColorStop(0.5, 'rgba(212,175,55,0.8)');
+  gLine.addColorStop(1, 'rgba(212,175,55,0)');
+  ctx.strokeStyle = gLine; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx - 300, 490); ctx.lineTo(cx + 300, 490); ctx.stroke();
+  ctx.restore();
+
+  // ── Avatar ──
+  const avR = 190, avCY = 740;
+  for (const [rr, rw, ra] of [[avR + 10, 4, 0.90], [avR + 26, 1.5, 0.40]]) {
+    ctx.beginPath(); ctx.arc(cx, avCY, rr, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(212,175,55,${ra})`; ctx.lineWidth = rw; ctx.stroke();
+  }
+
+  if (winnerAvatar) {
+    await new Promise(resolve => {
+      const img = new Image(); img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, avCY, avR, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(img, cx - avR, avCY - avR, avR * 2, avR * 2);
+        ctx.restore(); resolve();
+      };
+      img.onerror = () => resolve();
+      img.src = winnerAvatar;
+    });
+  } else {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, avCY, avR, 0, Math.PI * 2);
+    const avG = ctx.createLinearGradient(cx - avR, avCY - avR, cx + avR, avCY + avR);
+    avG.addColorStop(0, '#a78bfa'); avG.addColorStop(0.5, '#7c3aed'); avG.addColorStop(1, '#2563eb');
+    ctx.fillStyle = avG; ctx.fill();
+    const sHi = ctx.createRadialGradient(cx - avR * 0.42, avCY - avR * 0.45, 0, cx - avR * 0.42, avCY - avR * 0.45, avR * 1.1);
+    sHi.addColorStop(0, 'rgba(255,255,255,0.55)'); sHi.addColorStop(0.3, 'rgba(255,255,255,0.18)'); sHi.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sHi; ctx.fillRect(cx - avR, avCY - avR, avR * 2, avR * 2);
+    ctx.restore();
+    ctx.font = 'bold 115px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 20;
+    ctx.fillText((winnerName || '?').slice(0, 2).toUpperCase(), cx, avCY);
+    ctx.shadowBlur = 0;
+  }
+  ctx.beginPath(); ctx.arc(cx, avCY, avR, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(212,175,55,0.75)'; ctx.lineWidth = 4; ctx.stroke();
+
+  // ── Username ──
+  const nameY = avCY + avR + 68;
+  const uname = '@' + winnerName;
+  const nameFontStr = 'bold 60px Cinzel, "Times New Roman", serif';
+  ctx.font = nameFontStr;
+  const tw0 = ctx.measureText(uname).width;
+  _rr(ctx, cx - tw0 / 2 - 36, nameY - 36, tw0 + 72, 72, 36);
+  ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.fill();
+  ctx.save();
+  ctx.font = nameFontStr; ctx.fillStyle = '#FFF8DC';
+  ctx.shadowColor = '#D4AF37'; ctx.shadowBlur = 20;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(uname, cx, nameY);
+  ctx.restore();
+
+  // ── Support count ──
+  ctx.save();
+  ctx.font = 'bold 44px Inter, Arial, sans-serif';
+  ctx.fillStyle = '#D4AF37';
+  ctx.shadowColor = 'rgba(212,175,55,0.5)'; ctx.shadowBlur = 14;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const supLabel = (t('spotlightSupCount') || '{n} Supports diese Woche').replace('{n}', supportCount);
+  ctx.fillText('🏆  ' + supLabel, cx, nameY + 100);
+  ctx.restore();
+
+  // ── Footer ──
+  ctx.font = '400 28px Inter, Arial, sans-serif';
+  ctx.fillStyle = 'rgba(212,175,55,0.72)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('novapool.official  ·  TikTok Community', cx, H - 272);
+
+  // Share / Download
+  canvas.toBlob(async (blob) => {
+    if (!blob) { import('../components/toast.js').then(({ toast }) => toast('Fehler beim Erstellen', 'error')); return; }
+    const file = new File([blob], 'nova-spotlight.png', { type: 'image/png' });
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: '🏆 NOVA Spotlight' }); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.download = 'nova-spotlight-cert.png'; a.href = url;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    import('../components/toast.js').then(({ toast }) => toast('🏆 Zertifikat gespeichert!', 'success'));
+  }, 'image/png');
+}
+
 function _openSpotlightModal(spotData) {
-  const { winnerName = '', winnerAvatar, link = '', supportCount = 0 } = spotData;
-  const member   = state.db.members?.[spotData.winnerKey] || {};
-  const avHtml   = avatarHtml(spotData.winnerKey || '', member, { size: 72, style: 'border:3px solid #D4AF37;' });
+  const { winnerName = '', link = '', supportCount = 0 } = spotData;
+  const member    = state.db.members?.[spotData.winnerKey] || {};
+  const avHtml    = avatarHtml(spotData.winnerKey || '', member, { size: 72, style: 'border:3px solid #D4AF37;' });
   const certTitle = t('spotlightCert') || 'VIDEO DER WOCHE';
-  const viewLabel = t('spotlightView') || 'Ansehen →';
   const congLabel = t('spotlightCongrats') || 'Glückwunsch kopieren';
   const supLabel  = (t('spotlightSupCount') || '{n} Supports diese Woche').replace('{n}', supportCount);
+  const isWinner  = (state.currentUser || '').toLowerCase() === (spotData.winnerKey || '').toLowerCase();
+
+  const primaryBtn = isWinner
+    ? `<button class="btn btn--gold btn--full" data-action="spotlight:cert"
+         data-winner-key="${esc(spotData.winnerKey || '')}"
+         style="margin-bottom:10px">🚀 Zertifikat teilen</button>`
+    : `<a href="${esc(link)}" target="_blank" rel="noopener" class="btn btn--gold btn--full"
+         style="display:block;text-decoration:none;margin-bottom:10px"
+         data-action="spotlight:noop">🎬 ${t('spotlightView') || 'Ansehen →'}</a>`;
 
   const body = `
     <div style="text-align:center;padding:8px 0 4px">
@@ -99,9 +256,7 @@ function _openSpotlightModal(spotData) {
       <div style="display:flex;justify-content:center;margin-bottom:12px">${avHtml}</div>
       <div style="font-size:18px;font-weight:800;color:var(--text-primary);margin-bottom:4px">@${esc(winnerName)}</div>
       <div style="font-size:13px;color:#D4AF37;font-weight:600;margin-bottom:20px">🏆 ${supLabel}</div>
-      <a href="${esc(link)}" target="_blank" rel="noopener" class="btn btn--gold btn--full"
-         style="display:block;text-decoration:none;margin-bottom:10px"
-         data-action="spotlight:noop">🎬 ${viewLabel}</a>
+      ${primaryBtn}
       <button class="btn btn--ghost btn--full" data-action="spotlight:copy"
          data-link="${esc(link)}" data-name="${esc(winnerName)}">💬 ${congLabel}</button>
     </div>`;
@@ -350,6 +505,13 @@ function _registerHandlers() {
         });
       });
     }
+  });
+  on('spotlight:cert', () => {
+    const sp = state.db.spotlight?.currentWeek;
+    if (!sp) return;
+    _shareCert(sp).catch(e => {
+      import('../components/toast.js').then(({ toast }) => toast('Fehler: ' + e.message, 'error'));
+    });
   });
   on('spotlight:noop', () => false); // <a> link — lass native Navigation durch
   on('spotlight:copy', (el) => {
