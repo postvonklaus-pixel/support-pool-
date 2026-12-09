@@ -268,7 +268,7 @@ async function _shareCert(spotData) {
       <div style="display:flex;gap:12px;padding:14px 20px;width:100%;max-width:480px;box-sizing:border-box">
         <button id="_cert-share-btn"
           style="flex:1;padding:14px;background:linear-gradient(135deg,#c9922a,#f0d060);color:#1a1000;font-weight:800;font-size:16px;border:none;border-radius:14px;cursor:pointer">
-          🚀 Jetzt teilen
+          🚀 ${t('certShareBtn') || 'Jetzt teilen'}
         </button>
         <button id="_cert-close-btn"
           style="padding:14px 18px;background:rgba(255,255,255,0.10);color:#fff;font-size:16px;border:1px solid rgba(255,255,255,0.20);border-radius:14px;cursor:pointer">
@@ -283,13 +283,16 @@ async function _shareCert(spotData) {
     document.getElementById('_cert-share-btn').addEventListener('click', async () => {
       const file = new File([blob], 'nova-spotlight.png', { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: '🏆 NOVA Spotlight' }); }
+        try {
+          await navigator.share({ files: [file], title: '🏆 NOVA Spotlight' });
+          import('../components/toast.js').then(({ toast }) => toast(t('certSaved') || '🏆 Gespeichert!', 'success'));
+        }
         catch (e) { if (e.name !== 'AbortError') console.warn(e); }
       } else {
         const a = document.createElement('a');
         a.download = 'nova-spotlight-cert.png'; a.href = previewUrl;
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        import('../components/toast.js').then(({ toast }) => toast('🏆 Zertifikat gespeichert!', 'success'));
+        import('../components/toast.js').then(({ toast }) => toast(t('certSaved') || '🏆 Gespeichert!', 'success'));
       }
       cleanup();
     });
@@ -566,7 +569,7 @@ function _registerHandlers() {
             <p style="font-size:12px;color:var(--text-tertiary);margin-bottom:18px">${t('brandingTagline') || 'Unterstütze Videos und bau dein Netzwerk auf.'}</p>
             <button class="btn btn--ghost btn--full" data-action="spotlight:preview-cert"
               style="font-size:13px;border-color:rgba(212,175,55,0.35);color:#D4AF37">
-              🏆 So sieht das Gewinner-Zertifikat aus
+              🏆 ${t('certPreviewBtn') || 'So sieht das Gewinner-Zertifikat aus'}
             </button>
           </div>`
         });
