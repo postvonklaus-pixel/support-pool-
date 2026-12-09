@@ -187,7 +187,7 @@ export function render() {
             <div class="dash-tile__value">${rankIcon}</div>
           </div>
           <div class="dash-tile__label">${t('navProfile') || 'PROFIL'}</div>
-          <div class="dash-tile__sub">${given} ${t('given') || 'gegeben'} · ${t('wkLabel') || 'Woche'}: ${weeklyGiven}</div>
+          <div class="dash-tile__sub">${given} ${t('given') || 'gegeben'} · 🔄 ${weeklyGiven}</div>
         </div>
 
       </div>
@@ -243,7 +243,7 @@ export function render() {
             <div class="dash-tile__value">${streak > 0 ? `🔥 ${streak}` : weeklyGiven}</div>
           </div>
           <div class="dash-tile__label">${streak > 0 ? (t('actStreak') || '🔥 STREAK') : (t('dashTileActivity') || 'AKTIVITÄT')}</div>
-          <div class="dash-tile__sub">${t('wkLabel') || 'Woche'}: ${weeklyGiven}${(u.streakRecord || 0) > (streak || 0) ? ` · 🏅 ${u.streakRecord}` : ''}</div>
+          <div class="dash-tile__sub">🔄 ${weeklyGiven}${(u.streakRecord || 0) > (streak || 0) ? ` · 🏅 ${u.streakRecord}` : ''}</div>
         </div>`}
 
       </div>
