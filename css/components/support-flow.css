@@ -3,12 +3,15 @@
    ═══════════════════════════════════════════════════════ */
 
 /* ═══════════════════════════════════════════════════════════
-   Override the outer .modal shell for the support modal only
-   — kills the white "box-in-a-box" and makes the whole modal dark
+   VIP Cockpit Shell — support modal only
    ═══════════════════════════════════════════════════════════ */
 .modal-backdrop[data-modal="support-modal"] .modal {
-  background: #121212;
-  border: 1px solid rgba(212,175,55,0.35);
+  background: linear-gradient(160deg, #1c1a0e 0%, #111 45%, #0a0a0a 100%);
+  border: 1px solid rgba(212,175,55,0.6);
+  box-shadow:
+    inset 0 0 28px rgba(212,175,55,0.08),
+    0 20px 60px rgba(0,0,0,0.85),
+    0 0 0 1px rgba(212,175,55,0.12);
   padding: 20px 16px 0;
   overflow-y: auto;
   color: #fff;
@@ -17,7 +20,17 @@
 .modal-backdrop[data-modal="support-modal"] .modal__header {
   margin-bottom: 0;
   padding-bottom: 14px;
-  border-bottom: 1px solid rgba(212,175,55,0.2);
+  border-bottom: none;
+  position: relative;
+}
+
+/* Gradient separator after header — gold center, transparent edges */
+.modal-backdrop[data-modal="support-modal"] .modal__header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(212,175,55,0.55) 40%, rgba(212,175,55,0.55) 60%, transparent);
 }
 
 .modal-backdrop[data-modal="support-modal"] .modal__title {
@@ -26,11 +39,11 @@
 }
 
 .modal-backdrop[data-modal="support-modal"] .modal__close {
-  color: #888;
+  color: #777;
 }
 .modal-backdrop[data-modal="support-modal"] .modal__close:hover {
   color: #fff;
-  background: rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.07);
 }
 
 .modal-backdrop[data-modal="support-modal"] .modal__body {
@@ -48,14 +61,22 @@
   padding-top: 16px;
 }
 
-/* ── Header (now inside modal__title + modal__close — this is the owner line) ── */
+/* ── Header (owner line inside modal body) ───────────────── */
 .sf-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding-bottom: 12px;
-  border-bottom: 1px solid rgba(212,175,55,0.2);
+  position: relative;
+}
+
+.sf-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(212,175,55,0.45) 35%, rgba(212,175,55,0.45) 65%, transparent);
 }
 
 .sf-header__owner {
@@ -92,47 +113,50 @@
 }
 
 .sf-step__dot {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.85rem;
   font-weight: 700;
-  background: #252525;
-  color: #666;
-  border: 2px solid #333;
-  transition: background 0.25s, color 0.25s, border-color 0.25s;
+  background: linear-gradient(135deg, #1e1a2e 0%, #181818 100%);
+  color: #6655aa;
+  border: 2px solid rgba(100,80,180,0.35);
+  transition: background 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.25s;
 }
 
 .sf-step--active .sf-step__dot {
-  background: #D4AF37;
-  color: #121212;
+  background: linear-gradient(135deg, #e8c84a 0%, #c49b22 100%);
+  color: #0d0d00;
   border-color: #D4AF37;
+  box-shadow: 0 0 14px rgba(212,175,55,0.5), 0 0 4px rgba(212,175,55,0.3);
 }
 
 .sf-step--done .sf-step__dot {
-  background: #22c55e;
-  color: #121212;
+  background: linear-gradient(135deg, #34d170 0%, #16a34a 100%);
+  color: #0a1a0a;
   border-color: #22c55e;
+  box-shadow: 0 0 10px rgba(34,197,94,0.35);
 }
 
 .sf-step__label {
   font-size: 0.65rem;
-  color: #666;
+  color: rgba(140,120,220,0.7);
   white-space: nowrap;
+  letter-spacing: 0.01em;
 }
 
-.sf-step--active .sf-step__label { color: #D4AF37; font-weight: 700; }
+.sf-step--active .sf-step__label { color: #D4AF37; font-weight: 700; letter-spacing: 0.02em; }
 .sf-step--done   .sf-step__label { color: #22c55e; }
 
 .sf-steps__line {
   flex: 1;
-  height: 2px;
-  background: #333;
-  margin: 0 6px;
-  margin-bottom: 20px;
+  height: 1px;
+  background: linear-gradient(to right, rgba(212,175,55,0.3), rgba(212,175,55,0.08));
+  margin: 0 8px;
+  margin-bottom: 22px;
 }
 
 /* ── Body areas ─────────────────────────────────────────── */
@@ -156,7 +180,14 @@
   justify-content: center;
   gap: 8px;
   font-size: 1rem;
-  padding: 14px;
+  padding: 15px;
+  box-shadow: 0 6px 24px rgba(99,102,241,0.4), 0 2px 8px rgba(0,0,0,0.5);
+  transition: box-shadow 0.2s, transform 0.1s;
+}
+
+.sf-open-btn:active {
+  transform: scale(0.98);
+  box-shadow: 0 3px 12px rgba(99,102,241,0.3), 0 1px 4px rgba(0,0,0,0.5);
 }
 
 /* ── Phase 2: skip + shuffle row ────────────────────────── */
@@ -282,19 +313,23 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 13px 20px;
+  padding: 14px 20px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #D4AF37 0%, #c49b22 100%);
+  background: linear-gradient(135deg, #e8c84a 0%, #c49b22 100%);
   border: none;
-  color: #121212;
+  color: #0d0d00;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
-  transition: opacity 0.15s, transform 0.1s;
+  transition: box-shadow 0.2s, transform 0.1s;
   width: 100%;
+  box-shadow: 0 4px 18px rgba(212,175,55,0.4), 0 2px 6px rgba(0,0,0,0.4);
 }
 
-.sf-copy-open-btn:active { opacity: 0.85; transform: scale(0.98); }
+.sf-copy-open-btn:active {
+  transform: scale(0.98);
+  box-shadow: 0 2px 8px rgba(212,175,55,0.3), 0 1px 3px rgba(0,0,0,0.3);
+}
 
 /* ── Copy hint / success ────────────────────────────────── */
 .sf-copy-hint {
