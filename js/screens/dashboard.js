@@ -178,9 +178,9 @@ async function _shareCert(spotData) {
   _rr(ctx, bx, bY, bW, bH, 44);
   // Dunkler Kern
   const bgG = ctx.createLinearGradient(cx, bY, cx, bY + bH);
-  bgG.addColorStop(0,   'rgba(5,3,1,0.84)');
-  bgG.addColorStop(0.5, 'rgba(10,7,2,0.88)');
-  bgG.addColorStop(1,   'rgba(5,3,1,0.84)');
+  bgG.addColorStop(0,   'rgba(5,3,1,0.97)');
+  bgG.addColorStop(0.5, 'rgba(10,7,2,0.98)');
+  bgG.addColorStop(1,   'rgba(5,3,1,0.97)');
   ctx.fillStyle = bgG;
   ctx.fill();
   // Äußerer Gold-Rand
