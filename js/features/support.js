@@ -264,7 +264,12 @@ export function selectComment(comment) {
   const wrap = document.getElementById('sf-textarea-wrap');
   const ta   = document.getElementById('sf-textarea');
   if (wrap) wrap.classList.remove('hidden');
-  if (ta) { ta.value = comment; ta.focus(); }
+  if (ta) {
+    ta.value = comment;
+    ta.focus();
+    // Scroll textarea into view above the keyboard on iOS
+    setTimeout(() => wrap?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 300);
+  }
 }
 
 // Shuffle: pick 5 new random comments
