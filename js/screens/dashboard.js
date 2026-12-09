@@ -163,61 +163,95 @@ async function _shareCert(spotData) {
   ctx.beginPath(); ctx.arc(cx, avCY, avR, 0, Math.PI * 2);
   ctx.strokeStyle = 'rgba(212,175,55,0.75)'; ctx.lineWidth = 4; ctx.stroke();
 
-  // ── Dark overlay über die Template-Kacheln — saubere Glass-Box ──────────
-  const bx = 60, bY = Math.round(H * 0.52), bW = W - 120, bH = Math.round(H * 0.34);
+  // ── @Username: zwischen Avatar-Unterkante und Box-Oberkante ─────────────
+  // Avatar-Unterkante: cy=630 + avR=182 = 812
+  // Template-Glass-Box beginnt bei ~Y=1040
   ctx.save();
-  _rr(ctx, bx, bY, bW, bH, 52);
-  ctx.fillStyle = 'rgba(6,4,2,0.76)';
-  ctx.fill();
-  // Gold-Rahmen
-  ctx.strokeStyle = 'rgba(212,175,55,0.70)';
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  // Inneres Glow
-  _rr(ctx, bx + 6, bY + 6, bW - 12, bH - 12, 46);
-  ctx.strokeStyle = 'rgba(212,175,55,0.18)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  // ── Texte in der Glass-Box ────────────────────────────────────────────────
-  const supLabel  = (t('spotlightSupCount') || '{n} Supports diese Woche').replace('{n}', supportCount);
-  const certTitle = t('spotlightCert') || 'VIDEO DER WOCHE';
-  const textCX    = cx;
-  const midY      = bY + bH / 2;
-
-  // @Username — Cinzel, cream-weiß, gold Glow
-  ctx.save();
-  ctx.font = 'bold 60px Cinzel, "Times New Roman", serif';
+  ctx.font = 'bold 58px Cinzel, "Times New Roman", serif';
   ctx.fillStyle = '#FFF8DC';
-  ctx.shadowColor = '#D4AF37'; ctx.shadowBlur = 24;
+  ctx.shadowColor = '#D4AF37'; ctx.shadowBlur = 32;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('@' + winnerName, textCX, midY - bH * 0.24);
+  ctx.fillText('@' + winnerName, cx, 924);
   ctx.restore();
 
-  // Support-Count — Inter, gold
-  ctx.save();
-  ctx.font = 'bold 44px Inter, Arial, sans-serif';
-  ctx.fillStyle = '#FFD700';
-  ctx.shadowColor = 'rgba(212,175,55,0.55)'; ctx.shadowBlur = 14;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('🏆  ' + supLabel, textCX, midY + bH * 0.04);
-  ctx.restore();
+  // ── Inhalt in der Template-Glass-Box (Y 1040–1640) ───────────────────────
+  // Das Template hat bereits eine saubere Glass-Box — kein Overlay nötig.
+  const bTop = 1040;
 
-  // Trennlinie
+  // "COMMUNITY AWARD DER WOCHE" — miniatur, gold, letter-spaced
   ctx.save();
-  ctx.strokeStyle = 'rgba(212,175,55,0.30)';
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(bx + 80, midY + bH * 0.22); ctx.lineTo(bx + bW - 80, midY + bH * 0.22); ctx.stroke();
-  ctx.restore();
-
-  // "VIDEO DER WOCHE" — klein, silber, letter-spaced
-  ctx.save();
-  ctx.font = '500 24px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(220,220,220,0.68)';
+  ctx.font = '700 19px Inter, Arial, sans-serif';
+  ctx.fillStyle = 'rgba(212,175,55,0.88)';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.letterSpacing = '4px';
-  ctx.fillText(certTitle.toUpperCase(), textCX, midY + bH * 0.34);
+  ctx.fillText('✦  COMMUNITY AWARD DER WOCHE  ✦', cx, bTop + 65);
+  ctx.letterSpacing = '0px';
+  ctx.restore();
+
+  // 🏆 Pokal — groß
+  ctx.save();
+  ctx.font = '100px serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🏆', cx, bTop + 190);
+  ctx.restore();
+
+  // "GEWINNER DER WOCHE" — Cinzel, gold Gradient, edel
+  ctx.save();
+  const tGrad = ctx.createLinearGradient(cx - 280, 0, cx + 280, 0);
+  tGrad.addColorStop(0,   '#8B6914');
+  tGrad.addColorStop(0.3, '#D4AF37');
+  tGrad.addColorStop(0.5, '#FFD700');
+  tGrad.addColorStop(0.7, '#D4AF37');
+  tGrad.addColorStop(1,   '#8B6914');
+  ctx.font = 'bold 50px Cinzel, "Times New Roman", serif';
+  ctx.fillStyle = tGrad;
+  ctx.shadowColor = 'rgba(212,175,55,0.60)'; ctx.shadowBlur = 20;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('GEWINNER DER WOCHE', cx, bTop + 320);
+  ctx.restore();
+
+  // Gold-Trennlinie
+  ctx.save();
+  const linG = ctx.createLinearGradient(cx - 260, 0, cx + 260, 0);
+  linG.addColorStop(0, 'rgba(212,175,55,0)');
+  linG.addColorStop(0.3, 'rgba(212,175,55,0.65)');
+  linG.addColorStop(0.7, 'rgba(212,175,55,0.65)');
+  linG.addColorStop(1, 'rgba(212,175,55,0)');
+  ctx.strokeStyle = linG; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(cx - 260, bTop + 395); ctx.lineTo(cx + 260, bTop + 395); ctx.stroke();
+  ctx.restore();
+
+  // Support-Zahl — groß, weiß, Impact
+  ctx.save();
+  ctx.font = 'bold 72px Inter, Arial, sans-serif';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(String(supportCount), cx, bTop + 470);
+  ctx.restore();
+
+  // "Community-Supports · 7 Tage" — gold
+  ctx.save();
+  ctx.font = '600 26px Inter, Arial, sans-serif';
+  ctx.fillStyle = 'rgba(212,175,55,0.90)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('Community-Supports  ·  7 Tage', cx, bTop + 528);
+  ctx.restore();
+
+  // "ausgewählt von der NOVA Community" — klein, silber
+  ctx.save();
+  ctx.font = '400 22px Inter, Arial, sans-serif';
+  ctx.fillStyle = 'rgba(220,220,220,0.60)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('ausgewählt von der NOVA Community', cx, bTop + 574);
+  ctx.restore();
+
+  // CTA — für FOMO: "Mitmachen → autosocial.cc"
+  ctx.save();
+  ctx.font = '700 24px Inter, Arial, sans-serif';
+  ctx.fillStyle = 'rgba(212,175,55,0.70)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('Mitmachen →  autosocial.cc', cx, bTop + 630);
   ctx.restore();
 
   // ── Preview-Overlay anzeigen, dann erst teilen ───────────────────────────
