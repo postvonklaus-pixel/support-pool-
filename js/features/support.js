@@ -167,6 +167,22 @@ function _checkDailyLimit() {
   return true;
 }
 
+function _shuffle5(pool, owner) {
+  const filled = pool.map(c => _fillPlaceholders(c, owner));
+  for (let i = filled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [filled[i], filled[j]] = [filled[j], filled[i]];
+  }
+  return filled.slice(0, Math.min(5, filled.length));
+}
+
+function _renderCommentCards(comments) {
+  return comments.map((text, i) => `
+    <button class="sf-comment-card" data-action="support:select-comment" data-idx="${i}" data-comment="${esc(text)}">
+      ${esc(text)}
+    </button>`).join('');
+}
+
 function _buildModal(vidId, link, pool, owner, ownerKey, slotsLeft, urgent, startStep = 1) {
   const step1Active = startStep === 1 ? ' sf-step--active' : ' sf-step--done';
   const step2Active = startStep === 2 ? ' sf-step--active' : '';
@@ -175,6 +191,7 @@ function _buildModal(vidId, link, pool, owner, ownerKey, slotsLeft, urgent, star
     const grp = Object.values(state.db.groups || {}).find(g => (g.members || []).includes(ownerKey));
     return grp ? ` <span style="font-size:11px;opacity:.7">· ${esc(grp.name)}</span>` : '';
   })();
+  const shuffled = _shuffle5(pool, owner);
   return `
     <div class="sf-modal" id="sf-modal">
       <div class="sf-header">
@@ -205,21 +222,23 @@ function _buildModal(vidId, link, pool, owner, ownerKey, slotsLeft, urgent, star
         </a>
       </div>
 
-      <!-- Step 2: Choose comment — clicking any option registers support immediately -->
+      <!-- Step 2: Comment selection with shuffle + textarea -->
       <div class="sf-body${startStep !== 2 ? ' hidden' : ''}" id="sf-body-2">
-        <p class="sf-inst">${t('sfInst2')}</p>
-        <div class="sf-comments">
-          <button class="sf-comment-btn sf-comment-btn--skip" data-action="support:skip-comment">
-            <span class="sf-comment-btn__txt">${t('sfSkipComment') || '✅ Support fertig — ohne Kommentar'}</span>
+        <div class="sf-p2-top">
+          <button class="sf-skip-btn" data-action="support:skip-comment">
+            ✅ ${t('sfSkipComment') || 'Ohne Kommentar'}
           </button>
-          ${pool.map((c, i) => {
-            const filled = _fillPlaceholders(c, owner);
-            return `
-            <button class="sf-comment-btn" data-action="support:copy" data-comment="${esc(filled)}" data-idx="${i}">
-              <span class="sf-comment-btn__txt">${esc(filled)}</span>
-              <span class="sf-comment-btn__icon">📋</span>
-            </button>`;
-          }).join('')}
+          <button class="sf-shuffle-btn" data-action="support:shuffle" title="Neue Kommentare">🔀</button>
+        </div>
+        <div class="sf-comments" id="sf-comments-list">
+          ${_renderCommentCards(shuffled)}
+        </div>
+        <div class="sf-textarea-wrap hidden" id="sf-textarea-wrap">
+          <textarea class="sf-textarea" id="sf-textarea" rows="3" spellcheck="false"></textarea>
+          <p class="sf-antispam-hint">✏️ ${t('sfEditHint') || 'Passe den Text leicht an — Spam-Schutz auf TikTok.'}</p>
+          <button class="sf-copy-open-btn" data-action="support:copy-textarea">
+            📋 ${t('sfCopyOpenBtn') || 'Kopieren & TikTok öffnen'}
+          </button>
         </div>
         <div class="sf-copy-hint hidden" id="sf-copy-hint">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -235,6 +254,43 @@ export function skipComment() {
   _doSupport(_currentVidId);
 }
 
+// Select a comment card → show in editable textarea
+export function selectComment(comment) {
+  if (!comment) return;
+  // Deactivate all cards, activate tapped one
+  document.querySelectorAll('.sf-comment-card').forEach(c => {
+    c.classList.toggle('sf-comment-card--active', c.dataset.comment === comment);
+  });
+  const wrap = document.getElementById('sf-textarea-wrap');
+  const ta   = document.getElementById('sf-textarea');
+  if (wrap) wrap.classList.remove('hidden');
+  if (ta) { ta.value = comment; ta.focus(); }
+}
+
+// Shuffle: pick 5 new random comments
+export function shuffleComments() {
+  const list = document.getElementById('sf-comments-list');
+  if (!list) return;
+  const v = _findVideo(_currentVidId);
+  if (!v) return;
+  const owner = v.owner || v.ownerKey || '';
+  const pool  = _getCommentPool(state.lang);
+  list.innerHTML = _renderCommentCards(_shuffle5(pool, owner));
+  // Reset textarea
+  const wrap = document.getElementById('sf-textarea-wrap');
+  const ta   = document.getElementById('sf-textarea');
+  if (wrap) wrap.classList.add('hidden');
+  if (ta)   ta.value = '';
+}
+
+// Copy textarea content + open TikTok
+export function copyTextarea() {
+  const ta = document.getElementById('sf-textarea');
+  const comment = ta ? ta.value.trim() : '';
+  if (!comment) return;
+  copyComment(comment);
+}
+
 // Copy comment: copy + re-open TikTok + register support immediately
 export function copyComment(comment) {
   if (!comment) return;
@@ -242,17 +298,9 @@ export function copyComment(comment) {
   const _afterCopy = () => {
     _copied = true;
     if (_videoLink && _videoLink !== '#') openUrl(_videoLink);
-    // Visual feedback on the button
-    const btns = document.querySelectorAll('.sf-comment-btn');
-    btns.forEach(b => {
-      if (b.dataset.comment === comment) {
-        b.classList.add('sf-comment-btn--copied');
-        b.querySelector('.sf-comment-btn__icon').textContent = '✅';
-      }
-    });
     const hint = document.getElementById('sf-copy-hint');
     if (hint) hint.classList.remove('hidden');
-    // Brief delay so the ✅ feedback is visible before modal closes
+    // Brief delay so the feedback is visible before modal closes
     setTimeout(() => _doSupport(_currentVidId), 400);
   };
 

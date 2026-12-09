@@ -158,6 +158,18 @@ on('support:skip-comment', () => {
   import('./features/support.js?v=20261216').then(m => m.skipComment());
 });
 
+on('support:select-comment', (el) => {
+  import('./features/support.js?v=20261216').then(m => m.selectComment(el.dataset.comment));
+});
+
+on('support:shuffle', () => {
+  import('./features/support.js?v=20261216').then(m => m.shuffleComments());
+});
+
+on('support:copy-textarea', () => {
+  import('./features/support.js?v=20261216').then(m => m.copyTextarea());
+});
+
 on('support:video-opened', () => {});  // overridden by support.js after load
 
 // ── Notification actions ──────────────────────────────────
