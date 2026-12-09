@@ -153,7 +153,7 @@ export function render() {
           <div class="dash-tile__label">${t('postBtn') || 'VIDEO POSTEN'}</div>
           <div class="dash-tile__sub">${boostTimer
             ? `${t('dashBoost') || 'Boost läuft'} ${boostTimer}`
-            : myVids === 0 ? (t('noMy') || 'Noch kein Video') : `${myVids} aktiv`
+            : myVids === 0 ? (t('noMy') || 'Noch kein Video') : `${myVids} ${t('active') || 'aktiv'}`
           }</div>
         </div>
 
