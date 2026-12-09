@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }      from '../state.js';
-import { t }          from '../i18n.js?v=20261219';
+import { t }          from '../i18n.js?v=20261221';
 import { esc, avatarGradient, timeAgo, fbDec, copyToClipboard } from '../utils.js';
 import { on }         from '../events.js';
 import { startTimer } from '../components/timer.js';
@@ -68,7 +68,7 @@ export function render() {
       </button>
       <button class="home-tab ${_tab==='leaderboard'?'home-tab--active':''}"
         role="tab" data-action="home:tab" data-tab="leaderboard">
-        🏆 Top
+        🏆 ${t('lbTab') || 'Top'}
       </button>
     </div>
 
@@ -251,7 +251,7 @@ function _videoCard(v, locked = false) {
             ? `<div class="vc-caption" data-expanded="false">
                 <div class="vc-caption__text">${esc(vidTitle)}</div>
                 <div class="vc-caption__footer">
-                  <button class="vc-caption__more" data-action="caption:toggle">...mehr</button>
+                  <button class="vc-caption__more" data-action="caption:toggle">${t('more') || '...mehr'}</button>
                   <button class="vc-caption__copy" data-action="caption:copy" data-caption="${esc(vidTitle)}" title="${t('copy') || 'Kopieren'}">
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                   </button>
@@ -263,7 +263,7 @@ function _videoCard(v, locked = false) {
                </div>`}
           ${v.postedAt ? `<div class="feed-card__time">${timeAgo(v.postedAt, state.lang)}</div>` : ''}
           <div class="vc-progress-row">
-            ${goalPill(round >= 2 ? r2 : r1, round >= 2 ? r2n : r1n, 'Slots', { urgent })}
+            ${goalPill(round >= 2 ? r2 : r1, round >= 2 ? r2n : r1n, t('slotsLabel') || 'Slots', { urgent })}
             ${urgent ? `<span class="vc-urgent">${t('feedUrgent').replace('{n}', slotsLeft)}</span>` : ''}
           </div>
         </div>
@@ -577,7 +577,7 @@ function _registerHandlers() {
     if (!wrap) return;
     const expanded = wrap.dataset.expanded === 'true';
     wrap.dataset.expanded = expanded ? 'false' : 'true';
-    el.textContent = expanded ? '...mehr' : (t('less') || 'weniger');
+    el.textContent = expanded ? (t('more') || '...mehr') : (t('less') || 'weniger');
   });
 
   on('caption:copy', (el) => {

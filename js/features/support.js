@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }   from '../state.js';
-import { t }       from '../i18n.js?v=20261219';
+import { t }       from '../i18n.js?v=20261221';
 import { esc, openUrl, todayWIB } from '../utils.js';
 import { writeDB, getAuthUser } from '../firebase.js';
 import { toast }   from '../components/toast.js';
