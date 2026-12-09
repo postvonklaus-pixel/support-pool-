@@ -166,9 +166,17 @@ function _updateChatNavPip() {
   if (activeScreen?.id === 'screen-chat') {
     pip.textContent = ''; pip.classList.add('hidden'); pip.classList.remove('notif-pip--bell'); return;
   }
+  // Pool chat: new messages since last seen
   const msgs = state.db.chat?.pool?.messages || {};
   const lastSeen = state.ui.chatLastSeenTs || 0;
-  const hasNew = Object.values(msgs).some(m => m.type !== 'system' && (m.ts || 0) > lastSeen);
+  const hasNewPool = Object.values(msgs).some(m => m.type !== 'system' && (m.ts || 0) > lastSeen);
+  // DMs: unread messages from others
+  const cu = state.currentUser;
+  const hasNewDM = !!cu && Object.entries(state.db.chat?.dm || {}).some(([roomKey, room]) =>
+    roomKey.includes(cu) &&
+    Object.values(room.messages || {}).some(m => m.from !== cu && !m.read)
+  );
+  const hasNew = hasNewPool || hasNewDM;
   if (hasNew) { pip.textContent = '🔔'; pip.classList.remove('hidden'); pip.classList.add('notif-pip--bell'); }
   else { pip.textContent = ''; pip.classList.add('hidden'); pip.classList.remove('notif-pip--bell'); }
 }
