@@ -571,7 +571,7 @@ function _registerHandlers() {
             <p style="font-size:32px;margin:0 0 12px">🌟</p>
             <p style="font-weight:700;font-size:16px;margin:0 0 8px;color:var(--text-primary)">${t('brandingTitle') || 'NOVA POOL'}</p>
             <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px">${t('brandingSub') || '100% kostenlos. Für immer.'}</p>
-            <p style="font-size:12px;color:var(--text-tertiary)">Unterstütze Videos und bau dein Netzwerk auf.</p>
+            <p style="font-size:12px;color:var(--text-tertiary)">${t('brandingTagline') || 'Unterstütze Videos und bau dein Netzwerk auf.'}</p>
           </div>`
         });
       });
