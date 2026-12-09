@@ -239,7 +239,7 @@ function _videoCard(v, locked = false) {
         <div class="vc-info">
           <div class="vc-badges">
             ${sentiment}
-            <span class="round-pill round-pill--r${round}">R${round}</span>
+            ${round >= 2 ? `<span class="round-pill round-pill--r${round}">R${round}</span>` : ''}
           </div>
           <div class="vc-owner">
             <div class="feed-card__avatar feed-card__avatar--sm" style="background:${ownerUser?.avatar ? 'transparent' : gradient}" aria-hidden="true">
