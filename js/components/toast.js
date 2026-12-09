@@ -113,7 +113,7 @@ export function toastDeadlock(msg, duration = 5000) {
   // Highlight time values in gold
   const goldMsg = msg.replace(
     /(\d+Std(?:\s+\d+Min)?(?:\s+\d+Sek)?|\d+Min(?:\s+\d+Sek)?|\d+Sek)/g,
-    '<span style="color:#D4AF37;font-weight:800;letter-spacing:-0.3px">$1</span>'
+    '<span style="color:#D4AF37;font-weight:800;letter-spacing:-0.3px;margin-left:3px">$1</span>'
   );
 
   const el = document.createElement('div');
