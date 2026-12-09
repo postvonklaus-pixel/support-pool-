@@ -163,93 +163,95 @@ async function _shareCert(spotData) {
   ctx.beginPath(); ctx.arc(cx, avCY, avR, 0, Math.PI * 2);
   ctx.strokeStyle = 'rgba(212,175,55,0.75)'; ctx.lineWidth = 4; ctx.stroke();
 
-  // ── @Username: höher positioniert, klar über der Box ────────────────────
+  // ── Box: 48% von oben bis ~40px vor autosocial.cc (~Y 1780) ─────────────
+  const bx = 46, bY = 921, bW = W - 92, bH = 762;
   ctx.save();
-  ctx.font = 'bold 56px Cinzel, "Times New Roman", serif';
-  ctx.fillStyle = '#FFD700';
-  ctx.shadowColor = 'rgba(212,175,55,0.90)'; ctx.shadowBlur = 32;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('@' + winnerName, cx, 848);
-  ctx.restore();
-
-  // ── Panzer-Overlay: von unter dem Globus bis kurz vor autosocial.cc ──────
-  // Avatar-Bottom ≈ 812 → Box startet bei 920
-  // autosocial.cc ≈ Y 1820 → Box endet bei 1760
-  const bx = 46, bY = 920, bW = W - 92, bH = 840;
-  ctx.save();
-  _rr(ctx, bx, bY, bW, bH, 44);
-  ctx.fillStyle = 'rgb(7,4,1)';   // solid, kein alpha — kein Bleed-through
+  _rr(ctx, bx, bY, bW, bH, 40);
+  ctx.fillStyle = '#0a0a0a';
   ctx.fill();
-  // Äußerer Gold-Rand
-  ctx.strokeStyle = 'rgba(212,175,55,0.75)';
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  // Innerer Glow-Ring
-  _rr(ctx, bx + 7, bY + 7, bW - 14, bH - 14, 38);
-  ctx.strokeStyle = 'rgba(212,175,55,0.22)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#D4AF37';
+  ctx.lineWidth = 2;
   ctx.stroke();
   ctx.restore();
 
-  // ── Box-Inhalt (Layout nach Spezifikation) ───────────────────────────────
-
-  // 1. "COMMUNITY AWARD DER WOCHE" — klein, gold, letter-spaced
+  // ── Zeile 1: @Username in Pill (ganz oben in der Box) ────────────────────
+  const uname = '@' + winnerName;
+  ctx.font = 'bold 45px Cinzel, "Times New Roman", serif';
+  const uW = Math.min(ctx.measureText(uname).width + 72, bW - 60);
+  const pX = cx - uW / 2, pY = bY + 22, pH = 68;
   ctx.save();
-  ctx.font = '700 19px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(212,175,55,0.84)';
+  _rr(ctx, pX, pY, uW, pH, 34);
+  ctx.fillStyle = '#030201';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(212,175,55,0.72)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+  ctx.save();
+  ctx.font = 'bold 45px Cinzel, "Times New Roman", serif';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.shadowColor = '#D4AF37'; ctx.shadowBlur = 14;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.letterSpacing = '5px';
-  ctx.fillText('✦  COMMUNITY AWARD DER WOCHE  ✦', cx, bY + 62);
+  ctx.fillText(uname, cx, pY + pH / 2);
+  ctx.restore();
+
+  // ── Zeile 2: "COMMUNITY AWARD DER WOCHE" ──────────────────────────────────
+  ctx.save();
+  ctx.font = 'bold 24px Inter, Arial, sans-serif';
+  ctx.fillStyle = '#D4AF37';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.letterSpacing = '4px';
+  ctx.fillText('✦  COMMUNITY AWARD DER WOCHE  ✦', cx, bY + 148);
   ctx.letterSpacing = '0px';
   ctx.restore();
 
-  // 2. 🏆 Pokal — groß, zentriert
+  // ── Zeile 3: Pokal ────────────────────────────────────────────────────────
   ctx.save();
-  ctx.font = '104px serif';
+  ctx.font = '72px serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('🏆', cx, bY + 190);
+  ctx.fillText('🏆', cx, bY + 240);
   ctx.restore();
 
-  // Fade-Trennlinie nach Pokal
+  // Fade-Trennlinie
   ctx.save();
   const linG = ctx.createLinearGradient(cx - 220, 0, cx + 220, 0);
-  linG.addColorStop(0, 'rgba(212,175,55,0)'); linG.addColorStop(0.35, 'rgba(212,175,55,0.55)');
-  linG.addColorStop(0.65, 'rgba(212,175,55,0.55)'); linG.addColorStop(1, 'rgba(212,175,55,0)');
+  linG.addColorStop(0, 'rgba(212,175,55,0)'); linG.addColorStop(0.3, 'rgba(212,175,55,0.55)');
+  linG.addColorStop(0.7, 'rgba(212,175,55,0.55)'); linG.addColorStop(1, 'rgba(212,175,55,0)');
   ctx.strokeStyle = linG; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(cx - 220, bY + 272); ctx.lineTo(cx + 220, bY + 272); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - 220, bY + 300); ctx.lineTo(cx + 220, bY + 300); ctx.stroke();
   ctx.restore();
 
-  // 3. "42" — riesig, weiß, Impact-Style
+  // ── Zeile 4: Zahl — riesig ────────────────────────────────────────────────
   ctx.save();
   ctx.font = 'bold 148px Inter, Arial, sans-serif';
   ctx.fillStyle = '#FFFFFF';
-  ctx.shadowColor = 'rgba(212,175,55,0.35)'; ctx.shadowBlur = 20;
+  ctx.shadowColor = 'rgba(212,175,55,0.30)'; ctx.shadowBlur = 18;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(String(supportCount), cx, bY + 418);
+  ctx.fillText(String(supportCount), cx, bY + 440);
   ctx.restore();
 
-  // 4. "Community-Supports · 7 Tage" — gold, mittelgroß
+  // ── Zeile 5: "Community-Supports · 7 Tage" ───────────────────────────────
   ctx.save();
-  ctx.font = '600 30px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(212,175,55,0.92)';
+  ctx.font = '600 28px Inter, Arial, sans-serif';
+  ctx.fillStyle = '#D4AF37';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('Community-Supports  ·  7 Tage', cx, bY + 530);
+  ctx.fillText('Community-Supports  ·  7 Tage', cx, bY + 548);
   ctx.restore();
 
-  // "ausgewählt von der NOVA Community" — silber, dezent
+  // ── Zeile 6: "ausgewählt von der NOVA Community" ─────────────────────────
   ctx.save();
-  ctx.font = '400 22px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(200,200,200,0.55)';
+  ctx.font = '400 20px Inter, Arial, sans-serif';
+  ctx.fillStyle = 'rgba(210,210,210,0.72)';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('ausgewählt von der NOVA Community', cx, bY + 588);
+  ctx.fillText('ausgewählt von der NOVA Community', cx, bY + 606);
   ctx.restore();
 
-  // 5. "Mitmachen → autosocial.cc" — CTA, dezent, ganz unten
+  // ── Zeile 7: "Mitmachen → autosocial.cc" — CTA unten ────────────────────
   ctx.save();
-  ctx.font = '700 24px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(212,175,55,0.65)';
+  ctx.font = 'bold 22px Inter, Arial, sans-serif';
+  ctx.fillStyle = '#D4AF37';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('Mitmachen  →  autosocial.cc', cx, bY + 756);
+  ctx.fillText('Mitmachen  →  autosocial.cc', cx, bY + 718);
   ctx.restore();
 
   // ── Preview-Overlay anzeigen, dann erst teilen ───────────────────────────
