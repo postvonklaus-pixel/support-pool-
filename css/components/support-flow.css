@@ -498,3 +498,107 @@
   gap: 4px;
   flex-shrink: 0;
 }
+
+/* ═══════════════════════════════════════════════════════════
+   Deadlock Card (System-Schutz aktiv)
+   ═══════════════════════════════════════════════════════════ */
+.deadlock-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px;
+  border-radius: 18px;
+  background: linear-gradient(150deg, #1a160a 0%, #0f0f0f 100%);
+  border: 1px solid rgba(212,175,55,0.5);
+  box-shadow:
+    inset 0 0 24px rgba(212,175,55,0.07),
+    0 8px 32px rgba(0,0,0,0.6);
+  text-align: center;
+}
+
+.deadlock-card__icon {
+  font-size: 2.4rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(212,175,55,0.5));
+}
+
+.deadlock-card__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #D4AF37;
+  letter-spacing: 0.03em;
+}
+
+.deadlock-card__body {
+  font-size: 0.82rem;
+  color: #aaa;
+  line-height: 1.5;
+  max-width: 300px;
+}
+
+.deadlock-card__countdown-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(212,175,55,0.07);
+  border: 1px solid rgba(212,175,55,0.2);
+  border-radius: 12px;
+}
+
+.deadlock-card__countdown {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #D4AF37;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 12px rgba(212,175,55,0.4);
+}
+
+.deadlock-card__countdown-label {
+  font-size: 0.72rem;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.deadlock-card__progress-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.deadlock-card__progress-fill {
+  height: 100%;
+  background: linear-gradient(to right, #c49b22, #D4AF37);
+  border-radius: 99px;
+  transition: width 1s linear;
+}
+
+.deadlock-card__cta {
+  font-size: 0.8rem;
+  color: #888;
+  line-height: 1.5;
+  max-width: 280px;
+}
+
+/* ── Minus warning banner (State 2: minus but not deadlocked) ── */
+.balance-warning-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(245,158,11,0.08);
+  border: 1px solid rgba(245,158,11,0.3);
+  color: #f59e0b;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.4;
+}

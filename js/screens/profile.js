@@ -4,7 +4,7 @@
 
 import { state }      from '../state.js';
 import { t }          from '../i18n.js?v=20261221';
-import { esc, avatarGradient, getNextFridayWIB, todayWIB, fbDec, compressImage } from '../utils.js';
+import { esc, avatarGradient, getNextFridayWIB, todayWIB, getNextMidnightWIB, fmtCountdown, fbDec, compressImage } from '../utils.js';
 import { on }         from '../events.js';
 import { progressRing, streakFlames } from '../components/progress.js';
 import { renderAchievements, ACHIEVEMENTS } from '../features/achievements.js';
@@ -39,6 +39,10 @@ export function render() {
   const given    = stats.given    || 0;
   const received = stats.received || 0;
   const bal      = given - received;
+  const _todayKey    = todayWIB().replace(/-/g, '_');
+  const givenToday   = u.todayGiven?.[_todayKey] || 0;
+  const isDeadlock   = bal < 0 && givenToday >= 20;
+  const _resetTarget = getNextMidnightWIB();
   const ranks    = _ranks();
   const rank     = rankFor(u, ranks);
   const _joinTs  = u.joinedAt || u.joined || 0;
@@ -121,6 +125,28 @@ export function render() {
           <span class="profile-balance-row__val ${bal > 0 ? 'pos' : bal < 0 ? 'neg' : ''}">${bal > 0 ? '+' : ''}${bal}</span>
         </div>
       </div>
+
+      <!-- ── Deadlock Banner ── -->
+      ${isDeadlock ? `
+      <div class="deadlock-card" id="deadlock-card">
+        <div class="deadlock-card__icon">🛡️</div>
+        <div class="deadlock-card__title">${t('deadlockTitle') || 'System-Schutz aktiv'}</div>
+        <div class="deadlock-card__body">${(t('deadlockBody') || 'Dein Guthaben ist im Minus ({bal}). Da du dein Tageslimit von 20 Supports erreicht hast, pausiert das System deine Aktionen.').replace('{bal}', bal)}</div>
+        <div class="deadlock-card__countdown-wrap">
+          <div class="deadlock-card__countdown" id="deadlock-countdown">${fmtCountdown(_resetTarget)}</div>
+          <div class="deadlock-card__countdown-label">${t('deadlockResetLabel') || 'bis zum Reset'}</div>
+          <div class="deadlock-card__progress-bar">
+            <div class="deadlock-card__progress-fill" id="deadlock-progress"></div>
+          </div>
+        </div>
+        <div class="deadlock-card__cta">${t('deadlockCTA') || 'Sobald der Timer abläuft, kannst du wieder 20 Supports geben, um dein Minus abzubauen. 💪'}</div>
+      </div>` : ''}
+      <!-- ── Minus Warning (not yet deadlock) ── -->
+      ${!isDeadlock && bal < 0 ? `
+      <div class="balance-warning-banner">
+        <span>⚠️</span>
+        <span>${(t('minusWarningBanner') || 'Guthaben im Minus ({bal}). Noch {left} Supports heute möglich.').replace('{bal}', bal).replace('{left}', 20 - givenToday)}</span>
+      </div>` : ''}
 
       <!-- ── Streak ── -->
       <div class="profile-section">
@@ -219,6 +245,7 @@ export function render() {
 
   _registerHandlers();
   _startWeeklyChipTimer();
+  if (isDeadlock) _startDeadlockTimer(_resetTarget);
 }
 
 let _weeklyTimer = null;
@@ -229,6 +256,24 @@ function _startWeeklyChipTimer() {
     if (!chip) { clearInterval(_weeklyTimer); return; }
     chip.textContent = _weeklyChipText();
   }, 60000);
+}
+
+let _deadlockTimer = null;
+function _startDeadlockTimer(resetTarget) {
+  clearInterval(_deadlockTimer);
+  const _tick = () => {
+    const cd = document.getElementById('deadlock-countdown');
+    const pf = document.getElementById('deadlock-progress');
+    if (!cd) { clearInterval(_deadlockTimer); return; }
+    cd.textContent = fmtCountdown(resetTarget);
+    if (pf) {
+      const totalMs = 86400000;
+      const leftMs  = Math.max(0, resetTarget - Date.now());
+      pf.style.width = `${Math.round((1 - leftMs / totalMs) * 100)}%`;
+    }
+  };
+  _tick();
+  _deadlockTimer = setInterval(_tick, 10000); // update every 10s
 }
 
 function _currentStreak(u) {

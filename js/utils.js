@@ -280,3 +280,25 @@ export function getNextFridayWIB() {
 export function todayWIB() {
   return new Date(Date.now() + WIB_OFFSET_MS).toISOString().slice(0, 10);
 }
+
+export function getNextMidnightWIB() {
+  const nowWIB = Date.now() + WIB_OFFSET_MS;
+  const d = new Date(nowWIB);
+  const msUntilMidnight =
+    86400000
+    - d.getUTCHours()   * 3600000
+    - d.getUTCMinutes() * 60000
+    - d.getUTCSeconds() * 1000
+    - d.getUTCMilliseconds();
+  return Date.now() + msUntilMidnight;
+}
+
+export function fmtCountdown(targetMs) {
+  const diff = Math.max(0, targetMs - Date.now());
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  if (h > 0) return `${h}Std ${String(m).padStart(2,'0')}Min`;
+  if (m > 0) return `${m}Min ${String(s).padStart(2,'0')}Sek`;
+  return `${s}Sek`;
+}

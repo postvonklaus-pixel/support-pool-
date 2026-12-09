@@ -4,7 +4,7 @@
 
 import { state }   from '../state.js';
 import { t }       from '../i18n.js?v=20261221';
-import { esc, openUrl, todayWIB } from '../utils.js';
+import { esc, openUrl, todayWIB, getNextMidnightWIB, fmtCountdown } from '../utils.js';
 import { writeDB, getAuthUser } from '../firebase.js';
 import { toast, toastSupport } from '../components/toast.js';
 import { openModal, closeModal } from '../components/modal.js';
@@ -149,8 +149,26 @@ export function handleSupportStep2(vidId) {
 function _checkDailyLimit() {
   const cu = state.currentUser;
   if (!cu) return true;
+  const u           = state.db.members?.[cu] || {};
+  const stats       = u.stats || {};
+  const bal         = (stats.given || 0) - (stats.received || 0);
   const todayKey    = todayWIB().replace(/-/g, '_');
-  const givenToday  = state.db.members?.[cu]?.todayGiven?.[todayKey] || 0;
+  const givenToday  = u.todayGiven?.[todayKey] || 0;
+
+  // Deadlock: negative balance + daily limit hit → block + countdown
+  if (bal < 0 && givenToday >= 20) {
+    const resetIn = fmtCountdown(getNextMidnightWIB());
+    toast(`🛡️ ${(t('deadlockSupportBlocked') || 'Kurze Pause. Reset in {reset}.').replace('{reset}', resetIn)}`, 'warning', 5000);
+    return false;
+  }
+
+  // Minus warning: approaching limit while in minus
+  if (bal < 0 && givenToday >= 15 && givenToday < 20) {
+    const left = 20 - givenToday;
+    toast(`⚠️ ${(t('minusLimitWarning') || 'Balance im Minus — noch {left} Supports heute möglich.').replace('{left}', left)}`, 'warning', 3500);
+    // Don't block — just warn and continue
+  }
+
   if (givenToday >= 20) {
     const hasOpenVideo = Object.values(state.db.videos || {}).some(
       vid => (vid.ownerKey === cu || vid.owner === cu) && vid.status === 'open'

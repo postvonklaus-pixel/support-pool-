@@ -10,7 +10,7 @@ import { openModal, closeModal } from '../components/modal.js';
 import { on }         from '../events.js';
 import { goScreen }   from '../router.js';
 import { addNotif }   from './notifications.js';
-import { getNextFridayWIB, getLastFridayWIB } from '../utils.js';
+import { getNextFridayWIB, getLastFridayWIB, getNextMidnightWIB, fmtCountdown, todayWIB } from '../utils.js';
 
 const R1_MS        = 12 * 60 * 60 * 1000;
 const SUPER_MS     =  6 * 60 * 60 * 1000;
@@ -154,7 +154,14 @@ function _openPostForm(cu, u, slotTs) {
   const bal   = (stats.given || 0) - (stats.received || 0);
 
   if (!isQueue && tot >= 2 && bal < 0) {
-    toast(`❌ Balance: ${bal}. Erst ${Math.abs(bal)} Supports geben!`, 'error', 5000);
+    const _todayKey = todayWIB().replace(/-/g, '_');
+    const _givenToday = state.db.members?.[cu]?.todayGiven?.[_todayKey] || 0;
+    if (_givenToday >= 20) {
+      const _resetIn = fmtCountdown(getNextMidnightWIB());
+      toast(`🛡️ ${t('deadlockPostBlocked') || `Kurze Pause. Reset in ${_resetIn} — dann wieder 20 Supports möglich.`}`.replace('{reset}', _resetIn), 'warning', 6000);
+    } else {
+      toast(`⏳ ${t('balancePostBlocked') || `Balance: ${bal}. Noch ${Math.abs(bal)} Supports nötig.`}`.replace('{bal}', bal).replace('{need}', Math.abs(bal)), 'warning', 5000);
+    }
     return;
   }
 
