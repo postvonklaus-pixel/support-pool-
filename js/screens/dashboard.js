@@ -127,34 +127,12 @@ async function _shareCert(spotData) {
   const cx = W / 2;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
-  // Trophy
-  ctx.font = '130px serif'; ctx.fillText('🏆', cx, 310);
-
-  // "VIDEO DER WOCHE" title
-  ctx.save();
-  ctx.font = 'bold 58px Cinzel, "Times New Roman", serif';
-  ctx.fillStyle = '#D4AF37';
-  ctx.shadowColor = 'rgba(212,175,55,0.9)'; ctx.shadowBlur = 24;
-  ctx.fillText(t('spotlightCert') || 'VIDEO DER WOCHE', cx, 445);
-  ctx.restore();
-
-  // Gold divider line
-  ctx.save();
-  const gLine = ctx.createLinearGradient(cx - 300, 0, cx + 300, 0);
-  gLine.addColorStop(0, 'rgba(212,175,55,0)');
-  gLine.addColorStop(0.5, 'rgba(212,175,55,0.8)');
-  gLine.addColorStop(1, 'rgba(212,175,55,0)');
-  ctx.strokeStyle = gLine; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(cx - 300, 490); ctx.lineTo(cx + 300, 490); ctx.stroke();
-  ctx.restore();
-
-  // ── Avatar ──
-  const avR = 190, avCY = 740;
+  // ── Avatar in Template-Slot (cx=540, cy=630 — identisch mit Story Card) ──
+  const avR = 182, avCY = 630;
   for (const [rr, rw, ra] of [[avR + 10, 4, 0.90], [avR + 26, 1.5, 0.40]]) {
     ctx.beginPath(); ctx.arc(cx, avCY, rr, 0, Math.PI * 2);
     ctx.strokeStyle = `rgba(212,175,55,${ra})`; ctx.lineWidth = rw; ctx.stroke();
   }
-
   if (winnerAvatar) {
     await new Promise(resolve => {
       const img = new Image(); img.crossOrigin = 'anonymous';
@@ -185,36 +163,34 @@ async function _shareCert(spotData) {
   ctx.beginPath(); ctx.arc(cx, avCY, avR, 0, Math.PI * 2);
   ctx.strokeStyle = 'rgba(212,175,55,0.75)'; ctx.lineWidth = 4; ctx.stroke();
 
-  // ── Username ──
-  const nameY = avCY + avR + 68;
+  // ── Texte in der großen Glass-Box (Y 55 / 65 / 75 %) ─────
+  // @Username — Cinzel, weiß mit goldenem Glow
   const uname = '@' + winnerName;
-  const nameFontStr = 'bold 60px Cinzel, "Times New Roman", serif';
-  ctx.font = nameFontStr;
-  const tw0 = ctx.measureText(uname).width;
-  _rr(ctx, cx - tw0 / 2 - 36, nameY - 36, tw0 + 72, 72, 36);
-  ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.fill();
   ctx.save();
-  ctx.font = nameFontStr; ctx.fillStyle = '#FFF8DC';
-  ctx.shadowColor = '#D4AF37'; ctx.shadowBlur = 20;
+  ctx.font = 'bold 62px Cinzel, "Times New Roman", serif';
+  ctx.fillStyle = '#FFF8DC';
+  ctx.shadowColor = '#D4AF37'; ctx.shadowBlur = 22;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(uname, cx, nameY);
+  ctx.fillText(uname, cx, H * 0.55);   // Y ≈ 1056
   ctx.restore();
 
-  // ── Support count ──
-  ctx.save();
-  ctx.font = 'bold 44px Inter, Arial, sans-serif';
-  ctx.fillStyle = '#D4AF37';
-  ctx.shadowColor = 'rgba(212,175,55,0.5)'; ctx.shadowBlur = 14;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  // Support-Count — Inter, gold
   const supLabel = (t('spotlightSupCount') || '{n} Supports diese Woche').replace('{n}', supportCount);
-  ctx.fillText('🏆  ' + supLabel, cx, nameY + 100);
+  ctx.save();
+  ctx.font = 'bold 46px Inter, Arial, sans-serif';
+  ctx.fillStyle = '#FFD700';
+  ctx.shadowColor = 'rgba(212,175,55,0.55)'; ctx.shadowBlur = 14;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🏆  ' + supLabel, cx, H * 0.65);  // Y ≈ 1248
   ctx.restore();
 
-  // ── Footer ──
-  ctx.font = '400 28px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(212,175,55,0.72)';
+  // "VIDEO DER WOCHE" — klein, silber, dezent
+  ctx.save();
+  ctx.font = '500 26px Inter, Arial, sans-serif';
+  ctx.fillStyle = 'rgba(220,220,220,0.75)';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('novapool.official  ·  TikTok Community', cx, H - 272);
+  ctx.fillText((t('spotlightCert') || 'VIDEO DER WOCHE').toUpperCase(), cx, H * 0.75);  // Y ≈ 1440
+  ctx.restore();
 
   // Share / Download
   canvas.toBlob(async (blob) => {
