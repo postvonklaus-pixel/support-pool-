@@ -83,39 +83,72 @@ export function toastSuccess(msg, dur) { toast(msg, 'success', dur); }
 export function toastError(msg, dur)   { toast(msg, 'error',   dur); }
 export function toastInfo(msg, dur)    { toast(msg, 'info',    dur); }
 
-// ── Deadlock Toast — Dark Glassmorphism-Gold, wie Deadlock-Karte ──
+// ── Deadlock Toast — schlanke Gold-Pille, schwebend von oben ──────
+let _dlEl    = null;
+let _dlTimer = null;
+
+function _dlCont() {
+  let c = document.getElementById('ts-deadlock');
+  if (!c) {
+    c = document.createElement('div');
+    c.id = 'ts-deadlock';
+    c.style.cssText = `
+      position:fixed;top:calc(env(safe-area-inset-top,0px) + 72px);
+      left:16px;right:16px;
+      z-index:9999;pointer-events:none;
+      display:flex;justify-content:center;
+    `;
+    document.body.appendChild(c);
+  }
+  return c;
+}
+
 export function toastDeadlock(msg, duration = 5000) {
-  const container = getContainer();
+  if (_dlEl) {
+    clearTimeout(_dlTimer);
+    _dlTimer = setTimeout(_dlDismiss, duration);
+    return;
+  }
+
+  // Highlight time values in gold
+  const goldMsg = msg.replace(
+    /(\d+Std(?:\s+\d+Min)?(?:\s+\d+Sek)?|\d+Min(?:\s+\d+Sek)?|\d+Sek)/g,
+    '<span style="color:#D4AF37;font-weight:800;letter-spacing:-0.3px">$1</span>'
+  );
+
   const el = document.createElement('div');
   el.style.cssText = `
-    display:flex;align-items:center;gap:10px;padding:12px 18px;
-    background:linear-gradient(150deg, rgba(26,22,10,0.97) 0%, rgba(15,15,15,0.97) 100%);
-    border:1px solid rgba(212,175,55,0.6);
-    border-radius:14px;
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    box-shadow:inset 0 0 24px rgba(212,175,55,0.07), 0 8px 32px rgba(0,0,0,0.7), 0 0 0 1px rgba(212,175,55,0.1);
-    color:#f0e8d0;font-size:14px;line-height:1.4;
-    pointer-events:auto;
-    opacity:0;transform:translateY(12px) scale(0.95);
-    transition:opacity 0.25s ease,transform 0.25s ease;
-    max-width:100%;word-break:break-word;
+    display:inline-flex;align-items:center;padding:10px 22px;
+    background:rgba(10,9,4,0.92);
+    border:1px solid rgba(212,175,55,0.45);
+    border-radius:999px;
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    box-shadow:0 4px 20px rgba(0,0,0,0.5),inset 0 0 12px rgba(212,175,55,0.04);
+    color:rgba(255,255,255,0.88);font-size:13.5px;line-height:1.35;font-weight:500;
+    text-align:center;pointer-events:auto;max-width:100%;
+    transform:translateY(-80px);opacity:0;
+    transition:transform 0.35s cubic-bezier(.22,.68,0,1.2),opacity 0.28s ease;
   `;
-  el.innerHTML = `<span>${msg}</span>`;
+  el.innerHTML = goldMsg;
+  _dlEl = el;
+  _dlCont().appendChild(el);
 
-  container.appendChild(el);
   requestAnimationFrame(() => {
-    el.style.opacity = '1';
-    el.style.transform = 'translateY(0) scale(1)';
+    el.style.transform = 'translateY(0)';
+    el.style.opacity   = '1';
   });
+  _dlTimer = setTimeout(_dlDismiss, duration);
+  el.addEventListener('click', () => { clearTimeout(_dlTimer); _dlDismiss(); });
+}
 
-  const dismiss = () => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(8px) scale(0.95)';
-    el.addEventListener('transitionend', () => el.remove(), { once: true });
-  };
-
-  const timer = setTimeout(dismiss, duration);
-  el.addEventListener('click', () => { clearTimeout(timer); dismiss(); });
+function _dlDismiss() {
+  if (!_dlEl) return;
+  const el = _dlEl;
+  _dlEl = null;
+  el.style.transition = 'transform 0.25s ease-in,opacity 0.25s ease-in';
+  el.style.transform  = 'translateY(-80px)';
+  el.style.opacity    = '0';
+  el.addEventListener('transitionend', () => el.remove(), { once: true });
 }
 
 // ── Support Toast — Glassmorphism-Gold, fährt von oben ein ────
