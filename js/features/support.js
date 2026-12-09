@@ -6,7 +6,7 @@ import { state }   from '../state.js';
 import { t }       from '../i18n.js?v=20261221';
 import { esc, openUrl, todayWIB, getNextMidnightWIB, fmtCountdown } from '../utils.js';
 import { writeDB, getAuthUser } from '../firebase.js';
-import { toast, toastSupport } from '../components/toast.js';
+import { toast, toastSupport, toastDeadlock } from '../components/toast.js';
 import { openModal, closeModal } from '../components/modal.js';
 import { confetti } from '../components/confetti.js';
 import { on }      from '../events.js';
@@ -158,14 +158,14 @@ function _checkDailyLimit() {
   // Deadlock: negative balance + daily limit hit → block + countdown
   if (bal < 0 && givenToday >= 20) {
     const resetIn = fmtCountdown(getNextMidnightWIB());
-    toast(`🛡️ ${(t('deadlockSupportBlocked') || 'Kurze Pause. Reset in {reset}.').replace('{reset}', resetIn)}`, 'warning', 5000);
+    toastDeadlock(`🛡️ ${(t('deadlockSupportBlocked') || 'Kurze Pause. Reset in {reset}.').replace('{reset}', resetIn)}`, 5000);
     return false;
   }
 
   // Minus warning: approaching limit while in minus
   if (bal < 0 && givenToday >= 15 && givenToday < 20) {
     const left = 20 - givenToday;
-    toast(`⚠️ ${(t('minusLimitWarning') || 'Balance im Minus — noch {left} Supports heute möglich.').replace('{left}', left)}`, 'warning', 3500);
+    toastDeadlock(`⚠️ ${(t('minusLimitWarning') || 'Balance im Minus — noch {left} Supports heute möglich.').replace('{left}', left)}`, 3500);
     // Don't block — just warn and continue
   }
 

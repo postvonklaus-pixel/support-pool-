@@ -83,6 +83,41 @@ export function toastSuccess(msg, dur) { toast(msg, 'success', dur); }
 export function toastError(msg, dur)   { toast(msg, 'error',   dur); }
 export function toastInfo(msg, dur)    { toast(msg, 'info',    dur); }
 
+// ── Deadlock Toast — Dark Glassmorphism-Gold, wie Deadlock-Karte ──
+export function toastDeadlock(msg, duration = 5000) {
+  const container = getContainer();
+  const el = document.createElement('div');
+  el.style.cssText = `
+    display:flex;align-items:center;gap:10px;padding:12px 18px;
+    background:linear-gradient(150deg, rgba(26,22,10,0.97) 0%, rgba(15,15,15,0.97) 100%);
+    border:1px solid rgba(212,175,55,0.6);
+    border-radius:14px;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:inset 0 0 24px rgba(212,175,55,0.07), 0 8px 32px rgba(0,0,0,0.7), 0 0 0 1px rgba(212,175,55,0.1);
+    color:#f0e8d0;font-size:14px;line-height:1.4;
+    pointer-events:auto;
+    opacity:0;transform:translateY(12px) scale(0.95);
+    transition:opacity 0.25s ease,transform 0.25s ease;
+    max-width:100%;word-break:break-word;
+  `;
+  el.innerHTML = `<span>${msg}</span>`;
+
+  container.appendChild(el);
+  requestAnimationFrame(() => {
+    el.style.opacity = '1';
+    el.style.transform = 'translateY(0) scale(1)';
+  });
+
+  const dismiss = () => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(8px) scale(0.95)';
+    el.addEventListener('transitionend', () => el.remove(), { once: true });
+  };
+
+  const timer = setTimeout(dismiss, duration);
+  el.addEventListener('click', () => { clearTimeout(timer); dismiss(); });
+}
+
 // ── Support Toast — Glassmorphism-Gold, fährt von oben ein ────
 let _sEl    = null;
 let _sCount = 0;

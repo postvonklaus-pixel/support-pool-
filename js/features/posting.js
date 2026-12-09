@@ -5,7 +5,7 @@
 import { state }      from '../state.js';
 import { t }          from '../i18n.js?v=20261221';
 import { writeDB }    from '../firebase.js';
-import { toast }      from '../components/toast.js';
+import { toast, toastDeadlock } from '../components/toast.js';
 import { openModal, closeModal } from '../components/modal.js';
 import { on }         from '../events.js';
 import { goScreen }   from '../router.js';
@@ -158,9 +158,9 @@ function _openPostForm(cu, u, slotTs) {
     const _givenToday = state.db.members?.[cu]?.todayGiven?.[_todayKey] || 0;
     if (_givenToday >= 20) {
       const _resetIn = fmtCountdown(getNextMidnightWIB());
-      toast(`🛡️ ${t('deadlockPostBlocked') || `Kurze Pause. Reset in ${_resetIn} — dann wieder 20 Supports möglich.`}`.replace('{reset}', _resetIn), 'warning', 6000);
+      toastDeadlock(`🛡️ ${t('deadlockPostBlocked') || `Kurze Pause. Reset in ${_resetIn} — dann wieder 20 Supports möglich.`}`.replace('{reset}', _resetIn), 6000);
     } else {
-      toast(`⏳ ${t('balancePostBlocked') || `Balance: ${bal}. Noch ${Math.abs(bal)} Supports nötig.`}`.replace('{bal}', bal).replace('{need}', Math.abs(bal)), 'warning', 5000);
+      toastDeadlock(`⏳ ${t('balancePostBlocked') || `Balance: ${bal}. Noch ${Math.abs(bal)} Supports nötig.`}`.replace('{bal}', bal).replace('{need}', Math.abs(bal)), 5000);
     }
     return;
   }
