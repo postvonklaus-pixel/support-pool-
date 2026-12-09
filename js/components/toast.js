@@ -82,3 +82,72 @@ export function toast(msg, type = '', duration = 2800) {
 export function toastSuccess(msg, dur) { toast(msg, 'success', dur); }
 export function toastError(msg, dur)   { toast(msg, 'error',   dur); }
 export function toastInfo(msg, dur)    { toast(msg, 'info',    dur); }
+
+// ── Support Toast — Glassmorphism-Gold, fährt von oben ein ────
+let _sEl    = null;
+let _sCount = 0;
+let _sTimer = null;
+
+function _sCont() {
+  let c = document.getElementById('ts-support');
+  if (!c) {
+    c = document.createElement('div');
+    c.id = 'ts-support';
+    c.style.cssText = `
+      position:fixed;top:env(safe-area-inset-top,20px);left:50%;
+      transform:translateX(-50%);z-index:9999;
+      pointer-events:none;display:flex;flex-direction:column;align-items:center;
+    `;
+    document.body.appendChild(c);
+  }
+  return c;
+}
+
+export function toastSupport(msg) {
+  _sCount++;
+
+  if (_sEl) {
+    let badge = _sEl.querySelector('[data-sc]');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.dataset.sc = '';
+      badge.style.cssText = 'color:#D4AF37;font-weight:700;margin-left:2px';
+      _sEl.appendChild(badge);
+    }
+    badge.textContent = `×${_sCount}`;
+    clearTimeout(_sTimer);
+    _sTimer = setTimeout(_sDismiss, 2000);
+    return;
+  }
+
+  const el = document.createElement('div');
+  el.style.cssText = `
+    display:flex;align-items:center;gap:8px;padding:10px 22px;
+    background:rgba(20,20,20,0.88);
+    border:1px solid #D4AF37;border-radius:999px;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    color:#fff;font-size:14px;font-weight:500;white-space:nowrap;
+    pointer-events:none;
+    transform:translateY(-72px);opacity:0;
+    transition:transform 0.3s cubic-bezier(.22,.68,0,1.2),opacity 0.25s ease;
+  `;
+  el.innerHTML = `<span style="font-size:15px">⚡</span><span>${msg}</span>`;
+  _sEl = el;
+  _sCont().appendChild(el);
+
+  requestAnimationFrame(() => {
+    el.style.transform = 'translateY(0)';
+    el.style.opacity   = '1';
+  });
+  _sTimer = setTimeout(_sDismiss, 2000);
+}
+
+function _sDismiss() {
+  if (!_sEl) return;
+  const el = _sEl;
+  _sEl = null; _sCount = 0;
+  el.style.transition = 'transform 0.25s ease-in,opacity 0.25s ease-in';
+  el.style.transform  = 'translateY(-72px)';
+  el.style.opacity    = '0';
+  el.addEventListener('transitionend', () => el.remove(), { once: true });
+}

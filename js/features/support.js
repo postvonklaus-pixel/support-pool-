@@ -6,7 +6,7 @@ import { state }   from '../state.js';
 import { t }       from '../i18n.js?v=20261221';
 import { esc, openUrl, todayWIB } from '../utils.js';
 import { writeDB, getAuthUser } from '../firebase.js';
-import { toast }   from '../components/toast.js';
+import { toast, toastSupport } from '../components/toast.js';
 import { openModal, closeModal } from '../components/modal.js';
 import { confetti } from '../components/confetti.js';
 import { on }      from '../events.js';
@@ -374,7 +374,7 @@ function _doSupport(vidId) {
   clearPendingSupport();
   closeModal('support-modal');
   confetti();
-  toast(t('sfSuccess'), 'success');
+  toastSupport(t('sfSuccess'));
   import('../router.js').then(m => m.renderActive());
   setTimeout(() => checkAchievements(cu), 600);
 }
