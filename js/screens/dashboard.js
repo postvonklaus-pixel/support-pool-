@@ -197,19 +197,19 @@ async function _shareCert(spotData) {
 
   // ── Zeile 2: "COMMUNITY AWARD DER WOCHE" ──────────────────────────────────
   ctx.save();
-  ctx.font = 'bold 24px Inter, Arial, sans-serif';
+  ctx.font = 'bold 28px Inter, Arial, sans-serif';
   ctx.fillStyle = '#D4AF37';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.letterSpacing = '4px';
-  ctx.fillText('✦  COMMUNITY AWARD DER WOCHE  ✦', cx, bY + 148);
+  ctx.fillText('✦  COMMUNITY AWARD DER WOCHE  ✦', cx, bY + 152);
   ctx.letterSpacing = '0px';
   ctx.restore();
 
   // ── Zeile 3: Pokal ────────────────────────────────────────────────────────
   ctx.save();
-  ctx.font = '72px serif';
+  ctx.font = '80px serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('🏆', cx, bY + 240);
+  ctx.fillText('🏆', cx, bY + 252);
   ctx.restore();
 
   // Fade-Trennlinie
@@ -218,7 +218,7 @@ async function _shareCert(spotData) {
   linG.addColorStop(0, 'rgba(212,175,55,0)'); linG.addColorStop(0.3, 'rgba(212,175,55,0.55)');
   linG.addColorStop(0.7, 'rgba(212,175,55,0.55)'); linG.addColorStop(1, 'rgba(212,175,55,0)');
   ctx.strokeStyle = linG; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(cx - 220, bY + 300); ctx.lineTo(cx + 220, bY + 300); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - 220, bY + 318); ctx.lineTo(cx + 220, bY + 318); ctx.stroke();
   ctx.restore();
 
   // ── Zeile 4: Zahl — riesig ────────────────────────────────────────────────
@@ -227,31 +227,23 @@ async function _shareCert(spotData) {
   ctx.fillStyle = '#FFFFFF';
   ctx.shadowColor = 'rgba(212,175,55,0.30)'; ctx.shadowBlur = 18;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(String(supportCount), cx, bY + 440);
+  ctx.fillText(String(supportCount), cx, bY + 475);
   ctx.restore();
 
   // ── Zeile 5: "Community-Supports · 7 Tage" ───────────────────────────────
   ctx.save();
-  ctx.font = '600 28px Inter, Arial, sans-serif';
+  ctx.font = '700 32px Inter, Arial, sans-serif';
   ctx.fillStyle = '#D4AF37';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('Community-Supports  ·  7 Tage', cx, bY + 548);
+  ctx.fillText('Community-Supports  ·  7 Tage', cx, bY + 598);
   ctx.restore();
 
   // ── Zeile 6: "ausgewählt von der NOVA Community" ─────────────────────────
   ctx.save();
-  ctx.font = '400 20px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(210,210,210,0.72)';
+  ctx.font = '400 22px Inter, Arial, sans-serif';
+  ctx.fillStyle = 'rgba(240,240,240,0.80)';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('ausgewählt von der NOVA Community', cx, bY + 606);
-  ctx.restore();
-
-  // ── Zeile 7: "Mitmachen → autosocial.cc" — CTA unten ────────────────────
-  ctx.save();
-  ctx.font = 'bold 22px Inter, Arial, sans-serif';
-  ctx.fillStyle = '#D4AF37';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('Mitmachen  →  autosocial.cc', cx, bY + 718);
+  ctx.fillText('ausgewählt von der NOVA Community', cx, bY + 660);
   ctx.restore();
 
   // ── Preview-Overlay anzeigen, dann erst teilen ───────────────────────────
