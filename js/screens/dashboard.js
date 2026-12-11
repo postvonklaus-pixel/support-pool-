@@ -567,10 +567,6 @@ function _registerHandlers() {
             <p style="font-weight:700;font-size:16px;margin:0 0 8px;color:var(--text-primary)">${t('brandingTitle') || 'NOVA POOL'}</p>
             <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px">${t('brandingSub') || '100% kostenlos. Für immer.'}</p>
             <p style="font-size:12px;color:var(--text-tertiary);margin-bottom:18px">${t('brandingTagline') || 'Unterstütze Videos und bau dein Netzwerk auf.'}</p>
-            <button class="btn btn--ghost btn--full" data-action="spotlight:preview-cert"
-              style="font-size:13px;border-color:rgba(212,175,55,0.35);color:#D4AF37">
-              🏆 ${t('certPreviewBtn') || 'So sieht das Gewinner-Zertifikat aus'}
-            </button>
           </div>`
         });
       });
