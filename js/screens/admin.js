@@ -1481,6 +1481,7 @@ function _registerHandlers() {
     Object.keys(members).forEach(k => { updates[`members/${k}/weeklyGiven`] = 0; });
     Object.entries(updates).forEach(([p, v]) => writeDB(p, v));
     writeDB('archivedStats/weeklyGiven', 0);
+    writeDB('spotlight/currentWeek', null);
     toast(t('adminWeekResetDone'), 'success');
   });
 

@@ -358,6 +358,7 @@ function _checkAutoWeekReset() {
 
   const members = state.db.members || {};
   Object.keys(members).forEach(k => writeDB(`members/${k}/weeklyGiven`, 0));
+  writeDB('spotlight/currentWeek', null);
   writeDB('settings/lastWeeklyReset', Date.now());
 }
 
