@@ -436,6 +436,48 @@ function _renderOverview() {
         ${renderFairnessMeter()}
       </div>
 
+      ${(() => {
+        const spot = state.db.spotlight?.currentWeek;
+        const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        const hasWinner = !!(spot?.winnerName && spot?.calculatedAt && spot.calculatedAt > weekAgo);
+
+        // Top-Video dieser Woche (live, unabhängig vom berechneten Gewinner)
+        let topVidOwner = null, topVidCount = 0;
+        Object.values(state.db.videos || {}).forEach(v => {
+          if ((v.postedAt || 0) < weekAgo) return;
+          if (!v.link) return;
+          if (v.status === 'done' || v.status === 'expired') return;
+          const cnt = (v.r1Supporters?.length || 0) + (v.r2Supporters?.length || 0);
+          if (cnt > topVidCount) { topVidCount = cnt; topVidOwner = v.ownerKey || v.owner || null; }
+        });
+        const topMbr = topVidOwner ? (state.db.members?.[topVidOwner] || {}) : null;
+        const topName = topMbr?.name || topVidOwner || '—';
+
+        const calcDate = hasWinner
+          ? new Date(spot.calculatedAt).toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })
+          : '—';
+
+        return `<div class="admin-section" style="border:1px solid rgba(212,175,55,0.30);border-radius:12px;padding:12px 14px;background:rgba(212,175,55,0.04)">
+          <div class="admin-section__title" style="color:#D4AF37">🏆 Spotlight-Kontrolle</div>
+          <div style="font-size:13px;color:var(--text-secondary);margin-bottom:10px">
+            <div style="margin-bottom:4px"><span style="color:var(--text-tertiary)">Aktueller Gewinner:</span>
+              ${hasWinner
+                ? `<strong style="color:#D4AF37"> @${esc(spot.winnerName)}</strong> · ${spot.supportCount} Sup. · ${calcDate}`
+                : ' <span style="color:var(--text-tertiary)">Kein Gewinner diese Woche</span>'}
+            </div>
+            <div><span style="color:var(--text-tertiary)">Stärktes Video jetzt:</span>
+              ${topVidOwner
+                ? `<strong> @${esc(topName)}</strong> · ${topVidCount} Supporter`
+                : ' <span style="color:var(--text-tertiary)">Keine Videos diese Woche</span>'}
+            </div>
+          </div>
+          <button class="btn btn--ghost btn--sm" data-action="admin:spotlight:recalc"
+            style="border-color:rgba(212,175,55,0.40);color:#D4AF37;font-size:12px">
+            🔄 Spotlight neu berechnen
+          </button>
+        </div>`;
+      })()}
+
       <div class="admin-section">
         <div class="admin-section__title">⚡ ${t('adminActionsTitle')}</div>
         <div class="admin-actions-row">
@@ -1483,6 +1525,38 @@ function _registerHandlers() {
     writeDB('archivedStats/weeklyGiven', 0);
     writeDB('spotlight/currentWeek', null);
     toast(t('adminWeekResetDone'), 'success');
+    setTimeout(render, 400);
+  });
+
+  on('admin:spotlight:recalc', () => {
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    let bestVidId = null, bestCount = 0, bestVid = null;
+    Object.entries(state.db.videos || {}).forEach(([vid, v]) => {
+      if ((v.postedAt || 0) < weekAgo) return;
+      if (!v.link) return;
+      if (v.status === 'done' || v.status === 'expired') return;
+      const cnt = (v.r1Supporters?.length || 0) + (v.r2Supporters?.length || 0);
+      if (cnt > bestCount) { bestCount = cnt; bestVidId = vid; bestVid = v; }
+    });
+    if (!bestVid || bestCount < 1) {
+      writeDB('spotlight/currentWeek', null);
+      toast('Kein qualifiziertes Video gefunden (min. 1 Supporter)', 'info');
+      setTimeout(render, 400);
+      return;
+    }
+    const ownerKey = bestVid.ownerKey || bestVid.owner || '';
+    const member   = state.db.members?.[ownerKey] || {};
+    const spotData = {
+      vidId: bestVidId, link: bestVid.link,
+      winnerKey: ownerKey,
+      winnerName: member.name || ownerKey,
+      winnerAvatar: member.avatar || null,
+      supportCount: bestCount,
+      calculatedAt: Date.now(),
+    };
+    writeDB('spotlight/currentWeek', spotData);
+    toast(`🏆 Gewinner: @${spotData.winnerName} · ${bestCount} Supporter`, 'success');
+    setTimeout(render, 400);
   });
 
   on('admin:vid:cleanup', async () => {
