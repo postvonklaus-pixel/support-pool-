@@ -706,6 +706,17 @@ function _adminMemberRow(key, m) {
 }
 
 // ── Videos ─────────────────────────────────────────────────
+function _vidBulkToolbar() {
+  const count = state._selectedVids?.size || 0;
+  return `<div class="admin-vid-toolbar" id="admin-vid-toolbar">
+    <button class="btn btn--ghost btn--sm" data-action="admin:vid:selectDone">☑ Abgeschl. wählen</button>
+    <div class="admin-vid-toolbar__right">
+      <span class="admin-vid-sel-badge" id="admin-vid-sel-badge" ${count ? '' : 'hidden'}>${count} gewählt</span>
+      <button class="btn btn--danger btn--sm" data-action="admin:vid:bulkDelete" id="admin-vid-bulk-btn" ${count ? '' : 'hidden'}>🗑 ${count} löschen</button>
+    </div>
+  </div>`;
+}
+
 function _renderVideos() {
   const R1_NEED = 10;
   const STATUS_LBL = {
@@ -720,20 +731,25 @@ function _renderVideos() {
 
   if (!videos.length) return `<div class="admin-empty">${t('adminNoVideos')}</div>`;
 
-  return `<div class="admin-video-list">
-    ${videos.map(([id, v]) => {
-      const ownerRaw = v.ownerKey || v.owner || '?';
-      const owner    = fbDec(ownerRaw).replace(/^@/, '');
-      const link    = v.link || v.url || '';
-      const r1      = (v.r1Supporters || []).length;
-      const r1n     = v.r1Need || R1_NEED;
-      const pct     = Math.min(100, Math.round((r1/r1n)*100));
-      const status  = v.status || 'open';
-      const round   = v.round || 1;
-      const grad    = avatarGradient(ownerRaw);
-      const vidMember = state.db.members?.[ownerRaw];
+  if (!state._selectedVids) state._selectedVids = new Set();
+  const sel = state._selectedVids;
 
-      return `<div class="admin-vid-row">
+  return `${_vidBulkToolbar()}<div class="admin-video-list">
+    ${videos.map(([id, v]) => {
+      const ownerRaw  = v.ownerKey || v.owner || '?';
+      const owner     = fbDec(ownerRaw).replace(/^@/, '');
+      const link      = v.link || v.url || '';
+      const r1        = (v.r1Supporters || []).length;
+      const r1n       = v.r1Need || R1_NEED;
+      const pct       = Math.min(100, Math.round((r1/r1n)*100));
+      const status    = v.status || 'open';
+      const round     = v.round || 1;
+      const grad      = avatarGradient(ownerRaw);
+      const vidMember = state.db.members?.[ownerRaw];
+      const isSelected = sel.has(id);
+
+      return `<div class="admin-vid-row${isSelected ? ' admin-vid-row--selected' : ''}">
+        <button class="admin-vid-chk-btn" data-action="admin:vid:toggleSelect" data-vid-id="${esc(id)}" aria-label="Auswählen">${isSelected ? '☑' : '☐'}</button>
         <div class="admin-vid-row__av" style="background:${vidMember?.avatar ? 'transparent' : grad}">${vidMember?.avatar ? `<img src="${esc(vidMember.avatar)}" alt="${owner.slice(0,2).toUpperCase()}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : owner.slice(0,2).toUpperCase()}</div>
         <div class="admin-vid-row__body">
           <div class="admin-vid-row__owner">@${esc(owner)} <span class="round-pill round-pill--r${round}">R${round}</span></div>
@@ -1587,6 +1603,60 @@ function _registerHandlers() {
       if (v.status === 'expired') writeDB(`videos/${id}`, null);
     });
     toast(t('adminExpiredDone'), 'success');
+    setTimeout(render, 300);
+  });
+
+  on('admin:vid:toggleSelect', (el) => {
+    if (!state._selectedVids) state._selectedVids = new Set();
+    const id = el.dataset.vidId;
+    if (!id) return;
+    if (state._selectedVids.has(id)) {
+      state._selectedVids.delete(id);
+      el.textContent = '☐';
+      el.closest('.admin-vid-row')?.classList.remove('admin-vid-row--selected');
+    } else {
+      state._selectedVids.add(id);
+      el.textContent = '☑';
+      el.closest('.admin-vid-row')?.classList.add('admin-vid-row--selected');
+    }
+    const count = state._selectedVids.size;
+    const badge = document.getElementById('admin-vid-sel-badge');
+    const bulkBtn = document.getElementById('admin-vid-bulk-btn');
+    if (badge) { badge.textContent = `${count} gewählt`; badge.hidden = count === 0; }
+    if (bulkBtn) { bulkBtn.textContent = `🗑 ${count} löschen`; bulkBtn.hidden = count === 0; }
+  });
+
+  on('admin:vid:selectDone', () => {
+    state._selectedVids = new Set();
+    const vids = state.db.videos || {};
+    Object.entries(vids).forEach(([id, v]) => {
+      if (v.status === 'done' || v.status === 'expired') state._selectedVids.add(id);
+    });
+    setTimeout(render, 50);
+  });
+
+  on('admin:vid:bulkDelete', async () => {
+    const sel = state._selectedVids;
+    if (!sel || sel.size === 0) return;
+    const count = sel.size;
+    const ok = await confirm(`${count} Videos löschen?`, 'Dieser Vorgang kann nicht rückgängig gemacht werden.');
+    if (!ok) return;
+    const vids = state.db.videos || {};
+    const affectedOwners = new Set();
+    sel.forEach(id => {
+      const v = vids[id];
+      if (v) { const owner = v.ownerKey || v.owner; if (owner) affectedOwners.add(owner); }
+    });
+    affectedOwners.forEach(owner => {
+      const m = state.db.members?.[owner] || {};
+      const stored  = m.postsTotal || 0;
+      const counted = Object.values(vids).filter(v => (v.ownerKey || v.owner || '') === owner).length;
+      const correct = Math.max(stored, counted);
+      if (correct > stored) writeDB(`members/${owner}/postsTotal`, correct);
+    });
+    sel.forEach(id => writeDB(`videos/${id}`, null));
+    state._selectedVids = new Set();
+    toast(`🗑 ${count} Videos gelöscht`, 'success');
     setTimeout(render, 300);
   });
 
