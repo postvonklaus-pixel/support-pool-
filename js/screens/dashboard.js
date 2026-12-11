@@ -583,7 +583,7 @@ function _registerHandlers() {
       winnerKey:    cu,
       winnerName:   mbr.name || cu,
       winnerAvatar: mbr.avatar || null,
-      supportCount: 42,
+      supportCount: mbr.weeklyGiven || 0,
       link:         'https://www.tiktok.com/@novapool',
       calculatedAt: Date.now(),
     }).catch(() => {});
