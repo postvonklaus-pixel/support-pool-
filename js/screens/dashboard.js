@@ -594,8 +594,8 @@ function _registerHandlers() {
   on('spotlight:noop', () => false); // <a> link — lass native Navigation durch
   on('spotlight:copy', (el) => {
     const name = el.dataset.name || '';
-    const link = el.dataset.link || '';
-    const text = `🏆 ${name} gewinnt Video der Woche im NOVA Pool! 🎉 ${link} #NOVAPool`;
+    const tpl = t('spotlightCommentText') || '🏆 {name} gewinnt Video der Woche im NOVA Pool! 🎉 #NOVAPool';
+    const text = tpl.replace('{name}', name);
     navigator.clipboard.writeText(text).catch(() => {}).finally(() => {
       import('../components/toast.js').then(({ toast }) => {
         toast(t('spotlightCopied') || '📋 Kommentar kopiert!', 'success', 2500);
