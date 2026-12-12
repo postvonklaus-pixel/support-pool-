@@ -429,6 +429,166 @@ async function _shareStory(spotData) {
   }, 'image/png');
 }
 
+// ── Persönliche Profil-Story generieren & teilen ──────────
+async function _shareProfileStory() {
+  const cu = state.currentUser;
+  const u = state.db.members?.[cu] || {};
+  const stats = u.stats || {};
+  const given = stats.given || 0;
+  const received = stats.received || 0;
+  const weeklyGiven = u.weeklyGiven || 0;
+  const name = u.name || cu || '?';
+  const avatar = u.avatar || null;
+  const rankIcon = _rankIcon(given);
+  const rankLabel = given >= 500 ? 'LEGEND' : given >= 200 ? 'EXPERT' : given >= 100 ? 'PRO' : given >= 50 ? 'RISING' : given >= 10 ? 'MEMBER' : 'STARTER';
+
+  const W = 1080, H = 1920;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  await new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => { ctx.drawImage(img, 0, 0, W, H); resolve(); };
+    img.onerror = () => { ctx.fillStyle = '#0a0a0a'; ctx.fillRect(0, 0, W, H); resolve(); };
+    img.src = '/assets/story-bg-nova.jpg';
+  });
+
+  if (!document.getElementById('cinzel-css')) {
+    const lnk = document.createElement('link');
+    lnk.id = 'cinzel-css'; lnk.rel = 'stylesheet';
+    lnk.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap';
+    document.head.appendChild(lnk);
+  }
+  await document.fonts.load('bold 48px Cinzel').catch(() => {});
+
+  const cx = W / 2;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  const globeY = 515, globeR = 190;
+  if (avatar) {
+    await new Promise(resolve => {
+      const img = new Image(); img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, globeY, globeR, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(img, cx - globeR, globeY - globeR, globeR * 2, globeR * 2);
+        ctx.restore(); resolve();
+      };
+      img.onerror = () => resolve();
+      img.src = avatar;
+    });
+  } else {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, globeY, globeR, 0, Math.PI * 2);
+    const avG = ctx.createLinearGradient(cx - globeR, globeY - globeR, cx + globeR, globeY + globeR);
+    avG.addColorStop(0, '#a78bfa'); avG.addColorStop(0.5, '#7c3aed'); avG.addColorStop(1, '#2563eb');
+    ctx.fillStyle = avG; ctx.fill(); ctx.restore();
+    ctx.font = 'bold 90px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#fff';
+    ctx.fillText((name || '?').slice(0, 2).toUpperCase(), cx, globeY);
+  }
+
+  // @username im Bereich zwischen Globus (y≈705) und Boxen (y=800)
+  const unameStr = '@' + (name.length > 14 ? name.slice(0, 14) + '…' : name);
+  ctx.save();
+  ctx.font = 'bold 36px Cinzel, serif';
+  ctx.fillStyle = '#D4AF37';
+  ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 10;
+  ctx.fillText(unameStr, cx, 752);
+  ctx.restore();
+
+  const boxes = [
+    { x: 40, y: 800, w: 470, h: 403 },
+    { x: 570, y: 800, w: 470, h: 403 },
+    { x: 40, y: 1258, w: 470, h: 403 },
+    { x: 570, y: 1258, w: 470, h: 403 },
+  ];
+
+  const drawBox = (box, big, bigFont, bigColor, small, smallColor, labelSize = 26) => {
+    const bx = box.x + box.w / 2;
+    const bigY = box.y + box.h * 0.42;
+    const smY = box.y + box.h * 0.68;
+    ctx.save();
+    ctx.font = bigFont;
+    ctx.fillStyle = bigColor;
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12;
+    ctx.fillText(big, bx, bigY);
+    ctx.restore();
+    if (small) {
+      ctx.save();
+      ctx.font = `700 ${labelSize}px Inter, Arial, sans-serif`;
+      ctx.fillStyle = smallColor || '#D4AF37';
+      ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
+      ctx.fillText(small, bx, smY);
+      ctx.restore();
+    }
+  };
+
+  // Box 1 ❤️ — Supports gegeben
+  drawBox(boxes[0], String(given), 'bold 110px Inter, Arial, sans-serif', '#fff',
+    t('storyGiven') || 'Supports gegeben', '#D4AF37');
+
+  // Box 2 + — Supports bekommen
+  drawBox(boxes[1], String(received), 'bold 110px Inter, Arial, sans-serif', '#fff',
+    t('storyReceived') || 'Supports bekommen', 'rgba(230,230,230,0.9)');
+
+  // Box 3 📅 — Diese Woche
+  drawBox(boxes[2], String(weeklyGiven), 'bold 110px Inter, Arial, sans-serif', '#D4AF37',
+    t('storyWeek') || 'Diese Woche', 'rgba(230,230,230,0.85)');
+
+  // Box 4 🔥 — Rang
+  drawBox(boxes[3], rankIcon, '80px serif', '#D4AF37',
+    rankLabel, '#D4AF37', 30);
+
+  canvas.toBlob(async (blob) => {
+    if (!blob) {
+      import('../components/toast.js').then(({ toast }) => toast('Fehler beim Erstellen', 'error'));
+      return;
+    }
+    const previewUrl = URL.createObjectURL(blob);
+    const ov = document.createElement('div');
+    ov.style.cssText = [
+      'position:fixed', 'inset:0', 'z-index:9000',
+      'background:rgba(0,0,0,0.93)',
+      'display:flex', 'flex-direction:column',
+      'align-items:center', 'justify-content:flex-end',
+      'padding-bottom:env(safe-area-inset-bottom,0px)',
+    ].join(';');
+    ov.innerHTML = `
+      <img src="${previewUrl}"
+        style="width:100%;max-height:72vh;object-fit:contain;display:block;border-radius:0">
+      <div style="display:flex;gap:12px;padding:14px 20px;width:100%;max-width:480px;box-sizing:border-box">
+        <button id="_pstory-share-btn"
+          style="flex:1;padding:14px;background:linear-gradient(135deg,#c9922a,#f0d060);color:#1a1000;font-weight:800;font-size:16px;border:none;border-radius:14px;cursor:pointer">
+          🚀 ${t('certShareBtn') || 'Jetzt teilen'}
+        </button>
+        <button id="_pstory-close-btn"
+          style="padding:14px 18px;background:rgba(255,255,255,0.10);color:#fff;font-size:16px;border:1px solid rgba(255,255,255,0.20);border-radius:14px;cursor:pointer">
+          ✕
+        </button>
+      </div>`;
+    document.body.appendChild(ov);
+    const cleanup = () => { ov.remove(); setTimeout(() => URL.revokeObjectURL(previewUrl), 2000); };
+    document.getElementById('_pstory-close-btn').addEventListener('click', cleanup);
+    document.getElementById('_pstory-share-btn').addEventListener('click', async () => {
+      const file = new File([blob], 'nova-profile-story.png', { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: '📸 Meine NOVA Story' });
+          import('../components/toast.js').then(({ toast }) => toast(t('certSaved') || '📸 Gespeichert!', 'success'));
+        } catch (e) { if (e.name !== 'AbortError') console.warn(e); }
+      } else {
+        const a = document.createElement('a');
+        a.download = 'nova-profile-story.png'; a.href = previewUrl;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        import('../components/toast.js').then(({ toast }) => toast(t('certSaved') || '📸 Gespeichert!', 'success'));
+      }
+      cleanup();
+    });
+  }, 'image/png');
+}
+
 function _openSpotlightModal(spotData) {
   const { winnerName = '', link = '', supportCount = 0 } = spotData;
   const member    = state.db.members?.[spotData.winnerKey] || {};
@@ -729,6 +889,11 @@ function _registerHandlers() {
     const sp = state.db.spotlight?.currentWeek;
     if (!sp) return;
     _shareStory(sp).catch(e => {
+      import('../components/toast.js').then(({ toast }) => toast('Fehler: ' + e.message, 'error'));
+    });
+  });
+  on('dash:story', () => {
+    _shareProfileStory().catch(e => {
       import('../components/toast.js').then(({ toast }) => toast('Fehler: ' + e.message, 'error'));
     });
   });
