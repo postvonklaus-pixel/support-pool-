@@ -489,13 +489,35 @@ async function _shareProfileStory() {
     ctx.fillText((name || '?').slice(0, 2).toUpperCase(), cx, globeY);
   }
 
-  // @username im Bereich zwischen Globus (y≈705) und Boxen (y=800)
+  // @username Pille — zentriert zwischen Globus-Unterkante (≈705) und Box-Oberkante (800)
   const unameStr = '@' + (name.length > 14 ? name.slice(0, 14) + '…' : name);
+  const pillY = 752;
   ctx.save();
-  ctx.font = 'bold 36px Cinzel, serif';
+  ctx.font = 'bold 32px Cinzel, serif';
+  const tw = ctx.measureText(unameStr).width;
+  const pH = 50, pPad = 32;
+  const pW = tw + pPad * 2;
+  const pX = cx - pW / 2, pTop = pillY - pH / 2;
+  const pr = pH / 2;
+  ctx.beginPath();
+  ctx.moveTo(pX + pr, pTop);
+  ctx.lineTo(pX + pW - pr, pTop);
+  ctx.arcTo(pX + pW, pTop, pX + pW, pTop + pr, pr);
+  ctx.lineTo(pX + pW, pTop + pH - pr);
+  ctx.arcTo(pX + pW, pTop + pH, pX + pW - pr, pTop + pH, pr);
+  ctx.lineTo(pX + pr, pTop + pH);
+  ctx.arcTo(pX, pTop + pH, pX, pTop + pH - pr, pr);
+  ctx.lineTo(pX, pTop + pr);
+  ctx.arcTo(pX, pTop, pX + pr, pTop, pr);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(10,8,0,0.72)';
+  ctx.fill();
+  ctx.strokeStyle = '#D4AF37';
+  ctx.lineWidth = 2;
+  ctx.stroke();
   ctx.fillStyle = '#D4AF37';
-  ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 10;
-  ctx.fillText(unameStr, cx, 752);
+  ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 8;
+  ctx.fillText(unameStr, cx, pillY);
   ctx.restore();
 
   const boxes = [
