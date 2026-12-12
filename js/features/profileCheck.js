@@ -214,19 +214,17 @@ export async function drawStoryCanvas() {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  // ── BACKGROUND (black-gold template) ────────────────────────
+  // ── BACKGROUND — NOVA Story Template ────────────────────────
   await new Promise((resolve) => {
     const img = new Image();
     img.onload = () => { ctx.drawImage(img, 0, 0, W, H); resolve(); };
     img.onerror = () => { ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H); resolve(); };
-    img.src = '/assets/story-bg-gold.webp';
+    img.src = '/assets/story-bg-nova.jpg';
   });
 
-  // ── PRELOAD CINZEL (regal serif matching NOVA's font style) ──
   if (!document.getElementById('cinzel-css')) {
     const lnk = document.createElement('link');
-    lnk.id = 'cinzel-css';
-    lnk.rel = 'stylesheet';
+    lnk.id = 'cinzel-css'; lnk.rel = 'stylesheet';
     lnk.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap';
     document.head.appendChild(lnk);
   }
@@ -235,138 +233,103 @@ export async function drawStoryCanvas() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  // ── AVATAR (cx=540, cy=630, r=182 — slightly smaller to keep template ring visible) ─
-  const cx = W / 2, cy = 630, avR = 182;
-
-  // Gold outer rings
-  for (const [rr, rw, ra] of [[avR + 10, 4, 0.90], [avR + 26, 1.5, 0.40]]) {
-    ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(212,175,55,${ra})`; ctx.lineWidth = rw; ctx.stroke();
-  }
+  // ── AVATAR — Template-Globus (globeY=515, globeR=190) ────────
+  const cx = W / 2, cy = 515, avR = 190;
 
   if (u.avatar) {
-    // Draw uploaded photo inside clipped circle
     await new Promise((resolve) => {
-      const img = new Image();
+      const img = new Image(); img.crossOrigin = 'anonymous';
       img.onload = () => {
         ctx.save();
         ctx.beginPath(); ctx.arc(cx, cy, avR, 0, Math.PI * 2); ctx.clip();
         ctx.drawImage(img, cx - avR, cy - avR, avR * 2, avR * 2);
-        ctx.restore();
-        resolve();
+        ctx.restore(); resolve();
       };
       img.onerror = () => resolve();
       img.src = u.avatar;
     });
   } else {
-    // Gradient sphere with initials
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, avR, 0, Math.PI * 2);
     const avG = ctx.createLinearGradient(cx - avR, cy - avR, cx + avR, cy + avR);
     avG.addColorStop(0, '#a78bfa'); avG.addColorStop(0.5, '#7c3aed'); avG.addColorStop(1, '#2563eb');
-    ctx.fillStyle = avG; ctx.fill();
-    // 3D sphere shading
-    ctx.beginPath(); ctx.arc(cx, cy, avR, 0, Math.PI * 2); ctx.clip();
-    const sHi = ctx.createRadialGradient(cx - avR * 0.42, cy - avR * 0.45, 0, cx - avR * 0.42, cy - avR * 0.45, avR * 1.1);
-    sHi.addColorStop(0, 'rgba(255,255,255,0.55)'); sHi.addColorStop(0.3, 'rgba(255,255,255,0.18)'); sHi.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = sHi; ctx.fillRect(cx - avR, cy - avR, avR * 2, avR * 2);
-    ctx.restore();
-    // Initials
+    ctx.fillStyle = avG; ctx.fill(); ctx.restore();
     ctx.font = 'bold 115px Inter, Arial, sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 20;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText((cu || '?').slice(0, 2).toUpperCase(), cx, cy);
     ctx.shadowBlur = 0;
   }
 
-  // Gold border ring drawn on top of photo for clean edge
-  ctx.beginPath(); ctx.arc(cx, cy, avR, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(212,175,55,0.75)'; ctx.lineWidth = 4; ctx.stroke();
-
-  // Crown (verified) — template already has one but we reinforce it
-  if (verified) {
-    ctx.font = '80px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('👑', cx, cy - avR - 48);
-  }
-
-  // ── USERNAME — Cinzel serif + golden glow + dark pill anchor ─
-  const nameY = cy + avR + 42; // ~854
+  // ── USERNAME-PILLE (zwischen Globus y≈705 und Boxen y=800) ───
+  const nameY = 752;
   const uname = '@' + (u.name || fbDec(cu) || '');
-  const nameFontStr = 'bold 56px Cinzel, "Times New Roman", serif';
+  const nameFontStr = 'bold 32px Cinzel, "Times New Roman", serif';
   ctx.font = nameFontStr;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-
-  // Dark pill for readability on the gold globe
   const tw0 = ctx.measureText(uname).width;
-  _rrect(ctx, cx - tw0 / 2 - 36, nameY - 32, tw0 + 72, 64, 32);
-  ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.fill();
-
-  // Creamy gold text with golden glow
+  const pH = 50, pPad = 32;
+  const pW = tw0 + pPad * 2;
+  const pX = cx - pW / 2, pTop = nameY - pH / 2;
+  const pr = pH / 2;
+  ctx.beginPath();
+  ctx.moveTo(pX + pr, pTop); ctx.lineTo(pX + pW - pr, pTop);
+  ctx.arcTo(pX + pW, pTop, pX + pW, pTop + pr, pr);
+  ctx.lineTo(pX + pW, pTop + pH - pr);
+  ctx.arcTo(pX + pW, pTop + pH, pX + pW - pr, pTop + pH, pr);
+  ctx.lineTo(pX + pr, pTop + pH);
+  ctx.arcTo(pX, pTop + pH, pX, pTop + pH - pr, pr);
+  ctx.lineTo(pX, pTop + pr); ctx.arcTo(pX, pTop, pX + pr, pTop, pr);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(10,8,0,0.72)'; ctx.fill();
+  ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 2; ctx.stroke();
   ctx.save();
   ctx.font = nameFontStr;
-  ctx.fillStyle = '#FFF8DC';
-  ctx.shadowColor = '#D4AF37'; ctx.shadowBlur = 20;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#D4AF37';
+  ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 8;
   ctx.fillText(uname, cx, nameY);
-  ctx.restore();
-
-  // Verified tick next to username
   if (verified) {
-    ctx.font = nameFontStr;
     const tw = ctx.measureText(uname).width;
     const bx2 = cx + tw / 2 + 38, by2 = nameY;
     ctx.save();
     ctx.shadowColor = 'rgba(59,130,246,0.85)'; ctx.shadowBlur = 12;
     ctx.beginPath(); ctx.arc(bx2, by2, 22, 0, Math.PI * 2);
-    ctx.fillStyle = '#3b82f6'; ctx.fill();
-    ctx.restore();
+    ctx.fillStyle = '#3b82f6'; ctx.fill(); ctx.restore();
     ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(bx2 - 10, by2 + 2); ctx.lineTo(bx2 - 2, by2 + 11); ctx.lineTo(bx2 + 12, by2 - 8); ctx.stroke();
   }
+  ctx.restore();
 
-  // ── STAT VALUES (positioned inside template boxes) ───────────
-  // Template box centers measured from NOVA_Template_final_komprimiert.webp (1080×1920):
-  //   Top-left  (♥  Gegeben):  x=265, y=1215
-  //   Top-right (+  Guthaben): x=815, y=1215
-  //   Bot-left  (📅 Tage):    x=265, y=1545
-  //   Bot-right (🔥 Aktiv):   x=815, y=1545
+  // ── STAT-WERTE — NOVA Template Boxen [{x:40,y:800,w:470,h:403}, …] ──
   const statsData = [
-    { v: String(given),                        l: t('given')      || 'Gegeben'  },
-    { v: (bal >= 0 ? '+' : '') + String(bal),  l: t('balance')    || 'Guthaben' },
-    { v: String(memberDays),                   l: t('streakDays') || 'Tage im Pool' },
-    { v: activeLast7 + '/7',                   l: t('storyActive')|| 'Aktiv (7 Tage)' },
-  ];
-  // Template box centres (measured: 1215/1545 were the bottom edges, centres are ~125px higher)
-  const boxCenters = [
-    { x: 265, y: 1090 }, { x: 815, y: 1090 },
-    { x: 265, y: 1420 }, { x: 815, y: 1420 },
+    { v: String(given),                        l: t('given')       || 'Gegeben'       },
+    { v: (bal >= 0 ? '+' : '') + String(bal),  l: t('balance')     || 'Guthaben'      },
+    { v: String(memberDays),                   l: t('streakDays')  || 'Tage im Pool'  },
+    { v: activeLast7 + '/7',                   l: t('storyActive') || 'Aktiv (7 Tage)'},
   ];
 
-  statsData.forEach((s, i) => {
-    const { x: bcx, y: bcy } = boxCenters[i];
-
-    // Label — upper portion of box, just below the template icon
-    ctx.font = '500 28px Inter, Arial, sans-serif';
-    ctx.fillStyle = '#CCCCCC';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(s.l, bcx, bcy - 52);
-
-    // Gold value — lower portion of box, visually centred
+  const drawStat = (bcx, valY, lblY, s) => {
     ctx.save();
     ctx.font = 'bold 108px Inter, Arial, sans-serif';
-    ctx.fillStyle = '#FFD700';
-    ctx.shadowColor = 'rgba(212,175,55,0.75)'; ctx.shadowBlur = 24;
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(s.v, bcx, bcy + 32);
+    ctx.fillText(s.v, bcx, valY);
     ctx.restore();
-  });
+    ctx.save();
+    ctx.font = '700 26px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#D4AF37';
+    ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(s.l, bcx, lblY);
+    ctx.restore();
+  };
 
-  // ── FOOTER — metallic gold, clearly above the gold bar in template ─
-  ctx.font = '400 26px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(212,175,55,0.72)';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('novapool.official  ·  TikTok Community', W / 2, H - 272);
+  // Nova boxes: top row y=800 h=403, bottom row y=1258 h=403
+  // bigY = box.y + h*0.42, smY = box.y + h*0.68
+  drawStat(275, 969, 1074, statsData[0]);   // ❤️ top-left
+  drawStat(805, 969, 1074, statsData[1]);   // +  top-right
+  drawStat(275, 1427, 1532, statsData[2]);  // 📅 bottom-left
+  drawStat(805, 1427, 1532, statsData[3]);  // 🔥 bottom-right
 }
 
 export async function downloadStoryCard() {
