@@ -548,16 +548,16 @@ async function _shareProfileStory() {
   };
 
   // Box 1 ❤️ — Supports gegeben
-  drawBox(boxes[0], String(given), 'bold 110px Inter, Arial, sans-serif', '#fff',
-    t('storyGiven') || 'Supports gegeben', '#D4AF37');
+  drawBox(boxes[0], String(given), 'bold 130px Inter, Arial, sans-serif', '#fff',
+    t('storyGiven') || 'Supports gegeben', '#D4AF37', 32);
 
   // Box 2 + — Supports bekommen
-  drawBox(boxes[1], String(received), 'bold 110px Inter, Arial, sans-serif', '#fff',
-    t('storyReceived') || 'Supports bekommen', 'rgba(230,230,230,0.9)');
+  drawBox(boxes[1], String(received), 'bold 130px Inter, Arial, sans-serif', '#fff',
+    t('storyReceived') || 'Supports bekommen', 'rgba(230,230,230,0.9)', 32);
 
   // Box 3 📅 — Diese Woche
-  drawBox(boxes[2], String(weeklyGiven), 'bold 110px Inter, Arial, sans-serif', '#D4AF37',
-    t('storyWeek') || 'Diese Woche', 'rgba(230,230,230,0.85)');
+  drawBox(boxes[2], String(weeklyGiven), 'bold 130px Inter, Arial, sans-serif', '#D4AF37',
+    t('storyWeek') || 'Diese Woche', 'rgba(230,230,230,0.85)', 32);
 
   // Box 4 🔥 — Rang
   drawBox(boxes[3], rankIcon, '80px serif', '#D4AF37',

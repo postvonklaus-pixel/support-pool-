@@ -309,14 +309,14 @@ export async function drawStoryCanvas() {
 
   const drawStat = (bcx, valY, lblY, s) => {
     ctx.save();
-    ctx.font = 'bold 108px Inter, Arial, sans-serif';
+    ctx.font = 'bold 130px Inter, Arial, sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(s.v, bcx, valY);
     ctx.restore();
     ctx.save();
-    ctx.font = '700 26px Inter, Arial, sans-serif';
+    ctx.font = '700 32px Inter, Arial, sans-serif';
     ctx.fillStyle = '#D4AF37';
     ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
