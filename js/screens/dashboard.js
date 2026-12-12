@@ -299,7 +299,7 @@ async function _shareStory(spotData) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
   // ── Avatar auf Template-Globus ────────────────────────────
-  const globeY = 560, globeR = 190;
+  const globeY = 515, globeR = 190;
   if (winnerAvatar) {
     await new Promise(resolve => {
       const img = new Image(); img.crossOrigin = 'anonymous';
@@ -365,7 +365,7 @@ async function _shareStory(spotData) {
 
   // Box 1 ❤️ — Support-Anzahl
   drawBox(boxes[0], String(supportCount), 'bold 110px Inter, Arial, sans-serif', '#fff',
-    'Community-Supports', '#D4AF37');
+    t('certSupports') || 'Community-Supports · 7 Tage', '#D4AF37');
 
   // Box 2 + — Gewinner-Name
   const uname = '@' + (winnerName.length > 12 ? winnerName.slice(0, 12) + '…' : winnerName);
@@ -377,7 +377,8 @@ async function _shareStory(spotData) {
     dateStr, 'rgba(230,230,230,0.85)');
 
   // Box 4 🔥 — Award
-  drawBox(boxes[3], '🏆', '80px serif', '#D4AF37', 'VIDEO DER WOCHE', '#D4AF37', 28);
+  drawBox(boxes[3], '🏆', '80px serif', '#D4AF37',
+    t('spotlightCert') || 'VIDEO DER WOCHE', '#D4AF37', 28);
 
   // ── Preview-Overlay & Teilen ──────────────────────────────
   canvas.toBlob(async (blob) => {
