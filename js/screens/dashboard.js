@@ -103,16 +103,14 @@ async function _shareCert(spotData) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  // Background
+  // Background — neues NOVA Template (hat Box bereits eingebaut)
   await new Promise(resolve => {
     const img = new Image();
     img.onload = () => { ctx.drawImage(img, 0, 0, W, H); resolve(); };
     img.onerror = () => {
-      const bg = ctx.createLinearGradient(0, 0, 0, H);
-      bg.addColorStop(0, '#1c1a0e'); bg.addColorStop(0.5, '#111'); bg.addColorStop(1, '#0a0a0a');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); resolve();
+      ctx.fillStyle = '#0a0a0a'; ctx.fillRect(0, 0, W, H); resolve();
     };
-    img.src = '/assets/story-bg-gold.webp';
+    img.src = '/assets/cert-bg-nova.jpg';
   });
 
   // Cinzel font
@@ -122,17 +120,23 @@ async function _shareCert(spotData) {
     lnk.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap';
     document.head.appendChild(lnk);
   }
-  await document.fonts.load('bold 56px Cinzel').catch(() => {});
+  await document.fonts.load('bold 48px Cinzel').catch(() => {});
 
   const cx = W / 2;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
-  // ── Avatar in Template-Slot (cx=540, cy=630 — identisch mit Story Card) ──
-  const avR = 182, avCY = 630;
-  for (const [rr, rw, ra] of [[avR + 10, 4, 0.90], [avR + 26, 1.5, 0.40]]) {
+  // ── Rechteck-Koordinaten im skalierten Template (1136×2080 → 1080×1920) ──
+  // Box im Template: ~x=38, y=595, w=1060, h=620 (original) → skaliert:
+  const bY = 557, bH = 575;   // Box top + height im 1080×1920-Raum
+  const avR = 72, avCY = bY + avR + 18;  // Avatar oben in der Box
+
+  // ── Goldring um Avatar ───────────────────────────────────────────────────
+  for (const [rr, rw, ra] of [[avR + 8, 3.5, 0.95], [avR + 20, 1.5, 0.40]]) {
     ctx.beginPath(); ctx.arc(cx, avCY, rr, 0, Math.PI * 2);
     ctx.strokeStyle = `rgba(212,175,55,${ra})`; ctx.lineWidth = rw; ctx.stroke();
   }
+
+  // ── Avatar ───────────────────────────────────────────────────────────────
   if (winnerAvatar) {
     await new Promise(resolve => {
       const img = new Image(); img.crossOrigin = 'anonymous';
@@ -150,100 +154,76 @@ async function _shareCert(spotData) {
     ctx.beginPath(); ctx.arc(cx, avCY, avR, 0, Math.PI * 2);
     const avG = ctx.createLinearGradient(cx - avR, avCY - avR, cx + avR, avCY + avR);
     avG.addColorStop(0, '#a78bfa'); avG.addColorStop(0.5, '#7c3aed'); avG.addColorStop(1, '#2563eb');
-    ctx.fillStyle = avG; ctx.fill();
-    const sHi = ctx.createRadialGradient(cx - avR * 0.42, avCY - avR * 0.45, 0, cx - avR * 0.42, avCY - avR * 0.45, avR * 1.1);
-    sHi.addColorStop(0, 'rgba(255,255,255,0.55)'); sHi.addColorStop(0.3, 'rgba(255,255,255,0.18)'); sHi.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = sHi; ctx.fillRect(cx - avR, avCY - avR, avR * 2, avR * 2);
-    ctx.restore();
-    ctx.font = 'bold 115px Inter, Arial, sans-serif';
-    ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 20;
+    ctx.fillStyle = avG; ctx.fill(); ctx.restore();
+    ctx.font = 'bold 72px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#fff';
     ctx.fillText((winnerName || '?').slice(0, 2).toUpperCase(), cx, avCY);
-    ctx.shadowBlur = 0;
   }
   ctx.beginPath(); ctx.arc(cx, avCY, avR, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(212,175,55,0.75)'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.strokeStyle = 'rgba(212,175,55,0.80)'; ctx.lineWidth = 3; ctx.stroke();
 
-  // ── Box: 48% von oben bis ~40px vor autosocial.cc (~Y 1780) ─────────────
-  const bx = 46, bY = 921, bW = W - 92, bH = 762;
-  ctx.save();
-  _rr(ctx, bx, bY, bW, bH, 40);
-  ctx.fillStyle = '#0a0a0a';
-  ctx.fill();
-  ctx.strokeStyle = '#D4AF37';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.restore();
-
-  // ── Zeile 1: @Username in Pill (ganz oben in der Box) ────────────────────
+  // ── @Username Pill ───────────────────────────────────────────────────────
   const uname = '@' + winnerName;
-  ctx.font = 'bold 45px Cinzel, "Times New Roman", serif';
-  const uW = Math.min(ctx.measureText(uname).width + 72, bW - 60);
-  const pX = cx - uW / 2, pY = bY + 22, pH = 68;
+  const pY = avCY + avR + 18, pH = 60;
+  ctx.font = 'bold 40px Cinzel, "Times New Roman", serif';
+  const uW = Math.min(ctx.measureText(uname).width + 64, W - 100);
+  const pX = cx - uW / 2;
   ctx.save();
-  _rr(ctx, pX, pY, uW, pH, 34);
-  ctx.fillStyle = '#030201';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(212,175,55,0.72)';
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  _rr(ctx, pX, pY, uW, pH, 30);
+  ctx.fillStyle = 'rgba(3,2,1,0.85)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(212,175,55,0.75)'; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.restore();
   ctx.save();
-  ctx.font = 'bold 45px Cinzel, "Times New Roman", serif';
+  ctx.font = 'bold 40px Cinzel, "Times New Roman", serif';
   ctx.fillStyle = '#FFFFFF';
-  ctx.shadowColor = '#D4AF37'; ctx.shadowBlur = 14;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = '#D4AF37'; ctx.shadowBlur = 12;
   ctx.fillText(uname, cx, pY + pH / 2);
   ctx.restore();
 
-  // ── Zeile 2: "COMMUNITY AWARD DER WOCHE" ──────────────────────────────────
+  // ── AWARD Titel ──────────────────────────────────────────────────────────
+  const titleY = pY + pH + 42;
   ctx.save();
-  ctx.font = 'bold 28px Inter, Arial, sans-serif';
+  ctx.font = 'bold 24px Inter, Arial, sans-serif';
   ctx.fillStyle = '#D4AF37';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.letterSpacing = '4px';
-  ctx.fillText('✦  ' + (t('certAwardTitle') || 'COMMUNITY AWARD DER WOCHE') + '  ✦', cx, bY + 152);
-  ctx.letterSpacing = '0px';
+  ctx.fillText('✦  ' + (t('certAwardTitle') || 'COMMUNITY AWARD DER WOCHE') + '  ✦', cx, titleY);
   ctx.restore();
 
-  // ── Zeile 3: Pokal ────────────────────────────────────────────────────────
+  // ── Pokal ────────────────────────────────────────────────────────────────
   ctx.save();
-  ctx.font = '80px serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('🏆', cx, bY + 252);
+  ctx.font = '64px serif';
+  ctx.fillText('🏆', cx, titleY + 76);
   ctx.restore();
 
-  // Fade-Trennlinie
+  // ── Trennlinie ───────────────────────────────────────────────────────────
   ctx.save();
-  const linG = ctx.createLinearGradient(cx - 220, 0, cx + 220, 0);
+  const linG = ctx.createLinearGradient(cx - 200, 0, cx + 200, 0);
   linG.addColorStop(0, 'rgba(212,175,55,0)'); linG.addColorStop(0.3, 'rgba(212,175,55,0.55)');
   linG.addColorStop(0.7, 'rgba(212,175,55,0.55)'); linG.addColorStop(1, 'rgba(212,175,55,0)');
   ctx.strokeStyle = linG; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(cx - 220, bY + 318); ctx.lineTo(cx + 220, bY + 318); ctx.stroke();
+  const lineY = titleY + 128;
+  ctx.beginPath(); ctx.moveTo(cx - 200, lineY); ctx.lineTo(cx + 200, lineY); ctx.stroke();
   ctx.restore();
 
-  // ── Zeile 4: Zahl — riesig ────────────────────────────────────────────────
+  // ── Zahl (groß) ──────────────────────────────────────────────────────────
   ctx.save();
-  ctx.font = 'bold 148px Inter, Arial, sans-serif';
+  ctx.font = 'bold 120px Inter, Arial, sans-serif';
   ctx.fillStyle = '#FFFFFF';
-  ctx.shadowColor = 'rgba(212,175,55,0.30)'; ctx.shadowBlur = 18;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(String(supportCount), cx, bY + 475);
+  ctx.shadowColor = 'rgba(212,175,55,0.35)'; ctx.shadowBlur = 20;
+  ctx.fillText(String(supportCount), cx, lineY + 100);
   ctx.restore();
 
-  // ── Zeile 5: "Community-Supports · 7 Tage" ───────────────────────────────
+  // ── "Community-Supports · 7 Tage" ───────────────────────────────────────
   ctx.save();
-  ctx.font = '700 32px Inter, Arial, sans-serif';
+  ctx.font = '700 26px Inter, Arial, sans-serif';
   ctx.fillStyle = '#D4AF37';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(t('certSupports') || 'Community-Supports · 7 Tage', cx, bY + 598);
+  ctx.fillText(t('certSupports') || 'Community-Supports · 7 Tage', cx, lineY + 200);
   ctx.restore();
 
-  // ── Zeile 6: "ausgewählt von der NOVA Community" ─────────────────────────
+  // ── "ausgewählt von der NOVA Community" ─────────────────────────────────
   ctx.save();
-  ctx.font = '400 22px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(240,240,240,0.80)';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(t('certSelected') || 'ausgewählt von der NOVA Community', cx, bY + 660);
+  ctx.font = '400 19px Inter, Arial, sans-serif';
+  ctx.fillStyle = 'rgba(230,230,230,0.80)';
+  ctx.fillText(t('certSelected') || 'ausgewählt von der NOVA Community', cx, lineY + 244);
   ctx.restore();
 
   // ── Preview-Overlay anzeigen, dann erst teilen ───────────────────────────
@@ -311,7 +291,7 @@ function _openSpotlightModal(spotData) {
   const primaryBtn = isWinner
     ? `<button class="btn btn--gold btn--full" data-action="spotlight:cert"
          data-winner-key="${esc(spotData.winnerKey || '')}"
-         style="margin-bottom:10px">🚀 Zertifikat teilen</button>`
+         style="margin-bottom:10px">🚀 ${t('certShareBtn') || 'Jetzt teilen'}</button>`
     : `<a href="${esc(link)}" target="_blank" rel="noopener" class="btn btn--gold btn--full"
          style="display:block;text-decoration:none;margin-bottom:10px"
          data-action="spotlight:noop">🎬 ${t('spotlightView') || 'Ansehen →'}</a>`;
