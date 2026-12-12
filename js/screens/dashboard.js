@@ -127,7 +127,7 @@ async function _shareCert(spotData) {
 
   // ── Globus-Kreis = Avatar-Halter (Goldring ist bereits im Template-Bild)
   // Globus-Mittelpunkt im skalierten Template: cx, y≈647; Radius ~155 (innen im Goldring)
-  const globeY = 647, globeR = 178;
+  const globeY = 647, globeR = 192;
   if (winnerAvatar) {
     await new Promise(resolve => {
       const img = new Image(); img.crossOrigin = 'anonymous';
@@ -156,7 +156,7 @@ async function _shareCert(spotData) {
 
   // ── @Username Pill (oben im Rechteck) ────────────────────────────────────
   const uname = '@' + winnerName;
-  const pY = bY + 38, pH = 54;   // pY=864, center=891
+  const pY = bY + 93, pH = 54;   // pY=919, center=946 — klar in der Box
   ctx.font = 'bold 38px Cinzel, "Times New Roman", serif';
   const uW = Math.min(ctx.measureText(uname).width + 64, W - 100);
   const pX = cx - uW / 2;
