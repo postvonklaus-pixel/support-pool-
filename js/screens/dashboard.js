@@ -125,25 +125,16 @@ async function _shareCert(spotData) {
   const cx = W / 2;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
-  // ── Rechteck-Koordinaten (Globus-Mittelpunkt ~y=600, Globus-Bottom ~y=820)
-  // Rechteck beginnt erst nach dem Globus bei bY≈826, Höhe≈748 bis y≈1574
-  const bY = 826, bH = 748;
-  const avR = 55, avCY = bY + 80;   // Avatar-Mitte 80px unter Rechteck-Top
-
-  // ── Goldring um Avatar ───────────────────────────────────────────────────
-  for (const [rr, rw, ra] of [[avR + 8, 3.5, 0.95], [avR + 16, 1.5, 0.40]]) {
-    ctx.beginPath(); ctx.arc(cx, avCY, rr, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(212,175,55,${ra})`; ctx.lineWidth = rw; ctx.stroke();
-  }
-
-  // ── Avatar ───────────────────────────────────────────────────────────────
+  // ── Globus-Kreis = Avatar-Halter (Goldring ist bereits im Template-Bild)
+  // Globus-Mittelpunkt im skalierten Template: cx, y≈647; Radius ~155 (innen im Goldring)
+  const globeY = 647, globeR = 155;
   if (winnerAvatar) {
     await new Promise(resolve => {
       const img = new Image(); img.crossOrigin = 'anonymous';
       img.onload = () => {
         ctx.save();
-        ctx.beginPath(); ctx.arc(cx, avCY, avR, 0, Math.PI * 2); ctx.clip();
-        ctx.drawImage(img, cx - avR, avCY - avR, avR * 2, avR * 2);
+        ctx.beginPath(); ctx.arc(cx, globeY, globeR, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(img, cx - globeR, globeY - globeR, globeR * 2, globeR * 2);
         ctx.restore(); resolve();
       };
       img.onerror = () => resolve();
@@ -151,20 +142,21 @@ async function _shareCert(spotData) {
     });
   } else {
     ctx.save();
-    ctx.beginPath(); ctx.arc(cx, avCY, avR, 0, Math.PI * 2);
-    const avG = ctx.createLinearGradient(cx - avR, avCY - avR, cx + avR, avCY + avR);
+    ctx.beginPath(); ctx.arc(cx, globeY, globeR, 0, Math.PI * 2);
+    const avG = ctx.createLinearGradient(cx - globeR, globeY - globeR, cx + globeR, globeY + globeR);
     avG.addColorStop(0, '#a78bfa'); avG.addColorStop(0.5, '#7c3aed'); avG.addColorStop(1, '#2563eb');
     ctx.fillStyle = avG; ctx.fill(); ctx.restore();
-    ctx.font = `bold 44px Inter, Arial, sans-serif`;
+    ctx.font = 'bold 100px Inter, Arial, sans-serif';
     ctx.fillStyle = '#fff';
-    ctx.fillText((winnerName || '?').slice(0, 2).toUpperCase(), cx, avCY);
+    ctx.fillText((winnerName || '?').slice(0, 2).toUpperCase(), cx, globeY);
   }
-  ctx.beginPath(); ctx.arc(cx, avCY, avR, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(212,175,55,0.80)'; ctx.lineWidth = 3; ctx.stroke();
 
-  // ── @Username Pill ───────────────────────────────────────────────────────
+  // ── Rechteck-Koordinaten: bY≈826 (nach Globus-Bottom ~820)
+  const bY = 826, bH = 748;   // bottom ≈ 1574
+
+  // ── @Username Pill (oben im Rechteck) ────────────────────────────────────
   const uname = '@' + winnerName;
-  const pY = avCY + avR + 16, pH = 54;
+  const pY = bY + 38, pH = 54;   // pY=864, center=891
   ctx.font = 'bold 38px Cinzel, "Times New Roman", serif';
   const uW = Math.min(ctx.measureText(uname).width + 64, W - 100);
   const pX = cx - uW / 2;
@@ -181,17 +173,17 @@ async function _shareCert(spotData) {
   ctx.restore();
 
   // ── AWARD Titel ──────────────────────────────────────────────────────────
-  const titleY = pY + pH + 32;
+  const titleY = pY + pH + 48;   // =966
   ctx.save();
-  ctx.font = 'bold 23px Inter, Arial, sans-serif';
+  ctx.font = 'bold 24px Inter, Arial, sans-serif';
   ctx.fillStyle = '#D4AF37';
   ctx.fillText('✦  ' + (t('certAwardTitle') || 'COMMUNITY AWARD DER WOCHE') + '  ✦', cx, titleY);
   ctx.restore();
 
   // ── Pokal ────────────────────────────────────────────────────────────────
   ctx.save();
-  ctx.font = '62px serif';
-  ctx.fillText('🏆', cx, titleY + 70);
+  ctx.font = '64px serif';
+  ctx.fillText('🏆', cx, titleY + 76);
   ctx.restore();
 
   // ── Trennlinie ───────────────────────────────────────────────────────────
@@ -200,30 +192,30 @@ async function _shareCert(spotData) {
   linG.addColorStop(0, 'rgba(212,175,55,0)'); linG.addColorStop(0.3, 'rgba(212,175,55,0.55)');
   linG.addColorStop(0.7, 'rgba(212,175,55,0.55)'); linG.addColorStop(1, 'rgba(212,175,55,0)');
   ctx.strokeStyle = linG; ctx.lineWidth = 1.5;
-  const lineY = titleY + 128;
+  const lineY = titleY + 144;   // =1110
   ctx.beginPath(); ctx.moveTo(cx - 200, lineY); ctx.lineTo(cx + 200, lineY); ctx.stroke();
   ctx.restore();
 
   // ── Zahl (groß) ──────────────────────────────────────────────────────────
   ctx.save();
-  ctx.font = 'bold 100px Inter, Arial, sans-serif';
+  ctx.font = 'bold 120px Inter, Arial, sans-serif';
   ctx.fillStyle = '#FFFFFF';
   ctx.shadowColor = 'rgba(212,175,55,0.35)'; ctx.shadowBlur = 20;
-  ctx.fillText(String(supportCount), cx, lineY + 108);
+  ctx.fillText(String(supportCount), cx, lineY + 136);   // =1246
   ctx.restore();
 
   // ── "Community-Supports · 7 Tage" ───────────────────────────────────────
   ctx.save();
-  ctx.font = '700 24px Inter, Arial, sans-serif';
+  ctx.font = '700 26px Inter, Arial, sans-serif';
   ctx.fillStyle = '#D4AF37';
-  ctx.fillText(t('certSupports') || 'Community-Supports · 7 Tage', cx, lineY + 198);
+  ctx.fillText(t('certSupports') || 'Community-Supports · 7 Tage', cx, lineY + 262);   // =1372
   ctx.restore();
 
   // ── "ausgewählt von der NOVA Community" ─────────────────────────────────
   ctx.save();
-  ctx.font = '400 19px Inter, Arial, sans-serif';
+  ctx.font = '400 20px Inter, Arial, sans-serif';
   ctx.fillStyle = 'rgba(230,230,230,0.80)';
-  ctx.fillText(t('certSelected') || 'ausgewählt von der NOVA Community', cx, lineY + 238);
+  ctx.fillText(t('certSelected') || 'ausgewählt von der NOVA Community', cx, lineY + 308);   // =1418
   ctx.restore();
 
   // ── Preview-Overlay anzeigen, dann erst teilen ───────────────────────────
