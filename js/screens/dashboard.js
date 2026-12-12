@@ -271,6 +271,171 @@ async function _shareCert(spotData) {
   }, 'image/png');
 }
 
+// ── NOVA Story als Canvas generieren & teilen ─────────────
+async function _shareStory(spotData) {
+  const { winnerName = '', winnerAvatar, supportCount = 0 } = spotData;
+  const W = 1080, H = 1920;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Background — Story Template
+  await new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => { ctx.drawImage(img, 0, 0, W, H); resolve(); };
+    img.onerror = () => { ctx.fillStyle = '#0a0a0a'; ctx.fillRect(0, 0, W, H); resolve(); };
+    img.src = '/assets/story-bg-nova.jpg';
+  });
+
+  if (!document.getElementById('cinzel-css')) {
+    const lnk = document.createElement('link');
+    lnk.id = 'cinzel-css'; lnk.rel = 'stylesheet';
+    lnk.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap';
+    document.head.appendChild(lnk);
+  }
+  await document.fonts.load('bold 48px Cinzel').catch(() => {});
+
+  const cx = W / 2;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  // ── Avatar auf Template-Globus ────────────────────────────
+  const globeY = 490, globeR = 185;
+  if (winnerAvatar) {
+    await new Promise(resolve => {
+      const img = new Image(); img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, globeY, globeR, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(img, cx - globeR, globeY - globeR, globeR * 2, globeR * 2);
+        ctx.restore(); resolve();
+      };
+      img.onerror = () => resolve();
+      img.src = winnerAvatar;
+    });
+  } else {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, globeY, globeR, 0, Math.PI * 2);
+    const avG = ctx.createLinearGradient(cx - globeR, globeY - globeR, cx + globeR, globeY + globeR);
+    avG.addColorStop(0, '#a78bfa'); avG.addColorStop(0.5, '#7c3aed'); avG.addColorStop(1, '#2563eb');
+    ctx.fillStyle = avG; ctx.fill(); ctx.restore();
+    ctx.font = 'bold 90px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#fff';
+    ctx.fillText((winnerName || '?').slice(0, 2).toUpperCase(), cx, globeY);
+  }
+
+  // ── Wochendaten ───────────────────────────────────────────
+  const now = new Date(spotData.calculatedAt || Date.now());
+  const dow = now.getDay() || 7;
+  const mon = new Date(now); mon.setDate(now.getDate() - dow + 1);
+  const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+  const fmt = d => d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+  const dateStr = `${fmt(mon)} – ${fmt(sun)}`;
+  const wkD = new Date(now); wkD.setHours(0, 0, 0, 0);
+  wkD.setDate(wkD.getDate() + 4 - (wkD.getDay() || 7));
+  const weekNum = Math.ceil((((wkD - new Date(wkD.getFullYear(), 0, 1)) / 86400000) + 1) / 7);
+
+  // ── 4 Boxen (2×2 Raster) ─────────────────────────────────
+  // Koordinaten: empirisch aus Template-Bild geschätzt (1080×1920)
+  const boxes = [
+    { x: 40, y: 800, w: 470, h: 403 },  // top-left  ❤️
+    { x: 570, y: 800, w: 470, h: 403 }, // top-right  +
+    { x: 40, y: 1258, w: 470, h: 403 }, // bottom-left 📅
+    { x: 570, y: 1258, w: 470, h: 403 },// bottom-right 🔥
+  ];
+
+  const drawBox = (box, big, bigFont, bigColor, small, smallColor) => {
+    const bx = box.x + box.w / 2;
+    const by = box.y + box.h * 0.56;
+    ctx.save();
+    ctx.font = bigFont;
+    ctx.fillStyle = bigColor;
+    ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 10;
+    ctx.fillText(big, bx, by);
+    ctx.restore();
+    if (small) {
+      ctx.save();
+      ctx.font = '700 22px Inter, Arial, sans-serif';
+      ctx.fillStyle = smallColor || '#D4AF37';
+      ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 6;
+      ctx.fillText(small, bx, by + 60);
+      ctx.restore();
+    }
+  };
+
+  // Box 1 ❤️ — Support-Anzahl
+  drawBox(boxes[0], String(supportCount), 'bold 100px Inter, Arial, sans-serif', '#fff',
+    t('certSupports') || 'Community-Supports', '#D4AF37');
+
+  // Box 2 + — Gewinner-Name
+  const uname = '@' + (winnerName.length > 13 ? winnerName.slice(0, 13) + '…' : winnerName);
+  drawBox(boxes[1], uname, 'bold 40px Cinzel, serif', '#D4AF37',
+    '🏆 ' + (t('certAwardTitle') || 'VIDEO DER WOCHE'), 'rgba(230,230,230,0.9)');
+
+  // Box 3 📅 — Woche
+  drawBox(boxes[2], 'KW ' + weekNum, 'bold 64px Cinzel, serif', '#D4AF37',
+    dateStr, 'rgba(230,230,230,0.85)');
+
+  // Box 4 🔥 — Award-Symbol
+  ctx.save();
+  ctx.font = '72px serif';
+  ctx.fillText('🏆', boxes[3].x + boxes[3].w / 2, boxes[3].y + boxes[3].h * 0.46);
+  ctx.restore();
+  ctx.save();
+  ctx.font = 'bold 26px Cinzel, serif';
+  ctx.fillStyle = '#D4AF37';
+  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
+  ctx.fillText('VIDEO DER WOCHE', boxes[3].x + boxes[3].w / 2, boxes[3].y + boxes[3].h * 0.72);
+  ctx.restore();
+
+  // ── Preview-Overlay & Teilen ──────────────────────────────
+  canvas.toBlob(async (blob) => {
+    if (!blob) {
+      import('../components/toast.js').then(({ toast }) => toast('Fehler beim Erstellen', 'error'));
+      return;
+    }
+    const previewUrl = URL.createObjectURL(blob);
+    const ov = document.createElement('div');
+    ov.style.cssText = [
+      'position:fixed', 'inset:0', 'z-index:9000',
+      'background:rgba(0,0,0,0.93)',
+      'display:flex', 'flex-direction:column',
+      'align-items:center', 'justify-content:flex-end',
+      'padding-bottom:env(safe-area-inset-bottom,0px)',
+    ].join(';');
+    ov.innerHTML = `
+      <img src="${previewUrl}"
+        style="width:100%;max-height:72vh;object-fit:contain;display:block;border-radius:0">
+      <div style="display:flex;gap:12px;padding:14px 20px;width:100%;max-width:480px;box-sizing:border-box">
+        <button id="_story-share-btn"
+          style="flex:1;padding:14px;background:linear-gradient(135deg,#c9922a,#f0d060);color:#1a1000;font-weight:800;font-size:16px;border:none;border-radius:14px;cursor:pointer">
+          🚀 ${t('certShareBtn') || 'Jetzt teilen'}
+        </button>
+        <button id="_story-close-btn"
+          style="padding:14px 18px;background:rgba(255,255,255,0.10);color:#fff;font-size:16px;border:1px solid rgba(255,255,255,0.20);border-radius:14px;cursor:pointer">
+          ✕
+        </button>
+      </div>`;
+    document.body.appendChild(ov);
+    const cleanup = () => { ov.remove(); setTimeout(() => URL.revokeObjectURL(previewUrl), 2000); };
+    document.getElementById('_story-close-btn').addEventListener('click', cleanup);
+    document.getElementById('_story-share-btn').addEventListener('click', async () => {
+      const file = new File([blob], 'nova-story.png', { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: '🏆 NOVA Story' });
+          import('../components/toast.js').then(({ toast }) => toast(t('certSaved') || '🏆 Gespeichert!', 'success'));
+        } catch (e) { if (e.name !== 'AbortError') console.warn(e); }
+      } else {
+        const a = document.createElement('a');
+        a.download = 'nova-story.png'; a.href = previewUrl;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        import('../components/toast.js').then(({ toast }) => toast(t('certSaved') || '🏆 Gespeichert!', 'success'));
+      }
+      cleanup();
+    });
+  }, 'image/png');
+}
+
 function _openSpotlightModal(spotData) {
   const { winnerName = '', link = '', supportCount = 0 } = spotData;
   const member    = state.db.members?.[spotData.winnerKey] || {};
@@ -281,10 +446,11 @@ function _openSpotlightModal(spotData) {
   const isWinner  = (state.currentUser || '').toLowerCase() === (spotData.winnerKey || '').toLowerCase();
   const isAdmin   = state.db.members?.[state.currentUser]?.role === 'admin';
 
-  const primaryBtn = (isWinner || isAdmin)
+  const shareButtons = (isWinner || isAdmin)
     ? `<button class="btn btn--gold btn--full" data-action="spotlight:cert"
-         data-winner-key="${esc(spotData.winnerKey || '')}"
-         style="margin-bottom:10px">🚀 ${t('certShareBtn') || 'Jetzt teilen'}</button>`
+         style="margin-bottom:10px">🏅 ${t('certShareBtn') || 'Zertifikat teilen'}</button>
+       <button class="btn btn--ghost btn--full" data-action="spotlight:story"
+         style="margin-bottom:10px">📸 Story teilen</button>`
     : `<a href="${esc(link)}" target="_blank" rel="noopener" class="btn btn--gold btn--full"
          style="display:block;text-decoration:none;margin-bottom:10px"
          data-action="spotlight:noop">🎬 ${t('spotlightView') || 'Ansehen →'}</a>`;
@@ -295,7 +461,7 @@ function _openSpotlightModal(spotData) {
       <div style="display:flex;justify-content:center;margin-bottom:12px">${avHtml}</div>
       <div style="font-size:18px;font-weight:800;color:var(--text-primary);margin-bottom:4px">@${esc(winnerName)}</div>
       <div style="font-size:13px;color:#D4AF37;font-weight:600;margin-bottom:20px">🏆 ${supLabel}</div>
-      ${primaryBtn}
+      ${shareButtons}
       <button class="btn btn--ghost btn--full" data-action="spotlight:copy"
          data-link="${esc(link)}" data-name="${esc(winnerName)}">💬 ${congLabel}</button>
     </div>`;
@@ -307,7 +473,8 @@ function _openSpotlightModal(spotData) {
 }
 
 export function render() {
-  window.__novaCertPreview = (spotData) => _shareCert(spotData);
+  window.__novaCertPreview  = (spotData) => _shareCert(spotData);
+  window.__novaStoryPreview = (spotData) => _shareStory(spotData);
   const el = document.getElementById('screen-dashboard');
   if (!el) return;
 
@@ -562,6 +729,13 @@ function _registerHandlers() {
     const sp = state.db.spotlight?.currentWeek;
     if (!sp) return;
     _shareCert(sp).catch(e => {
+      import('../components/toast.js').then(({ toast }) => toast('Fehler: ' + e.message, 'error'));
+    });
+  });
+  on('spotlight:story', () => {
+    const sp = state.db.spotlight?.currentWeek;
+    if (!sp) return;
+    _shareStory(sp).catch(e => {
       import('../components/toast.js').then(({ toast }) => toast('Fehler: ' + e.message, 'error'));
     });
   });
