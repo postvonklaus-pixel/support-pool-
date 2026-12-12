@@ -96,6 +96,7 @@ function _rr(ctx, x, y, w, h, r) {
 }
 
 // ── Spotlight-Zertifikat als Canvas generieren & teilen ───
+export const _shareCertAdmin = (spotData) => _shareCert(spotData);
 async function _shareCert(spotData) {
   const { winnerName = '', winnerAvatar, supportCount = 0 } = spotData;
   const W = 1080, H = 1920;

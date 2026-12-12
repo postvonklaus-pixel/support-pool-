@@ -471,10 +471,16 @@ function _renderOverview() {
                 : ' <span style="color:var(--text-tertiary)">Keine Videos diese Woche</span>'}
             </div>
           </div>
-          <button class="btn btn--ghost btn--sm" data-action="admin:spotlight:recalc"
-            style="border-color:rgba(212,175,55,0.40);color:#D4AF37;font-size:12px">
-            🔄 Spotlight neu berechnen
-          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn--ghost btn--sm" data-action="admin:spotlight:recalc"
+              style="border-color:rgba(212,175,55,0.40);color:#D4AF37;font-size:12px">
+              🔄 Spotlight neu berechnen
+            </button>
+            <button class="btn btn--ghost btn--sm" data-action="admin:spotlight:previewcert"
+              style="border-color:rgba(212,175,55,0.40);color:#D4AF37;font-size:12px">
+              🖼 Zertifikat vorschauen
+            </button>
+          </div>
         </div>`;
       })()}
 
@@ -1573,6 +1579,27 @@ function _registerHandlers() {
     writeDB('spotlight/currentWeek', spotData);
     toast(`🏆 Gewinner: @${spotData.winnerName} · ${bestCount} Supporter`, 'success');
     setTimeout(render, 400);
+  });
+
+  on('admin:spotlight:previewcert', () => {
+    const cu  = state.currentUser || '';
+    const mbr = state.db.members?.[cu] || {};
+    const sp  = state.db.spotlight?.currentWeek;
+    const spotData = sp || {
+      winnerKey:    cu,
+      winnerName:   mbr.name || cu,
+      winnerAvatar: mbr.avatar || null,
+      supportCount: sp?.supportCount || mbr.weeklyGiven || 7,
+    };
+    import('../screens/dashboard.js').then(m => {
+      if (typeof m._shareCertAdmin === 'function') {
+        m._shareCertAdmin(spotData);
+      } else {
+        toast('Zertifikat-Vorschau nur im Dashboard verfügbar — öffne Dashboard und klicke Spotlight.', 'info', 4000);
+      }
+    }).catch(() => {
+      toast('Navigiere zum Dashboard und öffne den Spotlight-Tile für die Vorschau.', 'info', 4000);
+    });
   });
 
   on('admin:vid:cleanup', async () => {
