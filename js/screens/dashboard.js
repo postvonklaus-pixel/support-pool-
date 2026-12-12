@@ -299,7 +299,7 @@ async function _shareStory(spotData) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
   // ── Avatar auf Template-Globus ────────────────────────────
-  const globeY = 640, globeR = 185;
+  const globeY = 560, globeR = 190;
   if (winnerAvatar) {
     await new Promise(resolve => {
       const img = new Image(); img.crossOrigin = 'anonymous';
@@ -343,49 +343,41 @@ async function _shareStory(spotData) {
     { x: 570, y: 1258, w: 470, h: 403 },// bottom-right 🔥
   ];
 
-  const drawBox = (box, big, bigFont, bigColor, small, smallColor, labelSize = 19) => {
+  const drawBox = (box, big, bigFont, bigColor, small, smallColor, labelSize = 26) => {
     const bx = box.x + box.w / 2;
-    const by = box.y + box.h * 0.56;
+    const bigY  = box.y + box.h * 0.42;   // Hauptwert: 42% von Boxhöhe
+    const smY   = box.y + box.h * 0.68;   // Label: 68% von Boxhöhe
     ctx.save();
     ctx.font = bigFont;
     ctx.fillStyle = bigColor;
-    ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 10;
-    ctx.fillText(big, bx, by);
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12;
+    ctx.fillText(big, bx, bigY);
     ctx.restore();
     if (small) {
       ctx.save();
       ctx.font = `700 ${labelSize}px Inter, Arial, sans-serif`;
       ctx.fillStyle = smallColor || '#D4AF37';
-      ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 6;
-      ctx.fillText(small, bx, by + 56);
+      ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
+      ctx.fillText(small, bx, smY);
       ctx.restore();
     }
   };
 
   // Box 1 ❤️ — Support-Anzahl
-  drawBox(boxes[0], String(supportCount), 'bold 100px Inter, Arial, sans-serif', '#fff',
-    t('certSupports') || 'Community-Supports', '#D4AF37');
+  drawBox(boxes[0], String(supportCount), 'bold 110px Inter, Arial, sans-serif', '#fff',
+    'Community-Supports', '#D4AF37');
 
   // Box 2 + — Gewinner-Name
-  const uname = '@' + (winnerName.length > 13 ? winnerName.slice(0, 13) + '…' : winnerName);
-  drawBox(boxes[1], uname, 'bold 40px Cinzel, serif', '#D4AF37',
-    'Gewinner der Woche', 'rgba(230,230,230,0.9)', 17);
+  const uname = '@' + (winnerName.length > 12 ? winnerName.slice(0, 12) + '…' : winnerName);
+  drawBox(boxes[1], uname, 'bold 44px Cinzel, serif', '#D4AF37',
+    'Gewinner der Woche', 'rgba(230,230,230,0.9)');
 
   // Box 3 📅 — Woche
-  drawBox(boxes[2], 'KW ' + weekNum, 'bold 64px Cinzel, serif', '#D4AF37',
+  drawBox(boxes[2], 'KW ' + weekNum, 'bold 72px Cinzel, serif', '#D4AF37',
     dateStr, 'rgba(230,230,230,0.85)');
 
-  // Box 4 🔥 — Award-Symbol
-  ctx.save();
-  ctx.font = '72px serif';
-  ctx.fillText('🏆', boxes[3].x + boxes[3].w / 2, boxes[3].y + boxes[3].h * 0.46);
-  ctx.restore();
-  ctx.save();
-  ctx.font = 'bold 26px Cinzel, serif';
-  ctx.fillStyle = '#D4AF37';
-  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
-  ctx.fillText('VIDEO DER WOCHE', boxes[3].x + boxes[3].w / 2, boxes[3].y + boxes[3].h * 0.72);
-  ctx.restore();
+  // Box 4 🔥 — Award
+  drawBox(boxes[3], '🏆', '80px serif', '#D4AF37', 'VIDEO DER WOCHE', '#D4AF37', 28);
 
   // ── Preview-Overlay & Teilen ──────────────────────────────
   canvas.toBlob(async (blob) => {
