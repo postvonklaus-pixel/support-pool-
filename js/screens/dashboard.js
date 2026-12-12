@@ -299,7 +299,7 @@ async function _shareStory(spotData) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
   // ── Avatar auf Template-Globus ────────────────────────────
-  const globeY = 490, globeR = 185;
+  const globeY = 640, globeR = 185;
   if (winnerAvatar) {
     await new Promise(resolve => {
       const img = new Image(); img.crossOrigin = 'anonymous';
@@ -343,7 +343,7 @@ async function _shareStory(spotData) {
     { x: 570, y: 1258, w: 470, h: 403 },// bottom-right 🔥
   ];
 
-  const drawBox = (box, big, bigFont, bigColor, small, smallColor) => {
+  const drawBox = (box, big, bigFont, bigColor, small, smallColor, labelSize = 19) => {
     const bx = box.x + box.w / 2;
     const by = box.y + box.h * 0.56;
     ctx.save();
@@ -354,10 +354,10 @@ async function _shareStory(spotData) {
     ctx.restore();
     if (small) {
       ctx.save();
-      ctx.font = '700 22px Inter, Arial, sans-serif';
+      ctx.font = `700 ${labelSize}px Inter, Arial, sans-serif`;
       ctx.fillStyle = smallColor || '#D4AF37';
       ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 6;
-      ctx.fillText(small, bx, by + 60);
+      ctx.fillText(small, bx, by + 56);
       ctx.restore();
     }
   };
@@ -369,7 +369,7 @@ async function _shareStory(spotData) {
   // Box 2 + — Gewinner-Name
   const uname = '@' + (winnerName.length > 13 ? winnerName.slice(0, 13) + '…' : winnerName);
   drawBox(boxes[1], uname, 'bold 40px Cinzel, serif', '#D4AF37',
-    '🏆 ' + (t('certAwardTitle') || 'VIDEO DER WOCHE'), 'rgba(230,230,230,0.9)');
+    'Gewinner der Woche', 'rgba(230,230,230,0.9)', 17);
 
   // Box 3 📅 — Woche
   drawBox(boxes[2], 'KW ' + weekNum, 'bold 64px Cinzel, serif', '#D4AF37',
