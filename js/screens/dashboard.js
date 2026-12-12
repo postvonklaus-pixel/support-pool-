@@ -127,7 +127,7 @@ async function _shareCert(spotData) {
 
   // ── Globus-Kreis = Avatar-Halter (Goldring ist bereits im Template-Bild)
   // Globus-Mittelpunkt im skalierten Template: cx, y≈647; Radius ~155 (innen im Goldring)
-  const globeY = 647, globeR = 155;
+  const globeY = 647, globeR = 178;
   if (winnerAvatar) {
     await new Promise(resolve => {
       const img = new Image(); img.crossOrigin = 'anonymous';
@@ -201,21 +201,21 @@ async function _shareCert(spotData) {
   ctx.font = 'bold 120px Inter, Arial, sans-serif';
   ctx.fillStyle = '#FFFFFF';
   ctx.shadowColor = 'rgba(212,175,55,0.35)'; ctx.shadowBlur = 20;
-  ctx.fillText(String(supportCount), cx, lineY + 136);   // =1246
+  ctx.fillText(String(supportCount), cx, lineY + 96);    // enger an Trennlinie
   ctx.restore();
 
   // ── "Community-Supports · 7 Tage" ───────────────────────────────────────
   ctx.save();
   ctx.font = '700 26px Inter, Arial, sans-serif';
   ctx.fillStyle = '#D4AF37';
-  ctx.fillText(t('certSupports') || 'Community-Supports · 7 Tage', cx, lineY + 262);   // =1372
+  ctx.fillText(t('certSupports') || 'Community-Supports · 7 Tage', cx, lineY + 206);
   ctx.restore();
 
   // ── "ausgewählt von der NOVA Community" ─────────────────────────────────
   ctx.save();
   ctx.font = '400 20px Inter, Arial, sans-serif';
   ctx.fillStyle = 'rgba(230,230,230,0.80)';
-  ctx.fillText(t('certSelected') || 'ausgewählt von der NOVA Community', cx, lineY + 308);   // =1418
+  ctx.fillText(t('certSelected') || 'ausgewählt von der NOVA Community', cx, lineY + 254);
   ctx.restore();
 
   // ── Preview-Overlay anzeigen, dann erst teilen ───────────────────────────
