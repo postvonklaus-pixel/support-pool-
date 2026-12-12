@@ -96,7 +96,6 @@ function _rr(ctx, x, y, w, h, r) {
 }
 
 // ── Spotlight-Zertifikat als Canvas generieren & teilen ───
-export const _shareCertAdmin = (spotData) => _shareCert(spotData);
 async function _shareCert(spotData) {
   const { winnerName = '', winnerAvatar, supportCount = 0 } = spotData;
   const W = 1080, H = 1920;
@@ -288,8 +287,9 @@ function _openSpotlightModal(spotData) {
   const congLabel = t('spotlightCongrats') || 'Glückwunsch kopieren';
   const supLabel  = (t('spotlightSupCount') || '{n} Supports diese Woche').replace('{n}', supportCount);
   const isWinner  = (state.currentUser || '').toLowerCase() === (spotData.winnerKey || '').toLowerCase();
+  const isAdmin   = state.db.members?.[state.currentUser]?.role === 'admin';
 
-  const primaryBtn = isWinner
+  const primaryBtn = (isWinner || isAdmin)
     ? `<button class="btn btn--gold btn--full" data-action="spotlight:cert"
          data-winner-key="${esc(spotData.winnerKey || '')}"
          style="margin-bottom:10px">🚀 ${t('certShareBtn') || 'Jetzt teilen'}</button>`
@@ -315,6 +315,7 @@ function _openSpotlightModal(spotData) {
 }
 
 export function render() {
+  window.__novaCertPreview = (spotData) => _shareCert(spotData);
   const el = document.getElementById('screen-dashboard');
   if (!el) return;
 

@@ -1582,24 +1582,19 @@ function _registerHandlers() {
   });
 
   on('admin:spotlight:previewcert', () => {
-    const cu  = state.currentUser || '';
-    const mbr = state.db.members?.[cu] || {};
-    const sp  = state.db.spotlight?.currentWeek;
-    const spotData = sp || {
-      winnerKey:    cu,
-      winnerName:   mbr.name || cu,
-      winnerAvatar: mbr.avatar || null,
-      supportCount: sp?.supportCount || mbr.weeklyGiven || 7,
-    };
-    import('../screens/dashboard.js').then(m => {
-      if (typeof m._shareCertAdmin === 'function') {
-        m._shareCertAdmin(spotData);
-      } else {
-        toast('Zertifikat-Vorschau nur im Dashboard verfügbar — öffne Dashboard und klicke Spotlight.', 'info', 4000);
-      }
-    }).catch(() => {
-      toast('Navigiere zum Dashboard und öffne den Spotlight-Tile für die Vorschau.', 'info', 4000);
-    });
+    if (typeof window.__novaCertPreview === 'function') {
+      const sp  = state.db.spotlight?.currentWeek;
+      const cu  = state.currentUser || '';
+      const mbr = state.db.members?.[cu] || {};
+      window.__novaCertPreview(sp || {
+        winnerKey:    cu,
+        winnerName:   mbr.name || cu,
+        winnerAvatar: mbr.avatar || null,
+        supportCount: mbr.weeklyGiven || 7,
+      });
+    } else {
+      toast('Öffne einmal das Dashboard, dann funktioniert die Vorschau.', 'info', 3000);
+    }
   });
 
   on('admin:vid:cleanup', async () => {
