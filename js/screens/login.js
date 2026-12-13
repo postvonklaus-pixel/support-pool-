@@ -104,8 +104,7 @@ function _setLoginReady(s) {
   if (s === true) {
     btn.disabled = false;
     btn.style.opacity = '';
-    btn.style.background = '';
-    btn.style.color = '';
+    btn.classList.remove('login-btn--error');
     btn.onclick = null;
     if (!btn.dataset.action) btn.dataset.action = 'login:submit';
     if (label) label.textContent = t('loginBtnEnter') || t('loginBtn') || 'Pool betreten';
@@ -116,11 +115,9 @@ function _setLoginReady(s) {
   } else {
     btn.disabled = false;
     btn.style.opacity = '';
-    btn.style.background = 'var(--login-danger)';
-    btn.style.color = '#fff';
+    btn.classList.add('login-btn--error');
     if (label) label.textContent = t('loginNoConn') || '↺ Reload';
-    btn.onclick = () => location.reload(); // in this state DB never arrived — reload is correct
-    // Remove the data-action so event delegation doesn't also fire _handleNameSubmit
+    btn.onclick = () => location.reload();
     btn.removeAttribute('data-action');
   }
 }
