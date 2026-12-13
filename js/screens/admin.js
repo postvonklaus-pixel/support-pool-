@@ -1778,7 +1778,7 @@ function _registerHandlers() {
     _adminViewAs      = state.currentUser;
     state.currentUser = key;
     _syncViewBar();
-    toast(`👁 Ansicht als @${key}`, 'info');
+    toast(`👁 Ansicht als @${fbDec(key)}`, 'info');
     import('../router.js').then(m => m.goScreen('home'));
   });
 
@@ -1848,7 +1848,7 @@ function _syncViewBar() {
   const bar = document.createElement('div');
   bar.id        = 'admin-view-bar';
   bar.className = 'admin-view-bar';
-  bar.innerHTML = `<span>${t('adminViewBarLabel')} <strong>@${esc(state.currentUser)}</strong></span>
+  bar.innerHTML = `<span>${t('adminViewBarLabel')} <strong>@${esc(fbDec(state.currentUser))}</strong></span>
     <button class="btn btn--sm btn--danger admin-view-bar__btn" data-action="admin:view-back">${t('adminViewBackBtn')}</button>`;
   document.body.appendChild(bar);
 }
