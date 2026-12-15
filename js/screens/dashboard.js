@@ -284,7 +284,7 @@ async function _shareStory(spotData) {
     const img = new Image();
     img.onload = () => { ctx.drawImage(img, 0, 0, W, H); resolve(); };
     img.onerror = () => { ctx.fillStyle = '#0a0a0a'; ctx.fillRect(0, 0, W, H); resolve(); };
-    img.src = '/assets/story-bg-nova.jpg';
+    img.src = '/assets/story-bg-spot.jpg';
   });
 
   if (!document.getElementById('cinzel-css')) {
