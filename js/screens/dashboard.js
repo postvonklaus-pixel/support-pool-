@@ -343,10 +343,10 @@ async function _shareStory(spotData) {
     { x: 570, y: 1258, w: 470, h: 403 },// bottom-right 🔥
   ];
 
-  const drawBox = (box, big, bigFont, bigColor, small, smallColor, labelSize = 26) => {
+  const drawBox = (box, big, bigFont, bigColor, small, smallColor, labelSize = 26, bigFrac = 0.42, smFrac = 0.68) => {
     const bx = box.x + box.w / 2;
-    const bigY  = box.y + box.h * 0.42;   // Hauptwert: 42% von Boxhöhe
-    const smY   = box.y + box.h * 0.68;   // Label: 68% von Boxhöhe
+    const bigY  = box.y + box.h * bigFrac;
+    const smY   = box.y + box.h * smFrac;
     ctx.save();
     ctx.font = bigFont;
     ctx.fillStyle = bigColor;
@@ -363,22 +363,22 @@ async function _shareStory(spotData) {
     }
   };
 
-  // Box 1 ❤️ — Support-Anzahl
+  // Box 1 ❤️ — Support-Anzahl  (oben → Inhalt etwas nach unten)
   drawBox(boxes[0], String(supportCount), 'bold 110px Inter, Arial, sans-serif', '#fff',
-    t('certSupports') || 'Community-Supports · 7 Tage', '#D4AF37');
+    t('certSupports') || 'Community-Supports · 7 Tage', '#D4AF37', 26, 0.49, 0.75);
 
-  // Box 2 + — Gewinner-Name
+  // Box 2 + — Gewinner-Name  (oben → Inhalt etwas nach unten)
   const uname = '@' + (winnerName.length > 12 ? winnerName.slice(0, 12) + '…' : winnerName);
   drawBox(boxes[1], uname, 'bold 44px Cinzel, serif', '#D4AF37',
-    'Gewinner der Woche', 'rgba(230,230,230,0.9)');
+    'Gewinner der Woche', 'rgba(230,230,230,0.9)', 26, 0.49, 0.75);
 
-  // Box 3 📅 — Woche
+  // Box 3 📅 — Woche  (unten → Inhalt etwas nach oben)
   drawBox(boxes[2], 'KW ' + weekNum, 'bold 72px Cinzel, serif', '#D4AF37',
-    dateStr, 'rgba(230,230,230,0.85)');
+    dateStr, 'rgba(230,230,230,0.85)', 26, 0.34, 0.60);
 
-  // Box 4 🔥 — Award
+  // Box 4 🔥 — Award  (unten → Inhalt etwas nach oben)
   drawBox(boxes[3], '🏆', '80px serif', '#D4AF37',
-    t('spotlightCert') || 'VIDEO DER WOCHE', '#D4AF37', 28);
+    t('spotlightCert') || 'VIDEO DER WOCHE', '#D4AF37', 28, 0.34, 0.60);
 
   // ── Goldene Trennlinie (zwischen oben und unten, Mitte y≈1231) ──
   {
