@@ -380,6 +380,25 @@ async function _shareStory(spotData) {
   drawBox(boxes[3], '🏆', '80px serif', '#D4AF37',
     t('spotlightCert') || 'VIDEO DER WOCHE', '#D4AF37', 28);
 
+  // ── Goldene Trennlinie (zwischen oben und unten, Mitte y≈1231) ──
+  {
+    ctx.save();
+    const midY = 1231;
+    const lg = ctx.createLinearGradient(40, 0, 1040, 0);
+    lg.addColorStop(0,    'rgba(212,175,55,0)');
+    lg.addColorStop(0.07, 'rgba(212,175,55,0.95)');
+    lg.addColorStop(0.93, 'rgba(212,175,55,0.95)');
+    lg.addColorStop(1,    'rgba(212,175,55,0)');
+    ctx.strokeStyle = lg; ctx.lineWidth = 2;
+    ctx.shadowColor = 'rgba(212,175,55,0.5)'; ctx.shadowBlur = 6;
+    ctx.beginPath(); ctx.moveTo(40, midY); ctx.lineTo(1040, midY); ctx.stroke();
+    ctx.shadowColor = 'rgba(212,175,55,0.8)'; ctx.shadowBlur = 14;
+    ctx.font = '30px serif'; ctx.fillStyle = '#D4AF37';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('✦', 540, midY);
+    ctx.restore();
+  }
+
   // ── Preview-Overlay & Teilen ──────────────────────────────
   canvas.toBlob(async (blob) => {
     if (!blob) {
