@@ -286,6 +286,7 @@ function _setupHandlers() {
     const lang = el.dataset.lang;
     if (!lang) return;
     setLang(lang);
+    import('../i18n.js?v=20261215g').then(m => m.setLang && m.setLang(lang)).catch(() => {});
     import('../state.js').then(({ setState }) => setState('userSelectedLang', lang));
     _toggleLangModal(false);
     _updateLangBtn();

@@ -183,26 +183,29 @@ on('notif:reply', (el) => {
 
 // ── Profile check ─────────────────────────────────────────
 on('profile:check', () => {
-  import('./features/profileCheck.js').then(m => m.openProfileCheck());
+  import('./features/profileCheck.js?v=20261215l').then(m => m.openProfileCheck());
 });
 
 // Dashboard Story shortcut — opens profileCheck directly on story tab
 on('dash:story', () => {
-  import('./features/profileCheck.js').then(m => m.switchTab('story'));
+  import('./features/profileCheck.js?v=20261215l').then(m => m.switchTab('story'));
 });
 
 on('profile:tab', (el) => {
-  import('./features/profileCheck.js').then(m => m.switchTab(el.dataset.tab));
+  import('./features/profileCheck.js?v=20261215l').then(m => m.switchTab(el.dataset.tab));
 });
 
 on('story:save', () => {
-  import('./features/profileCheck.js').then(m => m.downloadStoryCard());
+  import('./features/profileCheck.js?v=20261215l').then(m => m.downloadStoryCard());
 });
 
 // ── Lang picker ───────────────────────────────────────────
 on('lang:set', (el) => {
   const lang = el.dataset.lang;
-  if (lang) import('./i18n.js?v=20261221').then(m => m.setLang(lang));
+  if (lang) {
+    import('./i18n.js?v=20261221').then(m => m.setLang(lang));
+    import('./i18n.js?v=20261215g').then(m => m.setLang && m.setLang(lang));
+  }
 });
 
 // ── Admin actions ─────────────────────────────────────────

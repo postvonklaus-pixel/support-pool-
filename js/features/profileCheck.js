@@ -330,6 +330,18 @@ export async function drawStoryCanvas() {
   drawStat(805, 969, 1074, statsData[1]);   // +  top-right
   drawStat(275, 1427, 1532, statsData[2]);  // 📅 bottom-left
   drawStat(805, 1427, 1532, statsData[3]);  // 🔥 bottom-right
+
+  // ── Zweizeiler unterhalb der Boxen ───────────────────────
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 14;
+  ctx.font = '400 36px Inter, Arial, sans-serif';
+  ctx.fillStyle = '#E8E8E8';
+  ctx.fillText(t('storyCaptionL1') || 'Meine Creator-Woche im Überblick.', cx, 1770);
+  ctx.font = 'italic 500 32px Inter, Arial, sans-serif';
+  ctx.fillStyle = '#D4AF37';
+  ctx.fillText((t('storyCaptionL2') || 'Wie läuft es bei euch gerade?').replace(/\s*👀\s*$/, '').trim(), cx, 1838);
+  ctx.restore();
 }
 
 export async function downloadStoryCard() {

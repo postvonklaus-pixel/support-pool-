@@ -21,6 +21,8 @@ async function boot() {
   try {
     const savedLang = getLang();
     initI18n(savedLang);
+    // Sync the v=20261221 module instance used by all other screens/features
+    import('./i18n.js?v=20261221').then(m => m.setLang && m.setLang(savedLang || 'de')).catch(() => {});
     setState('lang', savedLang);
   } catch (e) { console.error('[boot] i18n', e); }
 
