@@ -329,13 +329,11 @@ export function copyComment(comment) {
 
   const _afterCopy = () => {
     _copied = true;
-    _savePending(_currentVidId);   // ensure vidId+ts saved (normal flow skips this)
-    _ensureResumeListeners();      // ensure visibilitychange listener is registered
+    _savePending(_currentVidId);
+    _ensureResumeListeners();
     try { sessionStorage.setItem(_PENDING_COPIED, '1'); } catch {}
+    closeModal('support-modal');   // close before TikTok — no modal on return
     if (_videoLink && _videoLink !== '#') openUrl(_videoLink);
-    const hint = document.getElementById('sf-copy-hint');
-    if (hint) hint.classList.remove('hidden');
-    // Support is registered on return via _resumeIfPending → _doSupport
   };
 
   navigator.clipboard?.writeText(comment)
