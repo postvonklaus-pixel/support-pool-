@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }              from '../state.js';
-import { t }                  from '../i18n.js?v=20261221';
+import { t }                  from '../i18n.js?v=20261215g';
 import { goScreen }           from '../router.js';
 import { on }                 from '../events.js';
 import { writeDB }            from '../firebase.js';
@@ -343,7 +343,7 @@ async function _shareStory(spotData) {
     { x: 570, y: 1258, w: 470, h: 403 },// bottom-right 🔥
   ];
 
-  const drawBox = (box, big, bigFont, bigColor, small, smallColor, labelSize = 26, bigFrac = 0.42, smFrac = 0.68) => {
+  const drawBox = (box, big, bigFont, bigColor, small, smallColor, labelSize = 26, bigFrac = 0.42, smFrac = 0.68, ltrSpc = '0px') => {
     const bx = box.x + box.w / 2;
     const bigY  = box.y + box.h * bigFrac;
     const smY   = box.y + box.h * smFrac;
@@ -357,28 +357,57 @@ async function _shareStory(spotData) {
       ctx.save();
       ctx.font = `700 ${labelSize}px Inter, Arial, sans-serif`;
       ctx.fillStyle = smallColor || '#D4AF37';
+      ctx.letterSpacing = ltrSpc;
       ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
       ctx.fillText(small, bx, smY);
+      ctx.letterSpacing = '0px';
       ctx.restore();
     }
   };
 
-  // Box 1 ❤️ — Support-Anzahl  (oben → Inhalt etwas nach unten)
-  drawBox(boxes[0], String(supportCount), 'bold 110px Inter, Arial, sans-serif', '#fff',
-    t('certSupports') || 'Community-Supports · 7 Tage', '#D4AF37', 26, 0.49, 0.75);
+  // Box 1 ❤️ — Support-Anzahl: Creme-Weiß, Caps-Subtitle
+  drawBox(boxes[0], String(supportCount), 'bold 110px Inter, Arial, sans-serif', '#F5F0E6',
+    (t('certSupports') || 'Community-Supports · 7 Tage').toUpperCase(), '#D4AF37', 26, 0.49, 0.75, '3px');
 
-  // Box 2 + — Gewinner-Name  (oben → Inhalt etwas nach unten)
+  // Box 2 + — Gewinner-Name: Gold-Subtitle in Caps
   const uname = '@' + (winnerName.length > 12 ? winnerName.slice(0, 12) + '…' : winnerName);
   drawBox(boxes[1], uname, 'bold 44px Cinzel, serif', '#D4AF37',
-    'Gewinner der Woche', 'rgba(230,230,230,0.9)', 26, 0.49, 0.75);
+    'GEWINNER DER WOCHE', '#D4AF37', 26, 0.49, 0.75, '3px');
 
-  // Box 3 📅 — Woche  (unten → Inhalt etwas nach oben)
-  drawBox(boxes[2], 'KW ' + weekNum, 'bold 72px Cinzel, serif', '#D4AF37',
-    dateStr, 'rgba(230,230,230,0.85)', 26, 0.34, 0.60);
+  // Box 3 📅 — Woche: "KW" kleiner, Zahl dominiert
+  {
+    const box = boxes[2];
+    const bx  = box.x + box.w / 2;
+    const bigY = box.y + box.h * 0.34;
+    const smY  = box.y + box.h * 0.60;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12;
+    ctx.fillStyle = '#D4AF37'; ctx.textBaseline = 'middle';
+    const numFont = 'bold 76px Cinzel, serif';
+    const kwFont  = 'bold 38px Cinzel, serif';
+    ctx.font = numFont;
+    const numW = ctx.measureText(String(weekNum)).width;
+    ctx.font = kwFont;
+    const kwW  = ctx.measureText('KW').width;
+    const totalW = kwW + 10 + numW;
+    const sx = bx - totalW / 2;
+    ctx.textAlign = 'left';
+    ctx.font = kwFont; ctx.fillText('KW', sx, bigY);
+    ctx.font = numFont; ctx.fillText(String(weekNum), sx + kwW + 10, bigY);
+    ctx.restore();
+    ctx.save();
+    ctx.font = '700 26px Inter, Arial, sans-serif';
+    ctx.fillStyle = '#CCCCCC'; ctx.letterSpacing = '2px';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
+    ctx.fillText(dateStr, bx, smY);
+    ctx.letterSpacing = '0px';
+    ctx.restore();
+  }
 
-  // Box 4 🔥 — Award  (unten → Inhalt etwas nach oben)
-  drawBox(boxes[3], '🏆', '80px serif', '#D4AF37',
-    t('spotlightCert') || 'VIDEO DER WOCHE', '#D4AF37', 28, 0.34, 0.60);
+  // Box 4 🔥 — Award: Pokal etwas kleiner, Caps-Subtitle auf Goldhöhe
+  drawBox(boxes[3], '🏆', '70px serif', '#D4AF37',
+    (t('spotlightCert') || 'VIDEO DER WOCHE').toUpperCase(), '#D4AF37', 26, 0.34, 0.60, '3px');
 
   // ── Goldene Trennlinie (zwischen oben und unten, Mitte y≈1231) ──
   {
@@ -403,13 +432,14 @@ async function _shareStory(spotData) {
   // ── Zweizeiler unterhalb der Boxen ───────────────────────
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 10;
+  ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 14;
   ctx.font = '400 36px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(215,205,185,0.72)';
-  ctx.fillText(t('storyCaptionL1') || 'Meine Creator-Woche im Überblick.', cx, 1748);
-  ctx.font = '500 36px Inter, Arial, sans-serif';
-  ctx.fillStyle = 'rgba(212,175,55,0.65)';
-  ctx.fillText(t('storyCaptionL2') || 'Wie läuft es bei euch gerade? 👀', cx, 1798);
+  ctx.fillStyle = '#E8E8E8';
+  ctx.fillText(t('storyCaptionL1') || 'Meine Creator-Woche im Überblick.', cx, 1770);
+  ctx.font = 'italic 500 32px Inter, Arial, sans-serif';
+  ctx.fillStyle = '#D4AF37';
+  const _l2 = (t('storyCaptionL2') || 'Wie läuft es bei euch gerade?').replace(/\s*👀\s*$/, '').trim();
+  ctx.fillText(_l2, cx, 1838);
   ctx.restore();
 
   // ── Preview-Overlay & Teilen ──────────────────────────────
