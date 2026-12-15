@@ -639,6 +639,17 @@ function _adminMemberRow(key, m) {
   const banned   = m.status === 'banned';
   const dimmed   = inactive || banned || ghosted;
 
+  // ── Video-Status Badges (Live / Geplant) ─────────────────
+  const mk = key.toLowerCase();
+  const mvids = Object.values(state.db.videos || {})
+    .filter(v => (v.ownerKey || v.owner || '').toLowerCase() === mk);
+  const openCount  = mvids.filter(v => v.status === 'open').length;
+  const schedCount = mvids.filter(v => v.status === 'scheduled').length;
+  const vidBadges  = [
+    openCount  ? `<span style="display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11px;font-weight:700;line-height:1.4">🟢 ${openCount} Live</span>` : '',
+    schedCount ? `<span style="display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:#fef9c3;color:#92400e;font-size:11px;font-weight:700;line-height:1.4">⏰ ${schedCount} Geplant</span>` : '',
+  ].filter(Boolean).join('');
+
   const statusBadge = ghosted
     ? `<span class="badge badge--ghost" style="margin-left:4px;font-size:10px">👻 unsichtbar</span>`
     : inactive
@@ -660,6 +671,7 @@ function _adminMemberRow(key, m) {
           ${esc(fbDec(m.name || key).replace(/^@/, ''))}${m.role==='admin'?' 👑':''}${statusBadge}
         </div>
         <div class="admin-member-row__meta">G:${m.stats?.given||0} · R:${m.stats?.received||0} · W:${m.weeklyGiven||0}</div>
+        ${vidBadges ? `<div style="display:flex;gap:4px;margin-top:3px">${vidBadges}</div>` : ''}
       </div>
       <div class="admin-member-row__bal admin-member-row__bal--${balCls}">${bal > 0 ? '+' : ''}${bal}</div>
     </div>
