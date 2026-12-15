@@ -383,7 +383,7 @@ async function _shareStory(spotData) {
   // Box 2 + — Gewinner-Name: Gold-Subtitle in Caps
   const uname = '@' + (winnerName.length > 12 ? winnerName.slice(0, 12) + '…' : winnerName);
   drawBox(boxes[1], uname, 'bold 44px Cinzel, serif', '#D4AF37',
-    'GEWINNER DER WOCHE', '#D4AF37', 26, 0.49, 0.75, '3px');
+    (t('storyWinnerLabel') || 'Gewinner der Woche').toUpperCase(), '#D4AF37', 26, 0.49, 0.75, '3px');
 
   // Box 3 📅 — Woche: "KW" kleiner, Zahl dominiert
   {
