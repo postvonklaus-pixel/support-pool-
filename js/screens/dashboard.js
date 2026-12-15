@@ -354,12 +354,23 @@ async function _shareStory(spotData) {
     ctx.fillText(big, bx, bigY);
     ctx.restore();
     if (small) {
+      const parts = small.split(' · ');
       ctx.save();
-      ctx.font = `700 ${labelSize}px Inter, Arial, sans-serif`;
-      ctx.fillStyle = smallColor || '#D4AF37';
       ctx.letterSpacing = ltrSpc;
       ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
-      ctx.fillText(small, bx, smY);
+      if (parts.length > 1) {
+        // Two-line subtitle: main label + " · rest" smaller below
+        ctx.font = `700 ${labelSize}px Inter, Arial, sans-serif`;
+        ctx.fillStyle = smallColor || '#D4AF37';
+        ctx.fillText(parts[0], bx, smY - labelSize * 0.65);
+        ctx.font = `700 ${Math.round(labelSize * 0.78)}px Inter, Arial, sans-serif`;
+        ctx.fillStyle = (smallColor || '#D4AF37') + 'BB';
+        ctx.fillText('· ' + parts.slice(1).join(' · '), bx, smY + labelSize * 0.65);
+      } else {
+        ctx.font = `700 ${labelSize}px Inter, Arial, sans-serif`;
+        ctx.fillStyle = smallColor || '#D4AF37';
+        ctx.fillText(small, bx, smY);
+      }
       ctx.letterSpacing = '0px';
       ctx.restore();
     }
