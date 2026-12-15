@@ -218,6 +218,18 @@ async function _shareCert(spotData) {
   ctx.fillText(t('certSelected') || 'ausgewählt von der NOVA Community', cx, lineY + 254);
   ctx.restore();
 
+  // ── Zweizeiler unterhalb des Zertifikats ────────────────
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 14;
+  ctx.font = '400 36px Inter, Arial, sans-serif';
+  ctx.fillStyle = '#E8E8E8';
+  ctx.fillText(t('certCaptionL1') || 'Mein Spotlight-Moment der Woche.', cx, 1685);
+  ctx.font = 'italic 500 32px Inter, Arial, sans-serif';
+  ctx.fillStyle = '#D4AF37';
+  ctx.fillText((t('certCaptionL2') || 'Danke an alle, die supported haben.').replace(/\s*👀\s*$/, '').trim(), cx, 1760);
+  ctx.restore();
+
   // ── Preview-Overlay anzeigen, dann erst teilen ───────────────────────────
   canvas.toBlob(async (blob) => {
     if (!blob) {
@@ -635,6 +647,18 @@ async function _shareProfileStory() {
   // Box 4 🔥 — Rang
   drawBox(boxes[3], rankIcon, '80px serif', '#D4AF37',
     rankLabel, '#D4AF37', 30);
+
+  // ── Zweizeiler unterhalb der Boxen ───────────────────────
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 14;
+  ctx.font = '400 36px Inter, Arial, sans-serif';
+  ctx.fillStyle = '#E8E8E8';
+  ctx.fillText(t('storyCaptionL1') || 'Meine Creator-Woche im Überblick.', cx, 1770);
+  ctx.font = 'italic 500 32px Inter, Arial, sans-serif';
+  ctx.fillStyle = '#D4AF37';
+  ctx.fillText((t('storyCaptionL2') || 'Wie läuft es bei euch gerade?').replace(/\s*👀\s*$/, '').trim(), cx, 1838);
+  ctx.restore();
 
   canvas.toBlob(async (blob) => {
     if (!blob) {
