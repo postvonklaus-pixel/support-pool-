@@ -400,6 +400,18 @@ async function _shareStory(spotData) {
     ctx.restore();
   }
 
+  // ── Zweizeiler unterhalb der Boxen ───────────────────────
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 10;
+  ctx.font = '400 36px Inter, Arial, sans-serif';
+  ctx.fillStyle = 'rgba(215,205,185,0.72)';
+  ctx.fillText(t('storyCaptionL1') || 'Meine Creator-Woche im Überblick.', cx, 1748);
+  ctx.font = '500 36px Inter, Arial, sans-serif';
+  ctx.fillStyle = 'rgba(212,175,55,0.65)';
+  ctx.fillText(t('storyCaptionL2') || 'Wie läuft es bei euch gerade? 👀', cx, 1798);
+  ctx.restore();
+
   // ── Preview-Overlay & Teilen ──────────────────────────────
   canvas.toBlob(async (blob) => {
     if (!blob) {
