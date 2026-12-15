@@ -110,7 +110,7 @@ async function _shareCert(spotData) {
     img.onerror = () => {
       ctx.fillStyle = '#0a0a0a'; ctx.fillRect(0, 0, W, H); resolve();
     };
-    img.src = '/assets/cert-bg-nova.jpg';
+    img.src = '/assets/story-bg-spot.jpg';
   });
 
   // Cinzel font
