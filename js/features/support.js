@@ -45,9 +45,10 @@ let _videoLink   = '';
 let _currentVidId = '';
 
 // ── Auto-resume: persist pending support across page discard ──
-const _PENDING_KEY = 'pendingSupportVideoId';
-const _PENDING_TS  = 'pendingSupportTimestamp';
-const _PENDING_MAX = 30 * 60 * 1000; // 30 min
+const _PENDING_KEY    = 'pendingSupportVideoId';
+const _PENDING_TS     = 'pendingSupportTimestamp';
+const _PENDING_MAX    = 30 * 60 * 1000; // 30 min
+const _PENDING_COPIED = 'pendingSupportCopied';
 
 function _savePending(vidId) {
   try {
@@ -60,16 +61,23 @@ export function clearPendingSupport() {
   try {
     sessionStorage.removeItem(_PENDING_KEY);
     sessionStorage.removeItem(_PENDING_TS);
+    sessionStorage.removeItem(_PENDING_COPIED);
   } catch {}
 }
 
 function _resumeIfPending() {
   if (document.querySelector('[data-modal="support-modal"]')) return;
   try {
-    const vidId = sessionStorage.getItem(_PENDING_KEY);
-    const ts    = parseInt(sessionStorage.getItem(_PENDING_TS) || '0', 10);
+    const vidId  = sessionStorage.getItem(_PENDING_KEY);
+    const ts     = parseInt(sessionStorage.getItem(_PENDING_TS) || '0', 10);
+    const copied = sessionStorage.getItem(_PENDING_COPIED) === '1';
     if (!vidId || Date.now() - ts > _PENDING_MAX) { clearPendingSupport(); return; }
-    handleSupportStep2(vidId);
+    if (copied) {
+      clearPendingSupport();
+      _doSupport(vidId);
+    } else {
+      handleSupportStep2(vidId);
+    }
   } catch {}
 }
 
@@ -320,11 +328,11 @@ export function copyComment(comment) {
 
   const _afterCopy = () => {
     _copied = true;
+    try { sessionStorage.setItem(_PENDING_COPIED, '1'); } catch {}
     if (_videoLink && _videoLink !== '#') openUrl(_videoLink);
     const hint = document.getElementById('sf-copy-hint');
     if (hint) hint.classList.remove('hidden');
-    // Brief delay so the feedback is visible before modal closes
-    setTimeout(() => _doSupport(_currentVidId), 400);
+    // Support is registered on return via _resumeIfPending → _doSupport
   };
 
   navigator.clipboard?.writeText(comment)
