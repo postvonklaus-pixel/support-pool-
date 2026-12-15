@@ -228,7 +228,7 @@ export async function drawStoryCanvas() {
     lnk.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap';
     document.head.appendChild(lnk);
   }
-  await document.fonts.load('bold 56px Cinzel').catch(() => {});
+  await document.fonts.load('bold 64px Cinzel').catch(() => {});
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -264,10 +264,10 @@ export async function drawStoryCanvas() {
   // ── USERNAME-PILLE (zwischen Globus y≈705 und Boxen y=800) ───
   const nameY = 752;
   const uname = '@' + (u.name || fbDec(cu) || '');
-  const nameFontStr = 'bold 32px Cinzel, "Times New Roman", serif';
+  const nameFontStr = 'bold 64px Cinzel, "Times New Roman", serif';
   ctx.font = nameFontStr;
   const tw0 = ctx.measureText(uname).width;
-  const pH = 50, pPad = 32;
+  const pH = 80, pPad = 32;
   const pW = tw0 + pPad * 2;
   const pX = cx - pW / 2, pTop = nameY - pH / 2;
   const pr = pH / 2;

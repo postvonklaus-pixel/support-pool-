@@ -460,7 +460,7 @@ async function _shareProfileStory() {
     lnk.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap';
     document.head.appendChild(lnk);
   }
-  await document.fonts.load('bold 48px Cinzel').catch(() => {});
+  await document.fonts.load('bold 64px Cinzel').catch(() => {});
 
   const cx = W / 2;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -493,9 +493,9 @@ async function _shareProfileStory() {
   const unameStr = '@' + (name.length > 14 ? name.slice(0, 14) + '…' : name);
   const pillY = 752;
   ctx.save();
-  ctx.font = 'bold 32px Cinzel, serif';
+  ctx.font = 'bold 64px Cinzel, serif';
   const tw = ctx.measureText(unameStr).width;
-  const pH = 50, pPad = 32;
+  const pH = 80, pPad = 32;
   const pW = tw + pPad * 2;
   const pX = cx - pW / 2, pTop = pillY - pH / 2;
   const pr = pH / 2;
@@ -625,7 +625,7 @@ function _openSpotlightModal(spotData) {
     ? `<button class="btn btn--gold btn--full" data-action="spotlight:cert"
          style="margin-bottom:10px">🏅 ${t('certShareBtn') || 'Zertifikat teilen'}</button>
        <button class="btn btn--ghost btn--full" data-action="spotlight:story"
-         style="margin-bottom:10px">📸 Story teilen</button>`
+         style="margin-bottom:10px">${t('spotlightStoryBtn') || '📸 Story teilen'}</button>`
     : `<a href="${esc(link)}" target="_blank" rel="noopener" class="btn btn--gold btn--full"
          style="display:block;text-decoration:none;margin-bottom:10px"
          data-action="spotlight:noop">🎬 ${t('spotlightView') || 'Ansehen →'}</a>`;
