@@ -645,6 +645,27 @@ function _showReplyBar() {
   `);
 }
 
+// ── Chat cleanup — trim old messages in Firebase (no Cloud Functions on Spark plan) ──
+const POOL_MAX = 150, POOL_KEEP = 100;
+const DM_MAX   = 80,  DM_KEEP  = 60;
+
+function _trimPoolMessages() {
+  const raw = state.db.chat?.pool?.messages || {};
+  const keys = Object.keys(raw);
+  if (keys.length <= POOL_MAX) return;
+  // Sort by ts ascending, delete oldest
+  const sorted = keys.sort((a, b) => (raw[a].ts || 0) - (raw[b].ts || 0));
+  sorted.slice(0, keys.length - POOL_KEEP).forEach(id => writeDB(`chat/pool/messages/${id}`, null));
+}
+
+function _trimDMMessages(roomKey) {
+  const raw = state.db.chat?.dm?.[roomKey]?.messages || {};
+  const keys = Object.keys(raw);
+  if (keys.length <= DM_MAX) return;
+  const sorted = keys.sort((a, b) => (raw[a].ts || 0) - (raw[b].ts || 0));
+  sorted.slice(0, keys.length - DM_KEEP).forEach(id => writeDB(`chat/dm/${roomKey}/messages/${id}`, null));
+}
+
 // ── Send helpers ───────────────────────────────────────────
 function _sendPool(cu) {
   const input = document.getElementById('chat-pool-input');
@@ -666,6 +687,7 @@ function _sendPool(cu) {
   _clearTyping();
   _skipNextRender = true;
   writeDB(`chat/pool/messages/${msgId}`, msg);
+  _trimPoolMessages();
   const msgs = document.getElementById('pool-messages');
   if (msgs) {
     const empty = msgs.querySelector('.empty-state');
@@ -700,6 +722,7 @@ function _sendDM(cu, partner) {
   _clearTyping();
   _skipNextRender = true;
   writeDB(`chat/dm/${roomKey}/messages/${msgId}`, msg);
+  _trimDMMessages(roomKey);
   const msgs = document.getElementById('pool-messages');
   if (msgs) {
     const empty = msgs.querySelector('.empty-state');
