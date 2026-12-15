@@ -66,16 +66,17 @@ export function clearPendingSupport() {
 }
 
 function _resumeIfPending() {
-  if (document.querySelector('[data-modal="support-modal"]')) return;
   try {
     const vidId  = sessionStorage.getItem(_PENDING_KEY);
     const ts     = parseInt(sessionStorage.getItem(_PENDING_TS) || '0', 10);
     const copied = sessionStorage.getItem(_PENDING_COPIED) === '1';
     if (!vidId || Date.now() - ts > _PENDING_MAX) { clearPendingSupport(); return; }
     if (copied) {
+      // Modal is still open — _doSupport closes it and fires toast+confetti
       clearPendingSupport();
       _doSupport(vidId);
     } else {
+      if (document.querySelector('[data-modal="support-modal"]')) return;
       handleSupportStep2(vidId);
     }
   } catch {}
