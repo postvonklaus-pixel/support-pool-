@@ -184,7 +184,7 @@ export function toastSupport(msg) {
     }
     badge.textContent = `×${_sCount}`;
     clearTimeout(_sTimer);
-    _sTimer = setTimeout(_sDismiss, 2000);
+    _sTimer = setTimeout(_sDismiss, 3500);
     return;
   }
 
@@ -207,7 +207,7 @@ export function toastSupport(msg) {
     el.style.transform = 'translateY(0)';
     el.style.opacity   = '1';
   });
-  _sTimer = setTimeout(_sDismiss, 2000);
+  _sTimer = setTimeout(_sDismiss, 3500);
 }
 
 function _sDismiss() {

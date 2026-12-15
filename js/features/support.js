@@ -72,9 +72,9 @@ function _resumeIfPending() {
     const copied = sessionStorage.getItem(_PENDING_COPIED) === '1';
     if (!vidId || Date.now() - ts > _PENDING_MAX) { clearPendingSupport(); return; }
     if (copied) {
-      // Modal is still open — _doSupport closes it and fires toast+confetti
+      // Delay 500ms so iOS return animation settles before toast/confetti appear
       clearPendingSupport();
-      _doSupport(vidId);
+      setTimeout(() => _doSupport(vidId), 500);
     } else {
       if (document.querySelector('[data-modal="support-modal"]')) return;
       handleSupportStep2(vidId);
