@@ -307,12 +307,12 @@ export async function drawStoryCanvas() {
     { v: activeLast7 + '/7',                   l: t('storyActive') || 'Aktiv (7 Tage)'},
   ];
 
-  // Cells: each half split 50/50 → centers at x=290 and x=790
+  // Inner frame bounds: outer y=800/1661 minus ~70px border+glow → inner y=870/1591
   const statCells = [
-    { x:  40, y:  800, w: 500, h: 431 },  // top-left
-    { x: 540, y:  800, w: 500, h: 431 },  // top-right
-    { x:  40, y: 1231, w: 500, h: 430 },  // bottom-left
-    { x: 540, y: 1231, w: 500, h: 430 },  // bottom-right
+    { x:  40, y:  870, w: 500, h: 361 },  // top-left    (inner 870→1231)
+    { x: 540, y:  870, w: 500, h: 361 },  // top-right
+    { x:  40, y: 1231, w: 500, h: 360 },  // bottom-left (inner 1231→1591)
+    { x: 540, y: 1231, w: 500, h: 360 },  // bottom-right
   ];
 
   const drawStat = (cell, s) => {

@@ -645,12 +645,12 @@ async function _shareProfileStory() {
   ctx.fillText(unameStr, cx, pillY);
   ctx.restore();
 
-  // Nova-Rahmen: obere Hälfte y=800–1231, untere Hälfte y=1231–1661
+  // Inner frame bounds: outer y=800/1661 minus ~70px border+glow → inner y=870/1591
   const boxes = [
-    { x:  40, y: 800,  w: 500, h: 431 },
-    { x: 540, y: 800,  w: 500, h: 431 },
-    { x:  40, y: 1231, w: 500, h: 430 },
-    { x: 540, y: 1231, w: 500, h: 430 },
+    { x:  40, y:  870, w: 500, h: 361 },
+    { x: 540, y:  870, w: 500, h: 361 },
+    { x:  40, y: 1231, w: 500, h: 360 },
+    { x: 540, y: 1231, w: 500, h: 360 },
   ];
 
   const drawBox = (box, big, bigFont, bigColor, small, smallColor, labelSize = 26) => {
