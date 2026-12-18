@@ -423,7 +423,7 @@ async function _shareStory(spotData) {
 
   // Box 1 ❤️ — Support-Anzahl: Creme-Weiß, Caps-Subtitle
   drawBox(boxes[0], String(supportCount), 'bold 110px Inter, Arial, sans-serif', '#F5F0E6',
-    (t('certSupports') || 'Community-Supports · 7 Tage').toUpperCase(), '#D4AF37', 26, 0.49, 0.75, '3px');
+    (t('certSupports') || 'Community-Supports · 7 Tage').toUpperCase(), '#D4AF37', 26, 0.42, 0.68, '3px');
 
   // Box 2 + — Gewinner-Award (Name ist jetzt in der Pille oben)
   drawBox(boxes[1], '👑', '64px serif', '#D4AF37',
