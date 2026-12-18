@@ -609,7 +609,7 @@ async function _shareProfileStory() {
   }
 
   // @username Pille — zentriert zwischen Globus-Unterkante (≈705) und Box-Oberkante (800)
-  const unameStr = '@' + (name.length > 14 ? name.slice(0, 14) + '…' : name);
+  const unameStr = '@' + name;
   const pillY = 752;
   ctx.save();
   ctx.font = 'bold 64px Cinzel, serif';
