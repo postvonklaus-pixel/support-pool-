@@ -103,14 +103,14 @@ async function _shareCert(spotData) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  // Background — neues NOVA Template (hat Box bereits eingebaut)
+  // Background — NOVA Template große Box
   await new Promise(resolve => {
     const img = new Image();
     img.onload = () => { ctx.drawImage(img, 0, 0, W, H); resolve(); };
     img.onerror = () => {
       ctx.fillStyle = '#0a0a0a'; ctx.fillRect(0, 0, W, H); resolve();
     };
-    img.src = '/assets/story-bg-spot.webp';
+    img.src = '/assets/story-bg-nova.webp';
   });
 
   // Cinzel font
