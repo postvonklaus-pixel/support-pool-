@@ -393,6 +393,7 @@ async function _shareStory(spotData) {
     const bigY  = box.y + box.h * bigFrac;
     const smY   = box.y + box.h * smFrac;
     ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = bigFont;
     ctx.fillStyle = bigColor;
     ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12;
@@ -401,6 +402,7 @@ async function _shareStory(spotData) {
     if (small) {
       const parts = small.split(' · ');
       ctx.save();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.letterSpacing = ltrSpc;
       ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
       if (parts.length > 1) {
