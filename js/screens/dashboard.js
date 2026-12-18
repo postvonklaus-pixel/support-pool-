@@ -431,11 +431,11 @@ async function _shareStory(spotData) {
 
   // Box 1 ❤️ — Support-Anzahl: Creme-Weiß, Caps-Subtitle
   drawBox(boxes[0], String(supportCount), 'bold 110px Inter, Arial, sans-serif', '#F5F0E6',
-    (t('certSupports') || 'Community-Supports · 7 Tage').toUpperCase(), '#D4AF37', 26, 0.42, 0.68, '3px');
+    (t('certSupports') || 'Community-Supports · 7 Tage').toUpperCase(), '#D4AF37', 26, 0.42, 0.68);
 
   // Box 2 + — Gewinner-Award (Name ist jetzt in der Pille oben)
   drawBox(boxes[1], '👑', '64px serif', '#D4AF37',
-    (t('storyWinnerLabel') || 'Gewinner der Woche').toUpperCase(), '#D4AF37', 26, 0.34, 0.60, '3px');
+    (t('storyWinnerLabel') || 'Gewinner der Woche').toUpperCase(), '#D4AF37', 26, 0.34, 0.60);
 
   // Box 3 📅 — Woche: "KW" kleiner, Zahl dominiert
   {
