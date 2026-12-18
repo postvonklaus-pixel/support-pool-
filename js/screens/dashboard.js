@@ -110,7 +110,7 @@ async function _shareCert(spotData) {
     img.onerror = () => {
       ctx.fillStyle = '#0a0a0a'; ctx.fillRect(0, 0, W, H); resolve();
     };
-    img.src = '/assets/story-bg-spot.jpg';
+    img.src = '/assets/story-bg-spot.webp';
   });
 
   // Cinzel font
@@ -296,7 +296,7 @@ async function _shareStory(spotData) {
     const img = new Image();
     img.onload = () => { ctx.drawImage(img, 0, 0, W, H); resolve(); };
     img.onerror = () => { ctx.fillStyle = '#0a0a0a'; ctx.fillRect(0, 0, W, H); resolve(); };
-    img.src = '/assets/story-bg-spot.jpg';
+    img.src = '/assets/story-bg-spot.webp';
   });
 
   if (!document.getElementById('cinzel-css')) {
@@ -536,7 +536,7 @@ async function _shareProfileStory() {
     const img = new Image();
     img.onload = () => { ctx.drawImage(img, 0, 0, W, H); resolve(); };
     img.onerror = () => { ctx.fillStyle = '#0a0a0a'; ctx.fillRect(0, 0, W, H); resolve(); };
-    img.src = '/assets/story-bg-nova.jpg';
+    img.src = '/assets/story-bg-nova.webp';
   });
 
   if (!document.getElementById('cinzel-css')) {

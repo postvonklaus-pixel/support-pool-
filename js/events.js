@@ -183,20 +183,20 @@ on('notif:reply', (el) => {
 
 // ── Profile check ─────────────────────────────────────────
 on('profile:check', () => {
-  import('./features/profileCheck.js?v=20261215l').then(m => m.openProfileCheck());
+  import('./features/profileCheck.js?v=20261218a').then(m => m.openProfileCheck());
 });
 
 // Dashboard Story shortcut — opens profileCheck directly on story tab
 on('dash:story', () => {
-  import('./features/profileCheck.js?v=20261215l').then(m => m.switchTab('story'));
+  import('./features/profileCheck.js?v=20261218a').then(m => m.switchTab('story'));
 });
 
 on('profile:tab', (el) => {
-  import('./features/profileCheck.js?v=20261215l').then(m => m.switchTab(el.dataset.tab));
+  import('./features/profileCheck.js?v=20261218a').then(m => m.switchTab(el.dataset.tab));
 });
 
 on('story:save', () => {
-  import('./features/profileCheck.js?v=20261215l').then(m => m.downloadStoryCard());
+  import('./features/profileCheck.js?v=20261218a').then(m => m.downloadStoryCard());
 });
 
 // ── Lang picker ───────────────────────────────────────────

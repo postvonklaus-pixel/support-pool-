@@ -219,7 +219,7 @@ export async function drawStoryCanvas() {
     const img = new Image();
     img.onload = () => { ctx.drawImage(img, 0, 0, W, H); resolve(); };
     img.onerror = () => { ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H); resolve(); };
-    img.src = '/assets/story-bg-nova.jpg';
+    img.src = '/assets/story-bg-nova.webp';
   });
 
   if (!document.getElementById('cinzel-css')) {
