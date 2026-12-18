@@ -331,6 +331,26 @@ export async function drawStoryCanvas() {
   drawStat(275, 1427, 1532, statsData[2]);  // 📅 bottom-left
   drawStat(805, 1427, 1532, statsData[3]);  // 🔥 bottom-right
 
+  // ── Goldene Trennlinie (Mitte zwischen oberer und unterer Box-Reihe, y≈1231) ──
+  {
+    ctx.save();
+    const midY = 1231;
+    const lg = ctx.createLinearGradient(40, 0, 1040, 0);
+    lg.addColorStop(0,    'rgba(212,175,55,0)');
+    lg.addColorStop(0.06, 'rgba(212,175,55,1)');
+    lg.addColorStop(0.94, 'rgba(212,175,55,1)');
+    lg.addColorStop(1,    'rgba(212,175,55,0)');
+    ctx.strokeStyle = lg; ctx.lineWidth = 5;
+    ctx.shadowColor = '#D4AF37'; ctx.shadowBlur = 24;
+    ctx.beginPath(); ctx.moveTo(40, midY); ctx.lineTo(1040, midY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(40, midY); ctx.lineTo(1040, midY); ctx.stroke();
+    ctx.font = '52px serif'; ctx.fillStyle = '#D4AF37';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = '#D4AF37'; ctx.shadowBlur = 20;
+    ctx.fillText('✦', 540, midY);
+    ctx.restore();
+  }
+
   // ── Zweizeiler unterhalb der Boxen ───────────────────────
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
