@@ -325,10 +325,10 @@ export async function drawStoryCanvas() {
   };
 
   // Nova-Rahmen: obere Hälfte y=800–1231, untere Hälfte y=1231–1661 — mehr Rand zur Kante
-  drawStat(275,  992, 1073, statsData[0]);   // ❤️ top-left
-  drawStat(805,  992, 1073, statsData[1]);   // +  top-right
-  drawStat(275, 1420, 1506, statsData[2]);  // 📅 bottom-left
-  drawStat(805, 1420, 1506, statsData[3]);  // 🔥 bottom-right
+  drawStat(275, 1003, 1063, statsData[0]);   // ❤️ top-left
+  drawStat(805, 1003, 1063, statsData[1]);   // +  top-right
+  drawStat(275, 1433, 1493, statsData[2]);  // 📅 bottom-left
+  drawStat(805, 1433, 1493, statsData[3]);  // 🔥 bottom-right
 
   // ── Goldene Trennlinie (Mitte zwischen oberer und unterer Box-Reihe, y≈1231) ──
   {

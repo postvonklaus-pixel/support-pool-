@@ -183,16 +183,16 @@ on('notif:reply', (el) => {
 
 // ── Profile check ─────────────────────────────────────────
 on('profile:check', () => {
-  import('./features/profileCheck.js?v=20261218e').then(m => m.openProfileCheck());
+  import('./features/profileCheck.js?v=20261218f').then(m => m.openProfileCheck());
 });
 
 // Dashboard Story shortcut — opens profileCheck directly on story tab
 on('dash:story', () => {
-  import('./features/profileCheck.js?v=20261218e').then(m => m.switchTab('story'));
+  import('./features/profileCheck.js?v=20261218f').then(m => m.switchTab('story'));
 });
 
 on('profile:tab', (el) => {
-  import('./features/profileCheck.js?v=20261218e').then(m => m.switchTab(el.dataset.tab));
+  import('./features/profileCheck.js?v=20261218f').then(m => m.switchTab(el.dataset.tab));
 });
 
 on('story:save', () => {
