@@ -653,24 +653,35 @@ async function _shareProfileStory() {
     { x: 540, y: 1231, w: 500, h: 430 },
   ];
 
-  const drawBox = (box, big, bigFont, bigColor, small, smallColor, labelSize = 26, bigFrac = 0.47, smFrac = 0.64) => {
+  const drawBox = (box, big, bigFont, bigColor, small, smallColor, labelSize = 26) => {
     const bx = box.x + box.w / 2;
-    const bigY = box.y + box.h * bigFrac;
-    const smY = box.y + box.h * smFrac;
+    // Measure actual visual bounds for pixel-perfect centering
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = bigFont;
+    const bm = ctx.measureText(big);
+    ctx.font = `700 ${labelSize}px Inter, Arial, sans-serif`;
+    const lm = ctx.measureText(small || '');
+    const GAP = 24;
+    const blockH = bm.actualBoundingBoxAscent + bm.actualBoundingBoxDescent
+                 + GAP
+                 + lm.actualBoundingBoxAscent + lm.actualBoundingBoxDescent;
+    const blockTop = box.y + (box.h - blockH) / 2;
+    const bigBaseY = blockTop + bm.actualBoundingBoxAscent;
+    const smBaseY  = bigBaseY + bm.actualBoundingBoxDescent + GAP + lm.actualBoundingBoxAscent;
     ctx.save();
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = bigFont;
     ctx.fillStyle = bigColor;
     ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12;
-    ctx.fillText(big, bx, bigY);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(big, bx, bigBaseY);
     ctx.restore();
     if (small) {
       ctx.save();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = `700 ${labelSize}px Inter, Arial, sans-serif`;
       ctx.fillStyle = smallColor || '#D4AF37';
       ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
-      ctx.fillText(small, bx, smY);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(small, bx, smBaseY);
       ctx.restore();
     }
   };

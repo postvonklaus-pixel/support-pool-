@@ -299,7 +299,7 @@ export async function drawStoryCanvas() {
   }
   ctx.restore();
 
-  // ── STAT-WERTE — NOVA Template Boxen [{x:40,y:800,w:470,h:403}, …] ──
+  // ── STAT-WERTE — NOVA Template Boxen ──────────────────────────────────
   const statsData = [
     { v: String(given),                        l: t('given')       || 'Gegeben'       },
     { v: (bal >= 0 ? '+' : '') + String(bal),  l: t('balance')     || 'Guthaben'      },
@@ -307,28 +307,47 @@ export async function drawStoryCanvas() {
     { v: activeLast7 + '/7',                   l: t('storyActive') || 'Aktiv (7 Tage)'},
   ];
 
-  const drawStat = (bcx, valY, lblY, s) => {
+  // Cells: each half split 50/50 → centers at x=290 and x=790
+  const statCells = [
+    { x:  40, y:  800, w: 500, h: 431 },  // top-left
+    { x: 540, y:  800, w: 500, h: 431 },  // top-right
+    { x:  40, y: 1231, w: 500, h: 430 },  // bottom-left
+    { x: 540, y: 1231, w: 500, h: 430 },  // bottom-right
+  ];
+
+  const drawStat = (cell, s) => {
+    const bcx = cell.x + cell.w / 2;
+    // Measure actual visual bounds for pixel-perfect centering
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = 'bold 130px Inter, Arial, sans-serif';
+    const nm = ctx.measureText(s.v);
+    ctx.font = '700 32px Inter, Arial, sans-serif';
+    const lm = ctx.measureText(s.l);
+    const GAP = 24;
+    const blockH = nm.actualBoundingBoxAscent + nm.actualBoundingBoxDescent
+                 + GAP
+                 + lm.actualBoundingBoxAscent + lm.actualBoundingBoxDescent;
+    const blockTop = cell.y + (cell.h - blockH) / 2;
+    const numBaseY = blockTop + nm.actualBoundingBoxAscent;
+    const lblBaseY = numBaseY + nm.actualBoundingBoxDescent + GAP + lm.actualBoundingBoxAscent;
     ctx.save();
     ctx.font = 'bold 130px Inter, Arial, sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(s.v, bcx, valY);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(s.v, bcx, numBaseY);
     ctx.restore();
     ctx.save();
     ctx.font = '700 32px Inter, Arial, sans-serif';
     ctx.fillStyle = '#D4AF37';
     ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(s.l, bcx, lblY);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(s.l, bcx, lblBaseY);
     ctx.restore();
   };
 
-  // Nova-Rahmen: obere Hälfte y=800–1231, untere Hälfte y=1231–1661 — mehr Rand zur Kante
-  drawStat(290, 1003, 1076, statsData[0]);   // ❤️ top-left   (50/50: x=290/790)
-  drawStat(790, 1003, 1076, statsData[1]);   // +  top-right
-  drawStat(290, 1433, 1506, statsData[2]);  // 📅 bottom-left
-  drawStat(790, 1433, 1506, statsData[3]);  // 🔥 bottom-right
+  // Nova-Rahmen: obere Hälfte y=800–1231, untere Hälfte y=1231–1661
+  statCells.forEach((cell, i) => drawStat(cell, statsData[i]));
 
   // ── Goldene Trennlinie (Mitte zwischen oberer und unterer Box-Reihe, y≈1231) ──
   {

@@ -3,7 +3,7 @@
    All data-action handlers live here.
    ═══════════════════════════════════════════════════════ */
 
-import { goScreen } from './router.js?v=20261218j';
+import { goScreen } from './router.js?v=20261218k';
 import { addRipple } from './utils.js';
 
 // Handler map: 'action-name' → fn(element, event)
@@ -183,20 +183,20 @@ on('notif:reply', (el) => {
 
 // ── Profile check ─────────────────────────────────────────
 on('profile:check', () => {
-  import('./features/profileCheck.js?v=20261218j').then(m => m.openProfileCheck());
+  import('./features/profileCheck.js?v=20261218k').then(m => m.openProfileCheck());
 });
 
 // Dashboard Story shortcut — opens profileCheck directly on story tab
 on('dash:story', () => {
-  import('./features/profileCheck.js?v=20261218j').then(m => m.switchTab('story'));
+  import('./features/profileCheck.js?v=20261218k').then(m => m.switchTab('story'));
 });
 
 on('profile:tab', (el) => {
-  import('./features/profileCheck.js?v=20261218j').then(m => m.switchTab(el.dataset.tab));
+  import('./features/profileCheck.js?v=20261218k').then(m => m.switchTab(el.dataset.tab));
 });
 
 on('story:save', () => {
-  import('./features/profileCheck.js?v=20261218j').then(m => m.downloadStoryCard());
+  import('./features/profileCheck.js?v=20261218k').then(m => m.downloadStoryCard());
 });
 
 // ── Lang picker ───────────────────────────────────────────
@@ -216,7 +216,7 @@ on('admin:group:toggle', (el) => {
 
 // ── Guide → Settings/FAQ ───────────────────────────────────
 on('guide:open', () => {
-  import('./router.js?v=20261218j').then(m => m.goScreen('settings'));
+  import('./router.js?v=20261218k').then(m => m.goScreen('settings'));
 });
 
 // ── FAQ accordion (wired in settings.js) ──────────────────
