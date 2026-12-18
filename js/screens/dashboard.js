@@ -647,13 +647,13 @@ async function _shareProfileStory() {
 
   // Nova-Rahmen: obere Hälfte y=800–1231, untere Hälfte y=1231–1661
   const boxes = [
-    { x: 40, y: 800, w: 470, h: 431 },
-    { x: 570, y: 800, w: 470, h: 431 },
-    { x: 40, y: 1231, w: 470, h: 430 },
-    { x: 570, y: 1231, w: 470, h: 430 },
+    { x:  40, y: 800,  w: 500, h: 431 },
+    { x: 540, y: 800,  w: 500, h: 431 },
+    { x:  40, y: 1231, w: 500, h: 430 },
+    { x: 540, y: 1231, w: 500, h: 430 },
   ];
 
-  const drawBox = (box, big, bigFont, bigColor, small, smallColor, labelSize = 26, bigFrac = 0.47, smFrac = 0.64) => {
+  const drawBox = (box, big, bigFont, bigColor, small, smallColor, labelSize = 26, bigFrac = 0.50, smFrac = 0.67) => {
     const bx = box.x + box.w / 2;
     const bigY = box.y + box.h * bigFrac;
     const smY = box.y + box.h * smFrac;
