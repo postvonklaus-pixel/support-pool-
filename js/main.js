@@ -8,7 +8,7 @@ import { initTheme } from './features/theme.js';
 import { ge, toast, getLastFridayWIB, fbDec } from './utils.js';
 import { initFirebase, saveDB, writeDB, getPendingPaths } from './firebase.js';
 import { initI18n, setLang } from './i18n.js?v=20261215g';
-import { initEvents } from './events.js?v=20261218j';
+import { initEvents } from './events.js';
 import { initRouter, goScreen } from './router.js?v=20261218j';
 import { initOffline } from './features/offline.js';
 

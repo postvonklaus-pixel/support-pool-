@@ -216,7 +216,7 @@ on('admin:group:toggle', (el) => {
 
 // ── Guide → Settings/FAQ ───────────────────────────────────
 on('guide:open', () => {
-  import('./router.js').then(m => m.goScreen('settings'));
+  import('./router.js?v=20261218j').then(m => m.goScreen('settings'));
 });
 
 // ── FAQ accordion (wired in settings.js) ──────────────────
