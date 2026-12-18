@@ -639,18 +639,20 @@ async function _shareProfileStory() {
   ctx.fillText(unameStr, cx, pillY);
   ctx.restore();
 
+  // Nova-Rahmen: obere Hälfte y=800–1231, untere Hälfte y=1231–1661
   const boxes = [
-    { x: 40, y: 800, w: 470, h: 403 },
-    { x: 570, y: 800, w: 470, h: 403 },
-    { x: 40, y: 1258, w: 470, h: 403 },
-    { x: 570, y: 1258, w: 470, h: 403 },
+    { x: 40, y: 800, w: 470, h: 431 },
+    { x: 570, y: 800, w: 470, h: 431 },
+    { x: 40, y: 1231, w: 470, h: 430 },
+    { x: 570, y: 1231, w: 470, h: 430 },
   ];
 
-  const drawBox = (box, big, bigFont, bigColor, small, smallColor, labelSize = 26) => {
+  const drawBox = (box, big, bigFont, bigColor, small, smallColor, labelSize = 26, bigFrac = 0.37, smFrac = 0.63) => {
     const bx = box.x + box.w / 2;
-    const bigY = box.y + box.h * 0.42;
-    const smY = box.y + box.h * 0.68;
+    const bigY = box.y + box.h * bigFrac;
+    const smY = box.y + box.h * smFrac;
     ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = bigFont;
     ctx.fillStyle = bigColor;
     ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12;
@@ -658,6 +660,7 @@ async function _shareProfileStory() {
     ctx.restore();
     if (small) {
       ctx.save();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = `700 ${labelSize}px Inter, Arial, sans-serif`;
       ctx.fillStyle = smallColor || '#D4AF37';
       ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
