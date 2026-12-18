@@ -402,21 +402,27 @@ async function _shareStory(spotData) {
     if (small) {
       const parts = small.split(' · ');
       ctx.save();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.textBaseline = 'middle';
       ctx.letterSpacing = ltrSpc;
       ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
+      // Manuelles Zentrieren via measureText — umgeht iOS-Safari-Bug bei
+      // textAlign='center' + letterSpacing
+      ctx.textAlign = 'left';
       if (parts.length > 1) {
-        // Two-line subtitle: main label + " · rest" smaller below
         ctx.font = `700 ${labelSize}px Inter, Arial, sans-serif`;
         ctx.fillStyle = smallColor || '#D4AF37';
-        ctx.fillText(parts[0], bx, smY - labelSize * 0.65);
+        const tw0 = ctx.measureText(parts[0]).width;
+        ctx.fillText(parts[0], bx - tw0 / 2, smY - labelSize * 0.65);
         ctx.font = `700 ${Math.round(labelSize * 0.78)}px Inter, Arial, sans-serif`;
         ctx.fillStyle = (smallColor || '#D4AF37') + 'BB';
-        ctx.fillText('· ' + parts.slice(1).join(' · '), bx, smY + labelSize * 0.65);
+        const str2 = '· ' + parts.slice(1).join(' · ');
+        const tw1 = ctx.measureText(str2).width;
+        ctx.fillText(str2, bx - tw1 / 2, smY + labelSize * 0.65);
       } else {
         ctx.font = `700 ${labelSize}px Inter, Arial, sans-serif`;
         ctx.fillStyle = smallColor || '#D4AF37';
-        ctx.fillText(small, bx, smY);
+        const tw = ctx.measureText(small).width;
+        ctx.fillText(small, bx - tw / 2, smY);
       }
       ctx.letterSpacing = '0px';
       ctx.restore();
