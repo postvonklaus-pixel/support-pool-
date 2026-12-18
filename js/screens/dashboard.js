@@ -335,6 +335,39 @@ async function _shareStory(spotData) {
     ctx.fillText((winnerName || '?').slice(0, 2).toUpperCase(), cx, globeY);
   }
 
+  // ── @Gewinner-Pille (zwischen Avatar-Unterkante y≈705 und Boxen y=800) ──
+  {
+    const pillY = 752;
+    const pillStr = '@' + winnerName;
+    const pillFont = 'bold 48px Cinzel, "Times New Roman", serif';
+    ctx.font = pillFont;
+    const tw = ctx.measureText(pillStr).width;
+    const pH2 = 72, pPad2 = 32;
+    const pW2 = Math.min(tw + pPad2 * 2, W - 100);
+    const pX2 = cx - pW2 / 2, pTop2 = pillY - pH2 / 2;
+    const pr2 = pH2 / 2;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pX2 + pr2, pTop2);
+    ctx.lineTo(pX2 + pW2 - pr2, pTop2);
+    ctx.arcTo(pX2 + pW2, pTop2, pX2 + pW2, pTop2 + pr2, pr2);
+    ctx.lineTo(pX2 + pW2, pTop2 + pH2 - pr2);
+    ctx.arcTo(pX2 + pW2, pTop2 + pH2, pX2 + pW2 - pr2, pTop2 + pH2, pr2);
+    ctx.lineTo(pX2 + pr2, pTop2 + pH2);
+    ctx.arcTo(pX2, pTop2 + pH2, pX2, pTop2 + pH2 - pr2, pr2);
+    ctx.lineTo(pX2, pTop2 + pr2);
+    ctx.arcTo(pX2, pTop2, pX2 + pr2, pTop2, pr2);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(10,8,0,0.72)'; ctx.fill();
+    ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = pillFont;
+    ctx.fillStyle = '#D4AF37';
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 8;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(pillStr, cx, pillY);
+    ctx.restore();
+  }
+
   // ── Wochendaten ───────────────────────────────────────────
   const now = new Date(spotData.calculatedAt || Date.now());
   const dow = now.getDay() || 7;
@@ -392,10 +425,9 @@ async function _shareStory(spotData) {
   drawBox(boxes[0], String(supportCount), 'bold 110px Inter, Arial, sans-serif', '#F5F0E6',
     (t('certSupports') || 'Community-Supports · 7 Tage').toUpperCase(), '#D4AF37', 26, 0.49, 0.75, '3px');
 
-  // Box 2 + — Gewinner-Name: Gold-Subtitle in Caps
-  const uname = '@' + (winnerName.length > 12 ? winnerName.slice(0, 12) + '…' : winnerName);
-  drawBox(boxes[1], uname, 'bold 44px Cinzel, serif', '#D4AF37',
-    (t('storyWinnerLabel') || 'Gewinner der Woche').toUpperCase(), '#D4AF37', 26, 0.49, 0.75, '3px');
+  // Box 2 + — Gewinner-Award (Name ist jetzt in der Pille oben)
+  drawBox(boxes[1], '👑', '64px serif', '#D4AF37',
+    (t('storyWinnerLabel') || 'Gewinner der Woche').toUpperCase(), '#D4AF37', 26, 0.34, 0.60, '3px');
 
   // Box 3 📅 — Woche: "KW" kleiner, Zahl dominiert
   {
