@@ -291,7 +291,7 @@ export async function loginAs(username, { silent = false, isNew = false } = {}) 
   // Ticket 10: initialise FCM push subscriptions; re-render settings if open
   import('./features/fcm.js').then(m => m.initFcm().then(() => {
     if (document.querySelector('#screen-settings.active')) {
-      import('./router.js').then(r => r.renderActive());
+      import('./router.js?v=20261218j').then(r => r.renderActive());
     }
   }));
 
@@ -431,7 +431,7 @@ function tick() {
   // Chat screen bypasses all guards — chat.js handles focused-input and scroll
   // position internally, so it's always safe to re-render it on new data.
   if (activeScreen?.id === 'screen-chat') {
-    import('./router.js').then(m => m.renderActive({ debounce: true }));
+    import('./router.js?v=20261218j').then(m => m.renderActive({ debounce: true }));
     return;
   }
 
@@ -442,7 +442,7 @@ function tick() {
   if (document.querySelector('.faq-item--open')) return;
   if (activeScreen?.id === 'screen-settings') return;
   if (Date.now() - (window._lastScrollTime || 0) < 5000) return;
-  import('./router.js').then(m => m.renderActive({ debounce: true }));
+  import('./router.js?v=20261218j').then(m => m.renderActive({ debounce: true }));
 }
 
 // Track scroll activity to guard tick()

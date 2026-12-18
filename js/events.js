@@ -3,7 +3,7 @@
    All data-action handlers live here.
    ═══════════════════════════════════════════════════════ */
 
-import { goScreen } from './router.js';
+import { goScreen } from './router.js?v=20261218j';
 import { addRipple } from './utils.js';
 
 // Handler map: 'action-name' → fn(element, event)
