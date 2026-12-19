@@ -152,9 +152,9 @@ async function _shareCert(spotData) {
   }
 
   // ── Box layout: centered within inner frame ──────────────────────────
-  const bY = 826, bH = 748;         // outer box: y=826 → y=1574
-  const innerTop = bY + 70;         // y=896 (past 70px border+glow)
-  const innerBot = bY + bH - 70;    // y=1504
+  const bY = 826, bH = 748;         // outer box reference (avatar/footer positioning)
+  const innerTop = 870;              // nova frame inner top: 800+70px border
+  const innerBot = 1591;             // nova frame inner bottom: 1661-70px border
 
   // ── @Username Pill measurement ───────────────────────────────────────
   const uname = '@' + winnerName;
@@ -164,10 +164,10 @@ async function _shareCert(spotData) {
   const pH = 54;
 
   // ── Block height from fixed visual heights + gaps ─────────────────────
-  const hTitle = 18, hTrophy = 72, hLine = 2, hNumber = 120, hLabel = 20, hSub = 14;
-  const g1 = 18, g2 = 22, g3 = 20, g4 = 30, g5 = 14, g6 = 10;
+  const hTitle = 18, hTrophy = 72, hLine = 2, hNumber = 120, hLabel = 17, hSub = 14;
+  const g1 = 16, g2 = 28, g3 = 22, g4 = 28, g5 = 14, g6 = 20;
   const blockH = pH + g1 + hTitle + g2 + hTrophy + g3 + hLine + g4 + hNumber + g5 + hLabel + g6 + hSub;
-  let cur = innerTop + ((innerBot - innerTop) - blockH) / 2;
+  let cur = innerTop + ((innerBot - innerTop) - blockH) / 2 - 15; // −15 optical upward shift
 
   // ── Pill ─────────────────────────────────────────────────────────────
   ctx.save();
@@ -224,7 +224,7 @@ async function _shareCert(spotData) {
 
   // ── "Community-Supports · 7 Tage" ────────────────────────────────────
   ctx.save();
-  ctx.font = '700 28px Inter, Arial, sans-serif';
+  ctx.font = '700 24px Inter, Arial, sans-serif';
   ctx.fillStyle = '#D4AF37';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(t('certSupports') || 'Community-Supports · 7 Tage', cx, cur + hLabel / 2);
