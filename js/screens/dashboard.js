@@ -158,16 +158,16 @@ async function _shareCert(spotData) {
 
   // ── @Username Pill measurement ───────────────────────────────────────
   const uname = '@' + winnerName;
-  ctx.font = 'bold 38px Cinzel, "Times New Roman", serif';
+  ctx.font = 'bold 44px Cinzel, "Times New Roman", serif';
   const uW = Math.min(ctx.measureText(uname).width + 64, W - 100);
   const pX = cx - uW / 2;
-  const pH = 54;
+  const pH = 68;
 
   // ── Block height from fixed visual heights + gaps ─────────────────────
-  const hTitle = 18, hTrophy = 72, hLine = 2, hNumber = 120, hLabel = 17, hSub = 14;
-  const g1 = 16, g2 = 28, g3 = 22, g4 = 28, g5 = 14, g6 = 20;
+  const hTitle = 28, hTrophy = 96, hLine = 2, hNumber = 192, hLabel = 36, hSub = 18;
+  const g1 = 28, g2 = 22, g3 = 26, g4 = 30, g5 = 24, g6 = 20;
   const blockH = pH + g1 + hTitle + g2 + hTrophy + g3 + hLine + g4 + hNumber + g5 + hLabel + g6 + hSub;
-  let cur = innerTop + ((innerBot - innerTop) - blockH) / 2 - 15; // −15 optical upward shift
+  let cur = innerTop + ((innerBot - innerTop) - blockH) / 2 - 10; // −10 optical upward shift
 
   // ── Pill ─────────────────────────────────────────────────────────────
   ctx.save();
@@ -176,7 +176,7 @@ async function _shareCert(spotData) {
   ctx.strokeStyle = 'rgba(212,175,55,0.75)'; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.restore();
   ctx.save();
-  ctx.font = 'bold 38px Cinzel, "Times New Roman", serif';
+  ctx.font = 'bold 44px Cinzel, "Times New Roman", serif';
   ctx.fillStyle = '#FFFFFF';
   ctx.shadowColor = '#D4AF37'; ctx.shadowBlur = 12;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -186,16 +186,16 @@ async function _shareCert(spotData) {
 
   // ── Award title ───────────────────────────────────────────────────────
   ctx.save();
-  ctx.font = 'bold 24px Inter, Arial, sans-serif';
+  ctx.font = 'bold 36px Inter, Arial, sans-serif';
   ctx.fillStyle = '#D4AF37';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('✦  ' + (t('certAwardTitle') || 'COMMUNITY AWARD DER WOCHE') + '  ✦', cx, cur + hTitle / 2);
+  ctx.fillText(t('certAwardTitle') || 'COMMUNITY AWARD DER WOCHE', cx, cur + hTitle / 2);
   ctx.restore();
   cur += hTitle + g2;
 
   // ── Trophy (larger, more prominent) ──────────────────────────────────
   ctx.save();
-  ctx.font = '90px serif';
+  ctx.font = '110px serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('🏆', cx, cur + hTrophy / 2);
   ctx.restore();
@@ -214,9 +214,9 @@ async function _shareCert(spotData) {
 
   // ── Number — hero element, larger + golden glow ───────────────────────
   ctx.save();
-  ctx.font = 'bold 150px Inter, Arial, sans-serif';
+  ctx.font = 'bold 260px Inter, Arial, sans-serif';
   ctx.fillStyle = '#FFFFFF';
-  ctx.shadowColor = 'rgba(212,175,55,0.55)'; ctx.shadowBlur = 32;
+  ctx.shadowColor = 'rgba(212,175,55,0.75)'; ctx.shadowBlur = 48;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(String(supportCount), cx, cur + hNumber / 2);
   ctx.restore();
@@ -224,7 +224,7 @@ async function _shareCert(spotData) {
 
   // ── "Community-Supports · 7 Tage" ────────────────────────────────────
   ctx.save();
-  ctx.font = '700 24px Inter, Arial, sans-serif';
+  ctx.font = '700 48px Inter, Arial, sans-serif';
   ctx.fillStyle = '#D4AF37';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(t('certSupports') || 'Community-Supports · 7 Tage', cx, cur + hLabel / 2);
@@ -233,7 +233,7 @@ async function _shareCert(spotData) {
 
   // ── "ausgewählt von der NOVA Community" ──────────────────────────────
   ctx.save();
-  ctx.font = '400 18px Inter, Arial, sans-serif';
+  ctx.font = '400 24px Inter, Arial, sans-serif';
   ctx.fillStyle = 'rgba(230,230,230,0.70)';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(t('certSelected') || 'ausgewählt von der NOVA Community', cx, cur + hSub / 2);
@@ -708,20 +708,20 @@ async function _shareProfileStory() {
   };
 
   // Box 1 ❤️ — Supports gegeben
-  drawBox(boxes[0], String(given), 'bold 130px Inter, Arial, sans-serif', '#fff',
-    t('storyGiven') || 'Supports gegeben', '#D4AF37', 32);
+  drawBox(boxes[0], String(given), 'bold 170px Inter, Arial, sans-serif', '#fff',
+    t('storyGiven') || 'Supports gegeben', '#D4AF37', 40);
 
   // Box 2 + — Supports bekommen
-  drawBox(boxes[1], String(received), 'bold 130px Inter, Arial, sans-serif', '#fff',
-    t('storyReceived') || 'Supports bekommen', 'rgba(230,230,230,0.9)', 32);
+  drawBox(boxes[1], String(received), 'bold 170px Inter, Arial, sans-serif', '#fff',
+    t('storyReceived') || 'Supports bekommen', 'rgba(230,230,230,0.9)', 40);
 
   // Box 3 📅 — Diese Woche
-  drawBox(boxes[2], String(weeklyGiven), 'bold 130px Inter, Arial, sans-serif', '#D4AF37',
-    t('storyWeek') || 'Diese Woche', 'rgba(230,230,230,0.85)', 32);
+  drawBox(boxes[2], String(weeklyGiven), 'bold 170px Inter, Arial, sans-serif', '#D4AF37',
+    t('storyWeek') || 'Diese Woche', 'rgba(230,230,230,0.85)', 40);
 
   // Box 4 🔥 — Rang
-  drawBox(boxes[3], rankIcon, '80px serif', '#D4AF37',
-    rankLabel, '#D4AF37', 30);
+  drawBox(boxes[3], rankIcon, '110px serif', '#D4AF37',
+    rankLabel, '#D4AF37', 36);
 
   // ── Goldene Trennlinie (Mitte zwischen oberer und unterer Box-Reihe, y≈1231) ──
   {

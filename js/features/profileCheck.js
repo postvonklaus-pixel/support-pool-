@@ -319,9 +319,9 @@ export async function drawStoryCanvas() {
     const bcx = cell.x + cell.w / 2;
     // Measure actual visual bounds for pixel-perfect centering
     ctx.textBaseline = 'alphabetic';
-    ctx.font = 'bold 130px Inter, Arial, sans-serif';
+    ctx.font = 'bold 170px Inter, Arial, sans-serif';
     const nm = ctx.measureText(s.v);
-    ctx.font = '700 32px Inter, Arial, sans-serif';
+    ctx.font = '700 40px Inter, Arial, sans-serif';
     const lm = ctx.measureText(s.l);
     const GAP = 24;
     const blockH = nm.actualBoundingBoxAscent + nm.actualBoundingBoxDescent
@@ -331,14 +331,14 @@ export async function drawStoryCanvas() {
     const numBaseY = blockTop + nm.actualBoundingBoxAscent;
     const lblBaseY = numBaseY + nm.actualBoundingBoxDescent + GAP + lm.actualBoundingBoxAscent;
     ctx.save();
-    ctx.font = 'bold 130px Inter, Arial, sans-serif';
+    ctx.font = 'bold 170px Inter, Arial, sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12;
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.fillText(s.v, bcx, numBaseY);
     ctx.restore();
     ctx.save();
-    ctx.font = '700 32px Inter, Arial, sans-serif';
+    ctx.font = '700 40px Inter, Arial, sans-serif';
     ctx.fillStyle = '#D4AF37';
     ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
