@@ -234,7 +234,7 @@ export async function drawStoryCanvas() {
   ctx.textBaseline = 'middle';
 
   // ── AVATAR — Template-Globus (globeY=515, globeR=190) ────────
-  const cx = W / 2, cy = 515, avR = 190;
+  const cx = W / 2, cy = 510, avR = 180;
 
   if (u.avatar) {
     await new Promise((resolve) => {
@@ -261,7 +261,20 @@ export async function drawStoryCanvas() {
     ctx.shadowBlur = 0;
   }
 
-  // ── USERNAME-PILLE (zwischen Globus y≈705 und Boxen y=800) ───
+  // Gold ring around avatar
+  ctx.save();
+  { const rg = ctx.createLinearGradient(cx - avR, cy - avR, cx + avR, cy + avR);
+    rg.addColorStop(0,    '#FFE578');
+    rg.addColorStop(0.4,  '#D4AF37');
+    rg.addColorStop(0.75, '#B8860B');
+    rg.addColorStop(1,    '#D4AF37');
+    ctx.beginPath(); ctx.arc(cx, cy, avR, 0, Math.PI * 2);
+    ctx.strokeStyle = rg; ctx.lineWidth = 5.5;
+    ctx.shadowColor = 'rgba(212,175,55,0.55)'; ctx.shadowBlur = 14;
+    ctx.stroke(); }
+  ctx.restore();
+
+  // ── USERNAME-PILLE (zwischen Globus y≈690 und Boxen y=800) ───
   const nameY = 752;
   const uname = '@' + (u.name || fbDec(cu) || '');
   const nameFontStr = 'bold 64px Cinzel, "Times New Roman", serif';

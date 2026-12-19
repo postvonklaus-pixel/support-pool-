@@ -151,6 +151,19 @@ async function _shareCert(spotData) {
     ctx.fillText((winnerName || '?').slice(0, 2).toUpperCase(), cx, globeY);
   }
 
+  // Gold ring around avatar
+  ctx.save();
+  { const rg = ctx.createLinearGradient(cx - globeR, globeY - globeR, cx + globeR, globeY + globeR);
+    rg.addColorStop(0,    '#FFE578');
+    rg.addColorStop(0.4,  '#D4AF37');
+    rg.addColorStop(0.75, '#B8860B');
+    rg.addColorStop(1,    '#D4AF37');
+    ctx.beginPath(); ctx.arc(cx, globeY, globeR, 0, Math.PI * 2);
+    ctx.strokeStyle = rg; ctx.lineWidth = 5.5;
+    ctx.shadowColor = 'rgba(212,175,55,0.55)'; ctx.shadowBlur = 14;
+    ctx.stroke(); }
+  ctx.restore();
+
   // ── Box layout: centered within inner frame ──────────────────────────
   const bY = 826, bH = 748;         // outer box reference (avatar/footer positioning)
   const innerTop = 870;              // nova frame inner top: 800+70px border
@@ -332,7 +345,7 @@ async function _shareStory(spotData) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
   // ── Avatar auf Template-Globus ────────────────────────────
-  const globeY = 515, globeR = 190;
+  const globeY = 510, globeR = 180;
   if (winnerAvatar) {
     await new Promise(resolve => {
       const img = new Image(); img.crossOrigin = 'anonymous';
@@ -356,7 +369,20 @@ async function _shareStory(spotData) {
     ctx.fillText((winnerName || '?').slice(0, 2).toUpperCase(), cx, globeY);
   }
 
-  // ── @Gewinner-Pille (zwischen Avatar-Unterkante y≈705 und Boxen y=800) ──
+  // Gold ring around avatar
+  ctx.save();
+  { const rg = ctx.createLinearGradient(cx - globeR, globeY - globeR, cx + globeR, globeY + globeR);
+    rg.addColorStop(0,    '#FFE578');
+    rg.addColorStop(0.4,  '#D4AF37');
+    rg.addColorStop(0.75, '#B8860B');
+    rg.addColorStop(1,    '#D4AF37');
+    ctx.beginPath(); ctx.arc(cx, globeY, globeR, 0, Math.PI * 2);
+    ctx.strokeStyle = rg; ctx.lineWidth = 5.5;
+    ctx.shadowColor = 'rgba(212,175,55,0.55)'; ctx.shadowBlur = 14;
+    ctx.stroke(); }
+  ctx.restore();
+
+  // ── @Gewinner-Pille (zwischen Avatar-Unterkante y≈690 und Boxen y=800) ──
   {
     const pillY = 752;
     const pillStr = '@' + winnerName;
@@ -611,7 +637,7 @@ async function _shareProfileStory() {
   const cx = W / 2;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
-  const globeY = 515, globeR = 190;
+  const globeY = 510, globeR = 180;
   if (avatar) {
     await new Promise(resolve => {
       const img = new Image(); img.crossOrigin = 'anonymous';
@@ -635,7 +661,20 @@ async function _shareProfileStory() {
     ctx.fillText((name || '?').slice(0, 2).toUpperCase(), cx, globeY);
   }
 
-  // @username Pille — zentriert zwischen Globus-Unterkante (≈705) und Box-Oberkante (800)
+  // Gold ring around avatar
+  ctx.save();
+  { const rg = ctx.createLinearGradient(cx - globeR, globeY - globeR, cx + globeR, globeY + globeR);
+    rg.addColorStop(0,    '#FFE578');
+    rg.addColorStop(0.4,  '#D4AF37');
+    rg.addColorStop(0.75, '#B8860B');
+    rg.addColorStop(1,    '#D4AF37');
+    ctx.beginPath(); ctx.arc(cx, globeY, globeR, 0, Math.PI * 2);
+    ctx.strokeStyle = rg; ctx.lineWidth = 5.5;
+    ctx.shadowColor = 'rgba(212,175,55,0.55)'; ctx.shadowBlur = 14;
+    ctx.stroke(); }
+  ctx.restore();
+
+  // @username Pille — zentriert zwischen Globus-Unterkante (≈690) und Box-Oberkante (800)
   const unameStr = '@' + name;
   const pillY = 752;
   ctx.save();
