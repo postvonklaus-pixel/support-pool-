@@ -981,11 +981,11 @@
 }
 
 /* ── Tooltip on login-lang-item button ──────────────── */
-.login-lang-item { position: relative; }
+.login-lang-item { position: relative; touch-action: manipulation; }
 .login-lang-item[data-tooltip]::after {
   content: attr(data-tooltip);
   position: absolute;
-  bottom: calc(100% + 6px);
+  top: calc(100% + 5px);
   right: 8px;
   background: rgba(16,14,30,0.97);
   color: rgba(255,255,255,0.85);
@@ -997,7 +997,7 @@
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transform: translateY(3px);
+  transform: translateY(-3px);
   transition: opacity 0.15s ease, transform 0.15s ease;
   z-index: 40;
   box-shadow: 0 4px 14px rgba(0,0,0,0.6);
