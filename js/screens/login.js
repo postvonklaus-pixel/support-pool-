@@ -318,10 +318,6 @@ function _setupLangTouchScrub() {
   const content = ge('login-lang-modal-content');
   if (!content) return;
 
-  // Clear any stuck styles from previous implementations
-  content.style.touchAction = '';
-  content.style.overflowY   = '';
-
   _langTouchAC = new AbortController();
   const sig = _langTouchAC.signal;
   let tipBtn    = null;
@@ -330,6 +326,27 @@ function _setupLangTouchScrub() {
   let scrubbing = false;
   let rafId     = null;
 
+  // Cache button positions at drag-start so getBoundingClientRect() isn't called
+  // during scroll (which causes the unstable-position feedback loop / flicker).
+  let btnCache  = null;
+  let cacheScrollTop = 0;
+
+  function buildCache() {
+    const cr = content.getBoundingClientRect();
+    btnCache = Array.from(content.querySelectorAll('.login-lang-item[data-tooltip]')).map(btn => {
+      const r = btn.getBoundingClientRect();
+      return { btn, top: r.top, bottom: r.bottom, height: r.height };
+    });
+    cacheScrollTop = content.scrollTop;
+  }
+
+  function cachedTop(entry) {
+    return entry.top + (content.scrollTop - cacheScrollTop);
+  }
+  function cachedBottom(entry) {
+    return entry.bottom + (content.scrollTop - cacheScrollTop);
+  }
+
   function setTip(btn) {
     if (tipBtn === btn) return;
     if (tipBtn) tipBtn.classList.remove('ll-tip-on');
@@ -337,53 +354,49 @@ function _setupLangTouchScrub() {
     if (tipBtn) tipBtn.classList.add('ll-tip-on');
   }
 
-  // Returns the button under clientY, with 25% hysteresis to prevent edge flickering.
-  // Falls back to current tipBtn when finger is in a gap or at a row boundary.
+  // Uses cached positions + scroll offset. 35% hysteresis prevents edge flicker.
   function btnAt(y) {
-    for (const btn of content.querySelectorAll('.login-lang-item[data-tooltip]')) {
-      const r = btn.getBoundingClientRect();
-      if (y < r.top || y > r.bottom) continue;
-      if (tipBtn && tipBtn !== btn) {
-        // Require 25% penetration before snapping to the new row
-        const margin = r.height * 0.25;
-        if (y < r.top + margin || y > r.bottom - margin) return tipBtn;
+    if (!btnCache) return tipBtn;
+    for (const entry of btnCache) {
+      const top    = cachedTop(entry);
+      const bottom = cachedBottom(entry);
+      if (y < top || y > bottom) continue;
+      if (tipBtn && tipBtn !== entry.btn) {
+        const margin = entry.height * 0.35;
+        if (y < top + margin || y > bottom - margin) return tipBtn;
       }
-      return btn;
+      return entry.btn;
     }
-    return tipBtn; // keep current when between buttons
+    return tipBtn;
   }
 
-  // Auto-scrolls the container when the finger is near its top/bottom edge.
-  // Runs continuously via RAF while scrubbing — allows reaching Japan / Poland
-  // without lifting the finger.
   function tick() {
     if (!scrubbing) return;
     const cr = content.getBoundingClientRect();
-    const zone = 60;
+    const zone = 70;
     let speed = 0;
     if (lastY < cr.top + zone) {
-      speed = -6 * (1 - (lastY - cr.top) / zone);
+      speed = -7 * Math.pow(1 - (lastY - cr.top) / zone, 1.5);
     } else if (lastY > cr.bottom - zone) {
-      speed = 6 * (1 - (cr.bottom - lastY) / zone);
+      speed =  7 * Math.pow(1 - (cr.bottom - lastY) / zone, 1.5);
     }
-    if (Math.abs(speed) > 0.5) {
+    if (Math.abs(speed) > 0.3) {
       content.scrollTop += speed;
-      setTip(btnAt(lastY)); // re-evaluate highlight after scroll
     }
+    setTip(btnAt(lastY));
     rafId = requestAnimationFrame(tick);
   }
 
-  // CSS sets touch-action:pan-x on .login-lang-item, so when touch begins on a
-  // language row iOS will NOT start a vertical scroll gesture — touchmove fires
-  // reliably and we can track the finger without calling preventDefault().
+  // passive:false defers iOS scroll decision — touchmove can call preventDefault()
   content.addEventListener('touchstart', e => {
     const btn = e.target.closest('.login-lang-item[data-tooltip]');
     if (!btn) return;
     startY    = e.touches[0].clientY;
     lastY     = startY;
     scrubbing = false;
+    buildCache();
     setTip(btn);
-  }, { passive: true, signal: sig });
+  }, { passive: false, signal: sig });
 
   content.addEventListener('touchmove', e => {
     if (!tipBtn) return;
@@ -391,19 +404,23 @@ function _setupLangTouchScrub() {
     lastY = y;
     if (!scrubbing && Math.abs(y - startY) > 8) {
       scrubbing = true;
+      content.style.overscrollBehavior = 'contain';
       rafId = requestAnimationFrame(tick);
     }
-    if (scrubbing) setTip(btnAt(y));
-  }, { passive: true, signal: sig });
+    if (scrubbing) {
+      e.preventDefault(); // block native scroll only while drag is active
+      setTip(btnAt(y));
+    }
+  }, { passive: false, signal: sig });
 
   function end(select) {
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     const wasBtn   = tipBtn;
     const wasMoved = scrubbing;
     scrubbing = false;
+    btnCache  = null;
+    content.style.overscrollBehavior = '';
     setTip(null);
-    // After drag: click the highlighted language. After simple tap: iOS fires
-    // the natural click — we don't interfere (wasMoved is false).
     if (select && wasMoved && wasBtn) wasBtn.click();
   }
 
@@ -414,8 +431,7 @@ function _teardownLangTouchScrub() {
   if (_langTouchAC) { _langTouchAC.abort(); _langTouchAC = null; }
   const content = ge('login-lang-modal-content');
   if (content) {
-    content.style.touchAction = '';
-    content.style.overflowY   = '';
+    content.style.overscrollBehavior = '';
     content.querySelectorAll('.ll-tip-on').forEach(el => el.classList.remove('ll-tip-on'));
   }
 }
