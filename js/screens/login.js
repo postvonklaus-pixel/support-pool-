@@ -315,11 +315,13 @@ function _stopLangTimer() {
 
 function _setupLangTouchScrub() {
   if (_langTouchAC) return;
+  const modal   = ge('login-lang-modal');
   const content = ge('login-lang-modal-content');
-  if (!content) return;
+  if (!modal || !content) return;
   _langTouchAC = new AbortController();
   const sig = _langTouchAC.signal;
-  let tipBtn = null;
+  let tipBtn    = null;
+  let scrubbing = false;
 
   function setTip(btn) {
     if (tipBtn === btn) return;
@@ -328,7 +330,6 @@ function _setupLangTouchScrub() {
     if (tipBtn) tipBtn.classList.add('ll-tip-on');
   }
 
-  // getBoundingClientRect is more reliable than elementFromPoint on iOS
   function btnAt(y) {
     for (const btn of content.querySelectorAll('.login-lang-item[data-tooltip]')) {
       const r = btn.getBoundingClientRect();
@@ -337,20 +338,25 @@ function _setupLangTouchScrub() {
     return null;
   }
 
-  content.addEventListener('touchstart', e => {
-    setTip(e.target.closest('.login-lang-item[data-tooltip]'));
+  // touchstart on the modal (bubbles from button → content → modal)
+  modal.addEventListener('touchstart', e => {
+    const btn = e.target.closest('.login-lang-item[data-tooltip]');
+    scrubbing = !!btn;
+    setTip(btn);
   }, { passive: true, signal: sig });
 
-  // passive: true — scroll is prevented by touch-action:none on the buttons (CSS),
-  // not by preventDefault here, so iOS never freezes the touch sequence
-  content.addEventListener('touchmove', e => {
-    if (!tipBtn) return;
+  // touchmove on the modal overlay (position:fixed, no scroll itself)
+  // → iOS delivers events reliably here; passive:false lets us preventDefault
+  //   to block the scroll-container inside without freezing touch delivery
+  modal.addEventListener('touchmove', e => {
+    if (!scrubbing) return;
+    e.preventDefault();
     setTip(btnAt(e.touches[0].clientY));
-  }, { passive: true, signal: sig });
+  }, { passive: false, signal: sig });
 
-  const end = () => setTip(null);
-  content.addEventListener('touchend',    end, { passive: true, signal: sig });
-  content.addEventListener('touchcancel', end, { passive: true, signal: sig });
+  function end() { scrubbing = false; setTip(null); }
+  modal.addEventListener('touchend',    end, { passive: true, signal: sig });
+  modal.addEventListener('touchcancel', end, { passive: true, signal: sig });
 }
 function _teardownLangTouchScrub() {
   if (_langTouchAC) { _langTouchAC.abort(); _langTouchAC = null; }
