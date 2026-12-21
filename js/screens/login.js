@@ -315,13 +315,18 @@ function _stopLangTimer() {
 
 function _setupLangTouchScrub() {
   if (_langTouchAC) return;
-  const modal   = ge('login-lang-modal');
   const content = ge('login-lang-modal-content');
-  if (!modal || !content) return;
+  if (!content) return;
+
+  // Clear any stuck inline styles from a previous broken scrub
+  content.style.touchAction = '';
+  content.style.overflowY   = '';
+
   _langTouchAC = new AbortController();
-  const sig = _langTouchAC.signal;
-  let tipBtn    = null;
-  let scrubbing = false;
+  const sig  = _langTouchAC.signal;
+  let tipBtn = null;
+  let startY = 0;
+  let moved  = false;
 
   function setTip(btn) {
     if (tipBtn === btn) return;
@@ -338,37 +343,44 @@ function _setupLangTouchScrub() {
     return null;
   }
 
-  // passive:false → handler runs synchronously so we can set touch-action/overflow
-  // before iOS locks in a scroll gesture for this touch sequence.
-  // We do NOT call e.preventDefault() here so click events still fire on taps.
-  modal.addEventListener('touchstart', e => {
-    const btn = e.target.closest('.login-lang-item[data-tooltip]');
-    if (!btn) return;
-    scrubbing = true;
-    setTip(btn);
-    // Block iOS scroll decision before it's made
-    content.style.touchAction = 'none';
-    content.style.overflowY   = 'hidden';
-  }, { passive: false, signal: sig });
+  // All passive — iOS scrolls freely AND fires touchmove to our listener.
+  // We track which button is under the finger via viewport coords (getBoundingClientRect).
+  // On release after a drag, we click() the highlighted button to trigger selection.
+  // On a simple tap (no drag), iOS fires a natural click — we don't interfere.
+  content.addEventListener('touchstart', e => {
+    startY = e.touches[0].clientY;
+    moved  = false;
+    setTip(e.target.closest('.login-lang-item[data-tooltip]'));
+  }, { passive: true, signal: sig });
 
-  modal.addEventListener('touchmove', e => {
-    if (!scrubbing) return;
-    e.preventDefault();
-    setTip(btnAt(e.touches[0].clientY));
-  }, { passive: false, signal: sig });
+  content.addEventListener('touchmove', e => {
+    if (Math.abs(e.touches[0].clientY - startY) > 8) moved = true;
+    if (tipBtn) setTip(btnAt(e.touches[0].clientY));
+  }, { passive: true, signal: sig });
 
-  function end() {
-    if (!scrubbing) return;
-    scrubbing = false;
+  content.addEventListener('touchend', () => {
+    const wasBtn   = tipBtn;
+    const wasMoved = moved;
     setTip(null);
-    content.style.touchAction = '';
-    content.style.overflowY   = '';
-  }
-  modal.addEventListener('touchend',    end, { passive: true, signal: sig });
-  modal.addEventListener('touchcancel', end, { passive: true, signal: sig });
+    moved = false;
+    // Drag-to-select: lifted after moving → click the last highlighted button.
+    // iOS won't also fire a natural click after significant drag, so no double-select.
+    if (wasMoved && wasBtn) wasBtn.click();
+  }, { passive: true, signal: sig });
+
+  content.addEventListener('touchcancel', () => {
+    setTip(null);
+    moved = false;
+  }, { passive: true, signal: sig });
 }
 function _teardownLangTouchScrub() {
   if (_langTouchAC) { _langTouchAC.abort(); _langTouchAC = null; }
+  const content = ge('login-lang-modal-content');
+  if (content) {
+    content.style.touchAction = '';
+    content.style.overflowY   = '';
+    content.querySelectorAll('.ll-tip-on').forEach(el => el.classList.remove('ll-tip-on'));
+  }
 }
 
 function _toggleLangModal(open) {
