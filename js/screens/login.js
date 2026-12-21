@@ -373,6 +373,7 @@ function _setupLangTouchScrub() {
     lastX     = e.touches[0].clientX;
     lastY     = startY;
     scrubbing = false;
+    content.classList.add('ll-scrubbing'); // suppress active-styling on other items
     setTip(btn);
   }, { passive: false, signal: sig });
 
@@ -398,6 +399,7 @@ function _setupLangTouchScrub() {
     const wasMoved = scrubbing;
     scrubbing = false;
     content.style.overscrollBehavior = '';
+    content.classList.remove('ll-scrubbing');
     setTip(null);
     if (select && wasMoved && wasBtn) wasBtn.click();
   }
@@ -410,6 +412,7 @@ function _teardownLangTouchScrub() {
   const content = ge('login-lang-modal-content');
   if (content) {
     content.style.overscrollBehavior = '';
+    content.classList.remove('ll-scrubbing');
     content.querySelectorAll('.ll-tip-on').forEach(el => el.classList.remove('ll-tip-on'));
   }
 }
