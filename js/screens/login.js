@@ -14,16 +14,40 @@ import { addNotif } from '../features/notifications.js';
 const LANG_LIST = ['de','en','id','it','es','tr','ar','zh','ja','pl'];
 
 const _LANG_META = {
-  de: { flag: '🇩🇪', name: 'Deutsch' },
-  en: { flag: '🇬🇧', name: 'English' },
-  id: { flag: '🇮🇩', name: 'Bahasa Indonesia' },
-  it: { flag: '🇮🇹', name: 'Italiano' },
-  es: { flag: '🇪🇸', name: 'Español' },
-  tr: { flag: '🇹🇷', name: 'Türkçe' },
-  ar: { flag: '🇸🇦', name: 'العربية' },
-  zh: { flag: '🇨🇳', name: '中文' },
-  ja: { flag: '🇯🇵', name: '日本語' },
-  pl: { flag: '🇵🇱', name: 'Polski' },
+  de: { flag: '🇩🇪', name: 'Deutsch',         tz: 'Europe/Berlin'   },
+  en: { flag: '🇬🇧', name: 'English',          tz: null              },
+  id: { flag: '🇮🇩', name: 'Bahasa Indonesia', tz: 'Asia/Jakarta'    },
+  it: { flag: '🇮🇹', name: 'Italiano',         tz: 'Europe/Rome'     },
+  es: { flag: '🇪🇸', name: 'Español',          tz: 'Europe/Madrid'   },
+  tr: { flag: '🇹🇷', name: 'Türkçe',           tz: 'Europe/Istanbul' },
+  ar: { flag: '🇸🇦', name: 'العربية',          tz: 'Asia/Riyadh'     },
+  zh: { flag: '🇨🇳', name: '中文',             tz: 'Asia/Shanghai'   },
+  ja: { flag: '🇯🇵', name: '日本語',           tz: 'Asia/Tokyo'      },
+  pl: { flag: '🇵🇱', name: 'Polski',           tz: 'Europe/Warsaw'   },
+};
+
+const _EN_ZONES = [
+  { flag: '🇬🇧', city: 'London',      tz: 'Europe/London'       },
+  { flag: '🇺🇸', city: 'New York',    tz: 'America/New_York'    },
+  { flag: '🇺🇸', city: 'Los Angeles', tz: 'America/Los_Angeles' },
+];
+
+const _LANG_LEGEND = {
+  de: '🟢 Gute Support-Zeit · 🟡 Übergang · 🔴 Nacht (eher wenig Aktivität)',
+  en: '🟢 Good support time · 🟡 Transition · 🔴 Night (less active)',
+  id: '🟢 Waktu support baik · 🟡 Transisi · 🔴 Malam (kurang aktif)',
+  it: '🟢 Buon momento · 🟡 Transizione · 🔴 Notte (meno attivo)',
+  es: '🟢 Buena hora de support · 🟡 Transición · 🔴 Noche (menos activo)',
+  tr: '🟢 İyi destek zamanı · 🟡 Geçiş · 🔴 Gece (az aktif)',
+  ar: '🟢 وقت مناسب · 🟡 انتقال · 🔴 ليل (أقل نشاطاً)',
+  zh: '🟢 活跃时段 · 🟡 过渡 · 🔴 夜间（较少活跃）',
+  ja: '🟢 活発な時間 · 🟡 移行中 · 🔴 夜間（活動少）',
+  pl: '🟢 Dobry czas wsparcia · 🟡 Przejście · 🔴 Noc (mała aktywność)',
+};
+
+const _YOU_LABEL = {
+  de:'Du', en:'You', id:'Kamu', it:'Tu', es:'Tú',
+  tr:'Sen', ar:'أنت', zh:'你', ja:'あなた', pl:'Ty',
 };
 
 let _step          = 'name';
@@ -32,6 +56,7 @@ let _pendingVal    = null;
 let _unsubDB       = null;
 let _timeoutId     = null;
 let _statsAnimated = false;
+let _langTimerId   = null;
 
 // ── Main render ───────────────────────────────────────
 export function render() {
@@ -125,6 +150,7 @@ function _setLoginReady(s) {
 function _cleanup() {
   if (_unsubDB)   { _unsubDB(); _unsubDB = null; }
   if (_timeoutId) { clearTimeout(_timeoutId); _timeoutId = null; }
+  _stopLangTimer();
   _pendingVal = null;
 }
 
@@ -241,6 +267,42 @@ function _updateLangBtn() {
   btn.textContent = `${meta.flag} ${state.lang.toUpperCase()} ▾`;
 }
 
+function _tzInfo(tz) {
+  try {
+    const parts = new Intl.DateTimeFormat('en', {
+      hour:'2-digit', minute:'2-digit', hour12:false, timeZone:tz
+    }).formatToParts(new Date());
+    const h = +parts.find(p => p.type==='hour').value % 24;
+    const m = parts.find(p => p.type==='minute').value.padStart(2,'0');
+    return {
+      timeStr: `${String(h).padStart(2,'0')}:${m}`,
+      h,
+      emoji: h>=6 && h<19 ? '☀️' : h>=19 && h<21 ? '🌇' : '🌙',
+      dot:   h>=8 && h<22 ? 'green' : (h>=6&&h<8)||h>=22 ? 'yellow' : 'red',
+    };
+  } catch(e) { return { timeStr:'--:--', h:12, emoji:'☀️', dot:'green' }; }
+}
+function _userTz() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch(e) { return null; }
+}
+function _sameRhythm(tz, uTz) {
+  if (!uTz || !tz) return false;
+  try {
+    const h = z => +new Intl.DateTimeFormat('en',{hour:'numeric',hour12:false,timeZone:z})
+      .formatToParts(new Date()).find(x=>x.type==='hour').value % 24;
+    const d = Math.abs(h(tz)-h(uTz));
+    return d<=2 || d>=22;
+  } catch(e) { return false; }
+}
+
+function _startLangTimer() {
+  _stopLangTimer();
+  _langTimerId = setInterval(_renderLangModal, 60000);
+}
+function _stopLangTimer() {
+  if (_langTimerId) { clearInterval(_langTimerId); _langTimerId = null; }
+}
+
 function _toggleLangModal(open) {
   const modal = ge('login-lang-modal');
   if (!modal) return;
@@ -249,25 +311,87 @@ function _toggleLangModal(open) {
     _renderLangModal();
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
+    _startLangTimer();
   } else {
     modal.style.display = 'none';
     document.body.style.overflow = '';
+    _stopLangTimer();
   }
 }
 
 function _renderLangModal() {
   const list = ge('login-lang-modal-list');
   if (!list) return;
-  list.innerHTML = LANG_LIST.map(l => {
-    const meta    = _LANG_META[l];
-    const isActive = l === state.lang;
-    return `<button class="login-lang-item${isActive ? ' active' : ''}"
-              data-action="login:lang-select" data-lang="${l}">
-      <span class="login-lang-item__flag">${meta.flag}</span>
-      <span>${meta.name}</span>
-      ${isActive ? '<span class="login-lang-item__check">✓</span>' : ''}
+  const lang   = state.lang || 'de';
+  const uTz    = _userTz();
+  const youLbl = _YOU_LABEL[lang] || 'Du';
+
+  const tRow = (tz, isUser, isRhythm) => {
+    const { timeStr, emoji, dot } = _tzInfo(tz);
+    return `<span class="ll-time-wrap">
+      <span class="ll-dot ll-dot--${dot}"></span>
+      <span class="ll-time">${timeStr} ${emoji}</span>
+      ${isUser   ? `<span class="ll-badge ll-badge--you">${youLbl}</span>` : ''}
+      ${isRhythm ? `<span class="ll-badge">≈</span>` : ''}
+    </span>`;
+  };
+
+  const rows = LANG_LIST.map(l => {
+    const m      = _LANG_META[l];
+    const active = l === state.lang;
+    const chk    = active ? '<span class="login-lang-item__check">✓</span>' : '';
+
+    if (l === 'en') {
+      const dots   = _EN_ZONES.map(z => _tzInfo(z.tz).dot);
+      const best   = dots.includes('green') ? 'green' : dots.includes('yellow') ? 'yellow' : 'red';
+      const isUser = uTz && _EN_ZONES.some(z => z.tz === uTz);
+      const subs   = _EN_ZONES.map(z => {
+        const { timeStr, emoji, dot } = _tzInfo(z.tz);
+        const yu = uTz === z.tz;
+        return `<div class="ll-subitem">
+          <span class="ll-subitem__flag">${z.flag}</span>
+          <span class="ll-subitem__city">${z.city}</span>
+          <span class="ll-time-wrap">
+            <span class="ll-dot ll-dot--${dot}"></span>
+            <span class="ll-time">${timeStr} ${emoji}</span>
+            ${yu ? `<span class="ll-badge ll-badge--you">${youLbl}</span>` : ''}
+          </span>
+        </div>`;
+      }).join('');
+      return `<div class="ll-group">
+        <button class="login-lang-item${active?' active':''}" data-action="login:lang-select" data-lang="en">
+          <span class="login-lang-item__flag">${m.flag}</span>
+          <span class="login-lang-item__name">${m.name}</span>
+          <span class="ll-time-wrap">
+            <span class="ll-dot ll-dot--${best}"></span>
+            ${isUser ? `<span class="ll-badge ll-badge--you">${youLbl}</span>` : ''}
+          </span>
+          ${chk}
+        </button>
+        <div class="ll-subitems">${subs}</div>
+      </div>`;
+    }
+
+    const isUser   = uTz === m.tz;
+    const isRhythm = !isUser && _sameRhythm(m.tz, uTz);
+    return `<button class="login-lang-item${active?' active':''}" data-action="login:lang-select" data-lang="${l}">
+      <span class="login-lang-item__flag">${m.flag}</span>
+      <span class="login-lang-item__name">${m.name}</span>
+      ${tRow(m.tz, isUser, isRhythm)}
+      ${chk}
     </button>`;
   }).join('');
+
+  list.innerHTML = rows;
+
+  let leg = ge('ll-legend');
+  if (!leg) {
+    leg = document.createElement('p');
+    leg.id = 'll-legend';
+    leg.className = 'll-legend';
+    ge('login-lang-modal-content')?.appendChild(leg);
+  }
+  leg.textContent = _LANG_LEGEND[lang] || _LANG_LEGEND.de;
 }
 
 // ── Wire handlers ─────────────────────────────────────
