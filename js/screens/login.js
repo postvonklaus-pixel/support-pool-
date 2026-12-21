@@ -334,12 +334,16 @@ function _renderLangModal() {
   const uTz    = _userTz();
   const youLbl = _YOU_LABEL[lang] || 'Du';
 
+  const _tTip = (tz) => {
+    if (!tz) return '';
+    const city = tz.split('/').pop().replace(/_/g, '\u00a0');
+    const off  = _tzOffset(tz);
+    return off ? `${city} · ${off}` : city;
+  };
+
   const tRow = (tz, isUser) => {
     const { timeStr, emoji, dot } = _tzInfo(tz);
-    const city   = tz.split('/').pop().replace(/_/g, '\u00a0');
-    const offset = _tzOffset(tz);
-    const tip    = offset ? `${city} · ${offset}` : city;
-    return `<span class="ll-time-wrap" data-tooltip="${tip}">
+    return `<span class="ll-time-wrap">
       <span class="ll-dot ll-dot--${dot}"></span>
       <span class="ll-time">${timeStr} ${emoji}</span>
       ${isUser ? `<span class="ll-badge ll-badge--you">${youLbl}</span>` : ''}
@@ -385,7 +389,7 @@ function _renderLangModal() {
     }
 
     const isUser = uTz === m.tz;
-    return `<button class="login-lang-item${active?' active':''}" data-action="login:lang-select" data-lang="${l}">
+    return `<button class="login-lang-item${active?' active':''}" data-action="login:lang-select" data-lang="${l}" data-tooltip="${_tTip(m.tz)}">
       <span class="login-lang-item__flag">${m.flag}</span>
       <span class="login-lang-item__name">${m.name}</span>
       ${tRow(m.tz, isUser)}
