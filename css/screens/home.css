@@ -906,7 +906,7 @@
 .vc-time-badge[data-tooltip]::after {
   content: attr(data-tooltip);
   position: absolute;
-  bottom: calc(100% + 7px);
+  top: calc(100% + 5px);
   right: 0;
   background: rgba(16,14,30,0.96);
   color: rgba(255,255,255,0.82);
@@ -918,7 +918,7 @@
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transform: translateY(3px);
+  transform: translateY(-3px);
   transition: opacity 0.15s ease, transform 0.15s ease;
   z-index: 20;
   box-shadow: 0 4px 14px rgba(0,0,0,0.5);

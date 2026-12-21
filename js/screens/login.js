@@ -267,6 +267,14 @@ function _updateLangBtn() {
   btn.textContent = `${meta.flag} ${state.lang.toUpperCase()} ▾`;
 }
 
+function _tzOffset(tz) {
+  try {
+    const p = new Intl.DateTimeFormat('en', { timeZoneName:'shortOffset', timeZone:tz })
+      .formatToParts(new Date());
+    return p.find(x => x.type === 'timeZoneName')?.value || '';
+  } catch(e) { return ''; }
+}
+
 function _tzInfo(tz) {
   try {
     const parts = new Intl.DateTimeFormat('en', {
@@ -328,7 +336,10 @@ function _renderLangModal() {
 
   const tRow = (tz, isUser) => {
     const { timeStr, emoji, dot } = _tzInfo(tz);
-    return `<span class="ll-time-wrap">
+    const city   = tz.split('/').pop().replace(/_/g, '\u00a0');
+    const offset = _tzOffset(tz);
+    const tip    = offset ? `${city} · ${offset}` : city;
+    return `<span class="ll-time-wrap" data-tooltip="${tip}">
       <span class="ll-dot ll-dot--${dot}"></span>
       <span class="ll-time">${timeStr} ${emoji}</span>
       ${isUser ? `<span class="ll-badge ll-badge--you">${youLbl}</span>` : ''}
@@ -346,11 +357,13 @@ function _renderLangModal() {
       const isUser = uTz && _EN_ZONES.some(z => z.tz === uTz);
       const subs   = _EN_ZONES.map(z => {
         const { timeStr, emoji, dot } = _tzInfo(z.tz);
-        const yu = uTz === z.tz;
+        const yu     = uTz === z.tz;
+        const offset = _tzOffset(z.tz);
+        const tip    = offset ? `${z.city} · ${offset}` : z.city;
         return `<div class="ll-subitem">
           <span class="ll-subitem__flag">${z.flag}</span>
           <span class="ll-subitem__city">${z.city}</span>
-          <span class="ll-time-wrap">
+          <span class="ll-time-wrap" data-tooltip="${tip}">
             <span class="ll-dot ll-dot--${dot}"></span>
             <span class="ll-time">${timeStr} ${emoji}</span>
             ${yu ? `<span class="ll-badge ll-badge--you">${youLbl}</span>` : ''}

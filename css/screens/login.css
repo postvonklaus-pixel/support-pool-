@@ -953,6 +953,33 @@
 /* ── Legend ─────────────────────────────────────────── */
 .ll-legend { margin-top:10px; padding:7px 10px; border-radius:10px; background:rgba(255,255,255,.04); font-size:11px; color:rgba(255,255,255,.35); text-align:center; line-height:1.5; }
 
+/* ── Tooltip on ll-time-wrap ────────────────────────── */
+.ll-time-wrap { position: relative; }
+.ll-time-wrap[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  background: rgba(16,14,30,0.97);
+  color: rgba(255,255,255,0.85);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255,255,255,0.1);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 30;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+}
+.ll-time-wrap[data-tooltip]:hover::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 /* ── Responsive: iPhone SE ───────────────────────────── */
 @media (max-width: 375px) {
   .login-card { padding: 24px 18px 18px; }
