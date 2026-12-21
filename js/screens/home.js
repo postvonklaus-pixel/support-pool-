@@ -311,11 +311,22 @@ function _tzText(tz) {
   } catch(e) { return { timeStr:'--:--', emoji:'☀️', dot:'green' }; }
 }
 
+function _tzOffset(tz) {
+  try {
+    const p = new Intl.DateTimeFormat('en', { timeZoneName:'shortOffset', timeZone:tz })
+      .formatToParts(new Date());
+    return p.find(x => x.type === 'timeZoneName')?.value || '';
+  } catch(e) { return ''; }
+}
+
 function _creatorTimeBadge(ownerUser) {
   const meta = ownerUser?.lang ? _CREATOR_TZ[ownerUser.lang] : null;
   if (!meta) return '';
   const { timeStr, emoji, dot } = _tzText(meta.tz);
-  return `<span class="vc-time-badge" data-tz="${meta.tz}" data-flag="${meta.flag}"><span class="ll-dot ll-dot--${dot}"></span>${meta.flag} ${timeStr} ${emoji}</span>`;
+  const city    = meta.tz.split('/').pop().replace(/_/g, '\u00a0');
+  const offset  = _tzOffset(meta.tz);
+  const tooltip = offset ? `${city} · ${offset}` : city;
+  return `<span class="vc-time-badge" data-tz="${meta.tz}" data-flag="${meta.flag}" data-tooltip="${tooltip}"><span class="ll-dot ll-dot--${dot}"></span>${meta.flag} ${timeStr} ${emoji}</span>`;
 }
 
 let _cardTimerId = null;

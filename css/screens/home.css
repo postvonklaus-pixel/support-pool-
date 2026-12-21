@@ -900,4 +900,30 @@
   flex-shrink: 0;
   line-height: 1;
   letter-spacing: 0.01em;
+  position: relative;
+  cursor: default;
+}
+.vc-time-badge[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 7px);
+  right: 0;
+  background: rgba(16,14,30,0.96);
+  color: rgba(255,255,255,0.82);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255,255,255,0.1);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 20;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+}
+.vc-time-badge[data-tooltip]:hover::after {
+  opacity: 1;
+  transform: translateY(0);
 }
