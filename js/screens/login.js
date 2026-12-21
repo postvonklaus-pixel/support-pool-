@@ -338,23 +338,32 @@ function _setupLangTouchScrub() {
     return null;
   }
 
-  // touchstart on the modal (bubbles from button → content → modal)
+  // passive:false → handler runs synchronously so we can set touch-action/overflow
+  // before iOS locks in a scroll gesture for this touch sequence.
+  // We do NOT call e.preventDefault() here so click events still fire on taps.
   modal.addEventListener('touchstart', e => {
     const btn = e.target.closest('.login-lang-item[data-tooltip]');
-    scrubbing = !!btn;
+    if (!btn) return;
+    scrubbing = true;
     setTip(btn);
-  }, { passive: true, signal: sig });
+    // Block iOS scroll decision before it's made
+    content.style.touchAction = 'none';
+    content.style.overflowY   = 'hidden';
+  }, { passive: false, signal: sig });
 
-  // touchmove on the modal overlay (position:fixed, no scroll itself)
-  // → iOS delivers events reliably here; passive:false lets us preventDefault
-  //   to block the scroll-container inside without freezing touch delivery
   modal.addEventListener('touchmove', e => {
     if (!scrubbing) return;
     e.preventDefault();
     setTip(btnAt(e.touches[0].clientY));
   }, { passive: false, signal: sig });
 
-  function end() { scrubbing = false; setTip(null); }
+  function end() {
+    if (!scrubbing) return;
+    scrubbing = false;
+    setTip(null);
+    content.style.touchAction = '';
+    content.style.overflowY   = '';
+  }
   modal.addEventListener('touchend',    end, { passive: true, signal: sig });
   modal.addEventListener('touchcancel', end, { passive: true, signal: sig });
 }
