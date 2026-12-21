@@ -981,7 +981,8 @@
 }
 
 /* ── Tooltip on login-lang-item button ──────────────── */
-.login-lang-item { position: relative; touch-action: manipulation; }
+.login-lang-item { position: relative; }
+.login-lang-item.ll-tip-on::after { opacity: 1; transform: translateY(0); }
 .login-lang-item[data-tooltip]::after {
   content: attr(data-tooltip);
   position: absolute;

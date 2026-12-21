@@ -57,6 +57,7 @@ let _unsubDB       = null;
 let _timeoutId     = null;
 let _statsAnimated = false;
 let _langTimerId   = null;
+let _langTouchAC   = null;
 
 // ── Main render ───────────────────────────────────────
 export function render() {
@@ -151,6 +152,7 @@ function _cleanup() {
   if (_unsubDB)   { _unsubDB(); _unsubDB = null; }
   if (_timeoutId) { clearTimeout(_timeoutId); _timeoutId = null; }
   _stopLangTimer();
+  _teardownLangTouchScrub();
   _pendingVal = null;
 }
 
@@ -311,6 +313,38 @@ function _stopLangTimer() {
   if (_langTimerId) { clearInterval(_langTimerId); _langTimerId = null; }
 }
 
+function _setupLangTouchScrub() {
+  if (_langTouchAC) return;
+  const content = ge('login-lang-modal-content');
+  if (!content) return;
+  _langTouchAC = new AbortController();
+  const sig = _langTouchAC.signal;
+  let tipBtn = null;
+
+  function setTip(btn) {
+    if (tipBtn === btn) return;
+    if (tipBtn) tipBtn.classList.remove('ll-tip-on');
+    tipBtn = btn;
+    if (tipBtn) tipBtn.classList.add('ll-tip-on');
+  }
+
+  content.addEventListener('touchstart', e => {
+    setTip(e.target.closest('.login-lang-item[data-tooltip]'));
+  }, { passive: true, signal: sig });
+
+  content.addEventListener('touchmove', e => {
+    const t = e.touches[0];
+    const el = document.elementFromPoint(t.clientX, t.clientY);
+    setTip(el?.closest('.login-lang-item[data-tooltip]') ?? null);
+  }, { passive: true, signal: sig });
+
+  content.addEventListener('touchend',   () => setTip(null), { passive: true, signal: sig });
+  content.addEventListener('touchcancel',() => setTip(null), { passive: true, signal: sig });
+}
+function _teardownLangTouchScrub() {
+  if (_langTouchAC) { _langTouchAC.abort(); _langTouchAC = null; }
+}
+
 function _toggleLangModal(open) {
   const modal = ge('login-lang-modal');
   if (!modal) return;
@@ -320,10 +354,12 @@ function _toggleLangModal(open) {
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
     _startLangTimer();
+    _setupLangTouchScrub();
   } else {
     modal.style.display = 'none';
     document.body.style.overflow = '';
     _stopLangTimer();
+    _teardownLangTouchScrub();
   }
 }
 
