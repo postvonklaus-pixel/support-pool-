@@ -887,3 +887,17 @@
   color: var(--accent-warning, #F59E0B);
   padding: 8px 16px 4px;
 }
+
+/* ── Creator time badge in feed cards ─────────────────── */
+.vc-time-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+  flex-shrink: 0;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}

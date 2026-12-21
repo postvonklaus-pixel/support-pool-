@@ -82,6 +82,7 @@ export function render() {
   _registerHandlers();
   _startWeeklyChipTimer();
   _startPulseTimer();
+  _startCardTimer();
 
   if (_tab === 'balance' && u.lastPost) {
     const _isSuper = (stats.given || 0) >= SUPER_THRESH_H;
@@ -240,6 +241,7 @@ function _videoCard(v, locked = false) {
           <div class="vc-badges">
             ${sentiment}
             ${round >= 2 ? `<span class="round-pill round-pill--r${round}">R${round}</span>` : ''}
+            ${_creatorTimeBadge(ownerUser)}
           </div>
           <div class="vc-owner">
             <div class="feed-card__avatar feed-card__avatar--sm" style="background:${ownerUser?.avatar ? 'transparent' : gradient}" aria-hidden="true">
@@ -278,6 +280,53 @@ function _videoCard(v, locked = false) {
       </button>
     </article>
   `;
+}
+
+// ── Creator time badge ─────────────────────────────────────
+const _CREATOR_TZ = {
+  de: { flag: '🇩🇪', tz: 'Europe/Berlin'   },
+  en: { flag: '🇬🇧', tz: 'Europe/London'   },
+  id: { flag: '🇮🇩', tz: 'Asia/Jakarta'    },
+  it: { flag: '🇮🇹', tz: 'Europe/Rome'     },
+  es: { flag: '🇪🇸', tz: 'Europe/Madrid'   },
+  tr: { flag: '🇹🇷', tz: 'Europe/Istanbul' },
+  ar: { flag: '🇸🇦', tz: 'Asia/Riyadh'     },
+  zh: { flag: '🇨🇳', tz: 'Asia/Shanghai'   },
+  ja: { flag: '🇯🇵', tz: 'Asia/Tokyo'      },
+  pl: { flag: '🇵🇱', tz: 'Europe/Warsaw'   },
+};
+
+function _tzText(tz) {
+  try {
+    const parts = new Intl.DateTimeFormat('en', {
+      hour:'2-digit', minute:'2-digit', hour12:false, timeZone:tz
+    }).formatToParts(new Date());
+    const h = +parts.find(p => p.type==='hour').value % 24;
+    const m = parts.find(p => p.type==='minute').value.padStart(2,'0');
+    return {
+      timeStr: `${String(h).padStart(2,'0')}:${m}`,
+      emoji: h>=6 && h<19 ? '☀️' : h>=19 && h<21 ? '🌇' : '🌙',
+      dot:   h>=8 && h<22 ? 'green' : (h>=6&&h<8)||h>=22 ? 'yellow' : 'red',
+    };
+  } catch(e) { return { timeStr:'--:--', emoji:'☀️', dot:'green' }; }
+}
+
+function _creatorTimeBadge(ownerUser) {
+  const meta = ownerUser?.lang ? _CREATOR_TZ[ownerUser.lang] : null;
+  if (!meta) return '';
+  const { timeStr, emoji, dot } = _tzText(meta.tz);
+  return `<span class="vc-time-badge" data-tz="${meta.tz}" data-flag="${meta.flag}"><span class="ll-dot ll-dot--${dot}"></span>${meta.flag} ${timeStr} ${emoji}</span>`;
+}
+
+let _cardTimerId = null;
+function _startCardTimer() {
+  if (_cardTimerId) clearInterval(_cardTimerId);
+  _cardTimerId = setInterval(() => {
+    document.querySelectorAll('.vc-time-badge[data-tz]').forEach(el => {
+      const { timeStr, emoji, dot } = _tzText(el.dataset.tz);
+      el.innerHTML = `<span class="ll-dot ll-dot--${dot}"></span>${el.dataset.flag} ${timeStr} ${emoji}`;
+    });
+  }, 60000);
 }
 
 // ── Pool-Puls ──────────────────────────────────────────────

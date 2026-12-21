@@ -326,13 +326,12 @@ function _renderLangModal() {
   const uTz    = _userTz();
   const youLbl = _YOU_LABEL[lang] || 'Du';
 
-  const tRow = (tz, isUser, isRhythm) => {
+  const tRow = (tz, isUser) => {
     const { timeStr, emoji, dot } = _tzInfo(tz);
     return `<span class="ll-time-wrap">
       <span class="ll-dot ll-dot--${dot}"></span>
       <span class="ll-time">${timeStr} ${emoji}</span>
-      ${isUser   ? `<span class="ll-badge ll-badge--you">${youLbl}</span>` : ''}
-      ${isRhythm ? `<span class="ll-badge">≈</span>` : ''}
+      ${isUser ? `<span class="ll-badge ll-badge--you">${youLbl}</span>` : ''}
     </span>`;
   };
 
@@ -372,12 +371,11 @@ function _renderLangModal() {
       </div>`;
     }
 
-    const isUser   = uTz === m.tz;
-    const isRhythm = !isUser && _sameRhythm(m.tz, uTz);
+    const isUser = uTz === m.tz;
     return `<button class="login-lang-item${active?' active':''}" data-action="login:lang-select" data-lang="${l}">
       <span class="login-lang-item__flag">${m.flag}</span>
       <span class="login-lang-item__name">${m.name}</span>
-      ${tRow(m.tz, isUser, isRhythm)}
+      ${tRow(m.tz, isUser)}
       ${chk}
     </button>`;
   }).join('');
