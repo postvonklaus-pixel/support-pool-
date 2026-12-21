@@ -319,8 +319,7 @@ function _setupLangTouchScrub() {
   if (!content) return;
   _langTouchAC = new AbortController();
   const sig = _langTouchAC.signal;
-  let tipBtn   = null;
-  let scrubbing = false;
+  let tipBtn = null;
 
   function setTip(btn) {
     if (tipBtn === btn) return;
@@ -329,24 +328,29 @@ function _setupLangTouchScrub() {
     if (tipBtn) tipBtn.classList.add('ll-tip-on');
   }
 
+  // getBoundingClientRect is more reliable than elementFromPoint on iOS
+  function btnAt(y) {
+    for (const btn of content.querySelectorAll('.login-lang-item[data-tooltip]')) {
+      const r = btn.getBoundingClientRect();
+      if (y >= r.top && y <= r.bottom) return btn;
+    }
+    return null;
+  }
+
   content.addEventListener('touchstart', e => {
-    const btn = e.target.closest('.login-lang-item[data-tooltip]');
-    scrubbing = !!btn;
-    setTip(btn);
+    setTip(e.target.closest('.login-lang-item[data-tooltip]'));
   }, { passive: true, signal: sig });
 
-  // passive: false so we can call preventDefault() to block scroll while scrubbing
+  // passive: true — scroll is prevented by touch-action:none on the buttons (CSS),
+  // not by preventDefault here, so iOS never freezes the touch sequence
   content.addEventListener('touchmove', e => {
-    if (!scrubbing) return;
-    e.preventDefault();
-    const t = e.touches[0];
-    const el = document.elementFromPoint(t.clientX, t.clientY);
-    setTip(el?.closest('.login-lang-item[data-tooltip]') ?? null);
-  }, { passive: false, signal: sig });
+    if (!tipBtn) return;
+    setTip(btnAt(e.touches[0].clientY));
+  }, { passive: true, signal: sig });
 
-  function endScrub() { scrubbing = false; setTip(null); }
-  content.addEventListener('touchend',    endScrub, { passive: true, signal: sig });
-  content.addEventListener('touchcancel', endScrub, { passive: true, signal: sig });
+  const end = () => setTip(null);
+  content.addEventListener('touchend',    end, { passive: true, signal: sig });
+  content.addEventListener('touchcancel', end, { passive: true, signal: sig });
 }
 function _teardownLangTouchScrub() {
   if (_langTouchAC) { _langTouchAC.abort(); _langTouchAC = null; }
