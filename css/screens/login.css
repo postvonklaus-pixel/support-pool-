@@ -981,9 +981,7 @@
 }
 
 /* ── Tooltip on login-lang-item button ──────────────── */
-/* touch-action:none → browser reads this at touchstart, blocks scroll for
-   any gesture that starts on a button (scrub mode). Empty areas still scroll. */
-.login-lang-item { position: relative; touch-action: none; }
+.login-lang-item { position: relative; }
 .login-lang-item.ll-tip-on::after { opacity: 1; transform: translateY(0); }
 .login-lang-item[data-tooltip]::after {
   content: attr(data-tooltip);
