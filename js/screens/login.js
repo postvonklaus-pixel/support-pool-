@@ -318,15 +318,17 @@ function _setupLangTouchScrub() {
   const content = ge('login-lang-modal-content');
   if (!content) return;
 
-  // Clear any stuck inline styles from a previous broken scrub
+  // Clear any stuck styles from previous implementations
   content.style.touchAction = '';
   content.style.overflowY   = '';
 
   _langTouchAC = new AbortController();
-  const sig  = _langTouchAC.signal;
-  let tipBtn = null;
-  let startY = 0;
-  let moved  = false;
+  const sig = _langTouchAC.signal;
+  let tipBtn    = null;
+  let startY    = 0;
+  let lastY     = 0;
+  let scrubbing = false;
+  let rafId     = null;
 
   function setTip(btn) {
     if (tipBtn === btn) return;
@@ -335,43 +337,78 @@ function _setupLangTouchScrub() {
     if (tipBtn) tipBtn.classList.add('ll-tip-on');
   }
 
+  // Returns the button under clientY, with 25% hysteresis to prevent edge flickering.
+  // Falls back to current tipBtn when finger is in a gap or at a row boundary.
   function btnAt(y) {
     for (const btn of content.querySelectorAll('.login-lang-item[data-tooltip]')) {
       const r = btn.getBoundingClientRect();
-      if (y >= r.top && y <= r.bottom) return btn;
+      if (y < r.top || y > r.bottom) continue;
+      if (tipBtn && tipBtn !== btn) {
+        // Require 25% penetration before snapping to the new row
+        const margin = r.height * 0.25;
+        if (y < r.top + margin || y > r.bottom - margin) return tipBtn;
+      }
+      return btn;
     }
-    return null;
+    return tipBtn; // keep current when between buttons
   }
 
-  // All passive — iOS scrolls freely AND fires touchmove to our listener.
-  // We track which button is under the finger via viewport coords (getBoundingClientRect).
-  // On release after a drag, we click() the highlighted button to trigger selection.
-  // On a simple tap (no drag), iOS fires a natural click — we don't interfere.
+  // Auto-scrolls the container when the finger is near its top/bottom edge.
+  // Runs continuously via RAF while scrubbing — allows reaching Japan / Poland
+  // without lifting the finger.
+  function tick() {
+    if (!scrubbing) return;
+    const cr = content.getBoundingClientRect();
+    const zone = 60;
+    let speed = 0;
+    if (lastY < cr.top + zone) {
+      speed = -6 * (1 - (lastY - cr.top) / zone);
+    } else if (lastY > cr.bottom - zone) {
+      speed = 6 * (1 - (cr.bottom - lastY) / zone);
+    }
+    if (Math.abs(speed) > 0.5) {
+      content.scrollTop += speed;
+      setTip(btnAt(lastY)); // re-evaluate highlight after scroll
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  // CSS sets touch-action:pan-x on .login-lang-item, so when touch begins on a
+  // language row iOS will NOT start a vertical scroll gesture — touchmove fires
+  // reliably and we can track the finger without calling preventDefault().
   content.addEventListener('touchstart', e => {
-    startY = e.touches[0].clientY;
-    moved  = false;
-    setTip(e.target.closest('.login-lang-item[data-tooltip]'));
+    const btn = e.target.closest('.login-lang-item[data-tooltip]');
+    if (!btn) return;
+    startY    = e.touches[0].clientY;
+    lastY     = startY;
+    scrubbing = false;
+    setTip(btn);
   }, { passive: true, signal: sig });
 
   content.addEventListener('touchmove', e => {
-    if (Math.abs(e.touches[0].clientY - startY) > 8) moved = true;
-    if (tipBtn) setTip(btnAt(e.touches[0].clientY));
+    if (!tipBtn) return;
+    const y = e.touches[0].clientY;
+    lastY = y;
+    if (!scrubbing && Math.abs(y - startY) > 8) {
+      scrubbing = true;
+      rafId = requestAnimationFrame(tick);
+    }
+    if (scrubbing) setTip(btnAt(y));
   }, { passive: true, signal: sig });
 
-  content.addEventListener('touchend', () => {
+  function end(select) {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     const wasBtn   = tipBtn;
-    const wasMoved = moved;
+    const wasMoved = scrubbing;
+    scrubbing = false;
     setTip(null);
-    moved = false;
-    // Drag-to-select: lifted after moving → click the last highlighted button.
-    // iOS won't also fire a natural click after significant drag, so no double-select.
-    if (wasMoved && wasBtn) wasBtn.click();
-  }, { passive: true, signal: sig });
+    // After drag: click the highlighted language. After simple tap: iOS fires
+    // the natural click — we don't interfere (wasMoved is false).
+    if (select && wasMoved && wasBtn) wasBtn.click();
+  }
 
-  content.addEventListener('touchcancel', () => {
-    setTip(null);
-    moved = false;
-  }, { passive: true, signal: sig });
+  content.addEventListener('touchend',    () => end(true),  { passive: true, signal: sig });
+  content.addEventListener('touchcancel', () => end(false), { passive: true, signal: sig });
 }
 function _teardownLangTouchScrub() {
   if (_langTouchAC) { _langTouchAC.abort(); _langTouchAC = null; }
