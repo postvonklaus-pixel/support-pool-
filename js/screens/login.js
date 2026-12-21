@@ -322,30 +322,10 @@ function _setupLangTouchScrub() {
   const sig = _langTouchAC.signal;
   let tipBtn    = null;
   let startY    = 0;
+  let lastX     = 0;
   let lastY     = 0;
   let scrubbing = false;
   let rafId     = null;
-
-  // Cache button positions at drag-start so getBoundingClientRect() isn't called
-  // during scroll (which causes the unstable-position feedback loop / flicker).
-  let btnCache  = null;
-  let cacheScrollTop = 0;
-
-  function buildCache() {
-    const cr = content.getBoundingClientRect();
-    btnCache = Array.from(content.querySelectorAll('.login-lang-item[data-tooltip]')).map(btn => {
-      const r = btn.getBoundingClientRect();
-      return { btn, top: r.top, bottom: r.bottom, height: r.height };
-    });
-    cacheScrollTop = content.scrollTop;
-  }
-
-  function cachedTop(entry) {
-    return entry.top + (content.scrollTop - cacheScrollTop);
-  }
-  function cachedBottom(entry) {
-    return entry.bottom + (content.scrollTop - cacheScrollTop);
-  }
 
   function setTip(btn) {
     if (tipBtn === btn) return;
@@ -354,20 +334,17 @@ function _setupLangTouchScrub() {
     if (tipBtn) tipBtn.classList.add('ll-tip-on');
   }
 
-  // Uses cached positions + scroll offset. 35% hysteresis prevents edge flicker.
-  function btnAt(y) {
-    if (!btnCache) return tipBtn;
-    for (const entry of btnCache) {
-      const top    = cachedTop(entry);
-      const bottom = cachedBottom(entry);
-      if (y < top || y > bottom) continue;
-      if (tipBtn && tipBtn !== entry.btn) {
-        const margin = entry.height * 0.35;
-        if (y < top + margin || y > bottom - margin) return tipBtn;
-      }
-      return entry.btn;
-    }
-    return tipBtn;
+  // elementFromPoint always reflects the current DOM/scroll state — no stale cache.
+  // 35% hysteresis: don't snap until finger is 35% inside the new row.
+  function btnAt(cx, cy) {
+    const el = document.elementFromPoint(cx, cy);
+    if (!el) return tipBtn;
+    const candidate = el.closest('.login-lang-item[data-tooltip]');
+    if (!candidate || candidate === tipBtn) return tipBtn;
+    const r = candidate.getBoundingClientRect();
+    const margin = r.height * 0.35;
+    if (cy < r.top + margin || cy > r.bottom - margin) return tipBtn;
+    return candidate;
   }
 
   function tick() {
@@ -375,41 +352,43 @@ function _setupLangTouchScrub() {
     const cr = content.getBoundingClientRect();
     const zone = 70;
     let speed = 0;
-    if (lastY < cr.top + zone) {
+    if (lastY > cr.top && lastY < cr.top + zone) {
       speed = -7 * Math.pow(1 - (lastY - cr.top) / zone, 1.5);
-    } else if (lastY > cr.bottom - zone) {
+    } else if (lastY > cr.bottom - zone && lastY < cr.bottom) {
       speed =  7 * Math.pow(1 - (cr.bottom - lastY) / zone, 1.5);
     }
     if (Math.abs(speed) > 0.3) {
       content.scrollTop += speed;
     }
-    setTip(btnAt(lastY));
+    setTip(btnAt(lastX, lastY));
     rafId = requestAnimationFrame(tick);
   }
 
-  // passive:false defers iOS scroll decision — touchmove can call preventDefault()
+  // passive:false on touchstart defers iOS scroll commitment so touchmove
+  // can still call preventDefault() after the 8px drag threshold is reached.
   content.addEventListener('touchstart', e => {
     const btn = e.target.closest('.login-lang-item[data-tooltip]');
     if (!btn) return;
     startY    = e.touches[0].clientY;
+    lastX     = e.touches[0].clientX;
     lastY     = startY;
     scrubbing = false;
-    buildCache();
     setTip(btn);
   }, { passive: false, signal: sig });
 
   content.addEventListener('touchmove', e => {
     if (!tipBtn) return;
-    const y = e.touches[0].clientY;
-    lastY = y;
-    if (!scrubbing && Math.abs(y - startY) > 8) {
+    const t = e.touches[0];
+    lastX = t.clientX;
+    lastY = t.clientY;
+    if (!scrubbing && Math.abs(t.clientY - startY) > 8) {
       scrubbing = true;
       content.style.overscrollBehavior = 'contain';
       rafId = requestAnimationFrame(tick);
     }
     if (scrubbing) {
-      e.preventDefault(); // block native scroll only while drag is active
-      setTip(btnAt(y));
+      e.preventDefault(); // block native scroll only during active drag
+      setTip(btnAt(t.clientX, t.clientY));
     }
   }, { passive: false, signal: sig });
 
@@ -418,7 +397,6 @@ function _setupLangTouchScrub() {
     const wasBtn   = tipBtn;
     const wasMoved = scrubbing;
     scrubbing = false;
-    btnCache  = null;
     content.style.overscrollBehavior = '';
     setTip(null);
     if (select && wasMoved && wasBtn) wasBtn.click();

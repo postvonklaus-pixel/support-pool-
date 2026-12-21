@@ -981,9 +981,9 @@
 }
 
 /* ── Tooltip on login-lang-item button ──────────────── */
-/* touch-action:pan-x → iOS won't start a vertical scroll gesture when touch
-   begins on a language row; touchmove still fires so we can track the finger. */
-.login-lang-item { position: relative; touch-action: pan-x; transition: background 0.08s ease; }
+/* touch-action:manipulation → prevents double-tap zoom but keeps pan-y so
+   normal vertical scroll works; JS handles drag-to-select via preventDefault. */
+.login-lang-item { position: relative; touch-action: manipulation; transition: background 0.08s ease; }
 .login-lang-item.ll-tip-on { background: rgba(124,58,237,0.12); color: #fff; }
 .login-lang-item.ll-tip-on::after { opacity: 1; transform: translateY(0); }
 .login-lang-item[data-tooltip]::after {
