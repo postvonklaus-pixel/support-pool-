@@ -980,13 +980,17 @@
   transform: translateY(0);
 }
 
-/* ── Tooltip on login-lang-item button ──────────────── */
+/* ── Tooltip on lang buttons + English sub-items ────── */
 /* touch-action:manipulation → prevents double-tap zoom but keeps pan-y so
    normal vertical scroll works; JS handles drag-to-select via preventDefault. */
 .login-lang-item { position: relative; touch-action: manipulation; transition: background 0.08s ease; }
-.login-lang-item.ll-tip-on { background: rgba(124,58,237,0.12); color: #fff; }
-.login-lang-item.ll-tip-on::after { opacity: 1; transform: translateY(0); }
-.login-lang-item[data-tooltip]::after {
+.ll-subitem { position: relative; }
+.login-lang-item.ll-tip-on,
+.ll-subitem.ll-tip-on { background: rgba(124,58,237,0.12); color: rgba(255,255,255,0.9); }
+.login-lang-item.ll-tip-on::after,
+.ll-subitem.ll-tip-on::after { opacity: 1; transform: translateY(0); }
+.login-lang-item[data-tooltip]::after,
+.ll-subitem[data-tooltip]::after {
   content: attr(data-tooltip);
   position: absolute;
   bottom: calc(100% + 5px);
@@ -1006,10 +1010,8 @@
   z-index: 40;
   box-shadow: 0 4px 14px rgba(0,0,0,0.6);
 }
-.login-lang-item[data-tooltip]:hover::after {
-  opacity: 1;
-  transform: translateY(0);
-}
+.login-lang-item[data-tooltip]:hover::after,
+.ll-subitem[data-tooltip]:hover::after { opacity: 1; transform: translateY(0); }
 
 /* ── Responsive: iPhone SE ───────────────────────────── */
 @media (max-width: 375px) {

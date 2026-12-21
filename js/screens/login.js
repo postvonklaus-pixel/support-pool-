@@ -339,7 +339,7 @@ function _setupLangTouchScrub() {
   function btnAt(cx, cy) {
     const el = document.elementFromPoint(cx, cy);
     if (!el) return tipBtn;
-    const candidate = el.closest('.login-lang-item[data-tooltip]');
+    const candidate = el.closest('.login-lang-item[data-tooltip], .ll-subitem[data-tooltip]');
     if (!candidate || candidate === tipBtn) return tipBtn;
     const r = candidate.getBoundingClientRect();
     const margin = r.height * 0.35;
@@ -367,7 +367,7 @@ function _setupLangTouchScrub() {
   // passive:false on touchstart defers iOS scroll commitment so touchmove
   // can still call preventDefault() after the 8px drag threshold is reached.
   content.addEventListener('touchstart', e => {
-    const btn = e.target.closest('.login-lang-item[data-tooltip]');
+    const btn = e.target.closest('.login-lang-item[data-tooltip], .ll-subitem[data-tooltip]');
     if (!btn) return;
     startY    = e.touches[0].clientY;
     lastX     = e.touches[0].clientX;
@@ -469,10 +469,10 @@ function _renderLangModal() {
         const yu     = uTz === z.tz;
         const offset = _tzOffset(z.tz);
         const tip    = offset ? `${z.city} · ${offset}` : z.city;
-        return `<div class="ll-subitem">
+        return `<div class="ll-subitem" data-action="login:lang-select" data-lang="en" data-tooltip="${tip}">
           <span class="ll-subitem__flag">${z.flag}</span>
           <span class="ll-subitem__city">${z.city}</span>
-          <span class="ll-time-wrap" data-tooltip="${tip}">
+          <span class="ll-time-wrap">
             <span class="ll-dot ll-dot--${dot}"></span>
             <span class="ll-time">${timeStr} ${emoji}</span>
             ${yu ? `<span class="ll-badge ll-badge--you">${youLbl}</span>` : ''}
@@ -480,7 +480,7 @@ function _renderLangModal() {
         </div>`;
       }).join('');
       return `<div class="ll-group">
-        <button class="login-lang-item${active?' active':''}" data-action="login:lang-select" data-lang="en">
+        <button class="login-lang-item${active?' active':''}" data-action="login:lang-select" data-lang="en" data-tooltip="${_tTip(m.tz)}">
           <span class="login-lang-item__flag">${m.flag}</span>
           <span class="login-lang-item__name">${m.name}</span>
           <span class="ll-time-wrap">
