@@ -319,7 +319,8 @@ function _setupLangTouchScrub() {
   if (!content) return;
   _langTouchAC = new AbortController();
   const sig = _langTouchAC.signal;
-  let tipBtn = null;
+  let tipBtn   = null;
+  let scrubbing = false;
 
   function setTip(btn) {
     if (tipBtn === btn) return;
@@ -329,17 +330,23 @@ function _setupLangTouchScrub() {
   }
 
   content.addEventListener('touchstart', e => {
-    setTip(e.target.closest('.login-lang-item[data-tooltip]'));
+    const btn = e.target.closest('.login-lang-item[data-tooltip]');
+    scrubbing = !!btn;
+    setTip(btn);
   }, { passive: true, signal: sig });
 
+  // passive: false so we can call preventDefault() to block scroll while scrubbing
   content.addEventListener('touchmove', e => {
+    if (!scrubbing) return;
+    e.preventDefault();
     const t = e.touches[0];
     const el = document.elementFromPoint(t.clientX, t.clientY);
     setTip(el?.closest('.login-lang-item[data-tooltip]') ?? null);
-  }, { passive: true, signal: sig });
+  }, { passive: false, signal: sig });
 
-  content.addEventListener('touchend',   () => setTip(null), { passive: true, signal: sig });
-  content.addEventListener('touchcancel',() => setTip(null), { passive: true, signal: sig });
+  function endScrub() { scrubbing = false; setTip(null); }
+  content.addEventListener('touchend',    endScrub, { passive: true, signal: sig });
+  content.addEventListener('touchcancel', endScrub, { passive: true, signal: sig });
 }
 function _teardownLangTouchScrub() {
   if (_langTouchAC) { _langTouchAC.abort(); _langTouchAC = null; }
