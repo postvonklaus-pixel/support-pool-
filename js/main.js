@@ -116,10 +116,11 @@ function onDBUpdate(snapshot) {
     state.db.members = {};
   }
   // (If data.members is empty/absent and we already have members, keep them unchanged)
-  state.db.videos   = data.videos   || state.db.videos   || {};
-  state.db.messages = data.messages || state.db.messages || {};
-  state.db.chat     = data.chat     || state.db.chat     || {};
-  state.db.settings = data.settings || state.db.settings || {};
+  state.db.videos        = data.videos        || state.db.videos        || {};
+  state.db.messages      = data.messages      || state.db.messages      || {};
+  state.db.chat          = data.chat          || state.db.chat          || {};
+  state.db.settings      = data.settings      || state.db.settings      || {};
+  state.db.adminFriends  = data.adminFriends  || state.db.adminFriends  || {};
   _applyPendingWrites(pending); // re-apply unconfirmed optimistic writes
 
   // Notify all subscribers

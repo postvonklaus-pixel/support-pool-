@@ -2095,14 +2095,18 @@ function _registerFriendHandlers() {
     if (!raw) { toast('@Handle ist erforderlich', 'error'); return; }
     const handle = raw.startsWith('@') ? raw : '@' + raw;
     const id     = _afId();
-    writeDB(`adminFriends/${id}`, {
+    const record = {
       handle, name: name || null, note: note || null,
       given_by_me: 0, received_back: 0,
       last_given_at: null, last_received_at: null, paused: false,
-    });
+    };
+    // Optimistic update — show immediately without waiting for Firebase roundtrip
+    if (!state.db.adminFriends) state.db.adminFriends = {};
+    state.db.adminFriends[id] = record;
+    writeDB(`adminFriends/${id}`, record);
     closeModal(modalId);
     toast(`✅ ${handle} hinzugefügt`, 'success');
-    setTimeout(() => { if (_tab === 'friends') render(); }, 400);
+    if (_tab === 'friends') render();
   });
 
   on('af:given', async (el) => {
@@ -2118,11 +2122,14 @@ function _registerFriendHandlers() {
       if (!ok) return;
     }
     const newVal = (f.given_by_me || 0) + 1;
+    // Optimistic update
+    state.db.adminFriends[id].given_by_me    = newVal;
+    state.db.adminFriends[id].last_given_at  = Date.now();
     writeDB(`adminFriends/${id}/given_by_me`, newVal);
     writeDB(`adminFriends/${id}/last_given_at`, Date.now());
     writeDB(`adminFriends/${id}/history/${_afId()}`, { timestamp: Date.now(), type: 'given' });
     toast(`+1 für ${f.handle || id}`, 'success', 2000);
-    setTimeout(() => { if (_tab === 'friends') render(); }, 300);
+    if (_tab === 'friends') render();
   });
 
   on('af:set-recv', (el) => {
@@ -2155,14 +2162,18 @@ function _registerFriendHandlers() {
     const f = state.db.adminFriends?.[targetId];
     if (!f) return;
     const snippet = _friendInput.trim().slice(0, 120) || null;
-    writeDB(`adminFriends/${targetId}/received_back`, (f.received_back || 0) + 1);
+    const newRecv = (f.received_back || 0) + 1;
+    // Optimistic update
+    state.db.adminFriends[targetId].received_back      = newRecv;
+    state.db.adminFriends[targetId].last_received_at   = Date.now();
+    writeDB(`adminFriends/${targetId}/received_back`, newRecv);
     writeDB(`adminFriends/${targetId}/last_received_at`, Date.now());
     writeDB(`adminFriends/${targetId}/history/${_afId()}`, {
       timestamp: Date.now(), type: 'received', snippet,
     });
     toast(`✅ Back-Support von ${f.handle || targetId} gezählt`, 'success');
     _friendInput = '';
-    setTimeout(() => { if (_tab === 'friends') render(); }, 300);
+    if (_tab === 'friends') render();
   });
 
   on('af:clear-input', () => {
@@ -2228,10 +2239,11 @@ function _registerFriendHandlers() {
     const id      = el.dataset.id;
     const modalId = el.dataset.modal;
     const note    = document.getElementById('af-more-note')?.value?.trim() || null;
+    if (state.db.adminFriends?.[id]) state.db.adminFriends[id].note = note;
     writeDB(`adminFriends/${id}/note`, note);
     closeModal(modalId);
     toast('Notiz gespeichert', 'success', 2000);
-    setTimeout(() => { if (_tab === 'friends') render(); }, 300);
+    if (_tab === 'friends') render();
   });
 
   on('af:delete', async (el) => {
@@ -2243,24 +2255,29 @@ function _registerFriendHandlers() {
       'Alle Zähler und der Verlauf werden entfernt.'
     );
     if (!ok) return;
+    if (state.db.adminFriends) delete state.db.adminFriends[id];
     writeDB(`adminFriends/${id}`, null);
     closeModal(modalId);
     toast('Freund gelöscht', 'info', 2000);
-    setTimeout(() => { if (_tab === 'friends') render(); }, 300);
+    if (_tab === 'friends') render();
   });
 
   on('af:pause', (el) => {
-    writeDB(`adminFriends/${el.dataset.id}/paused`, true);
+    const id = el.dataset.id;
+    if (state.db.adminFriends?.[id]) state.db.adminFriends[id].paused = true;
+    writeDB(`adminFriends/${id}/paused`, true);
     closeModal(el.dataset.modal);
     toast('Pausiert', 'info', 2000);
-    setTimeout(() => { if (_tab === 'friends') render(); }, 300);
+    if (_tab === 'friends') render();
   });
 
   on('af:unpause', (el) => {
-    writeDB(`adminFriends/${el.dataset.id}/paused`, false);
+    const id = el.dataset.id;
+    if (state.db.adminFriends?.[id]) state.db.adminFriends[id].paused = false;
+    writeDB(`adminFriends/${id}/paused`, false);
     closeModal(el.dataset.modal);
     toast('Fortgesetzt ▶', 'success', 2000);
-    setTimeout(() => { if (_tab === 'friends') render(); }, 300);
+    if (_tab === 'friends') render();
   });
 }
 
