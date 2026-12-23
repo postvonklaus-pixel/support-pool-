@@ -13,13 +13,15 @@ import { getTemplates, TEMPLATES } from '../features/adminTemplates.js';
 import { progressRing } from '../components/progress.js';
 import { renderFairnessMeter } from '../features/fairnessMeter.js';
 
-const TABS = ['overview', 'analytics', 'members', 'templates', 'videos', 'broadcast', 'groups', 'messages'];
+const TABS = ['overview', 'analytics', 'members', 'templates', 'videos', 'broadcast', 'groups', 'messages', 'friends'];
 const _ADMIN_LOCALE_MAP = { de:'de-DE', en:'en-GB', id:'id-ID', it:'it-IT', es:'es-ES', tr:'tr-TR', ar:'ar-SA', zh:'zh-CN', ja:'ja-JP', pl:'pl-PL' };
 let _tab          = 'overview';
 let _memberSearch = '';
 let _skipBcEcho   = false;
 let _balAdjKey    = null;  // key of member being balance-adjusted
 let _adminViewAs  = null;  // original admin key during impersonation
+let _friendFilter = 'all';
+let _friendInput  = '';    // back-support paste text
 
 // ── Admin auth guard ───────────────────────────────────────
 function _isAdmin(cu) {
@@ -69,6 +71,7 @@ export function render() {
       ${_tab === 'broadcast'  ? _renderBroadcast()  : ''}
       ${_tab === 'groups'     ? _renderGroups()     : ''}
       ${_tab === 'messages'   ? _renderMessages()   : ''}
+      ${_tab === 'friends'    ? _renderFriends()    : ''}
     </div>
   `;
 
@@ -97,6 +100,7 @@ function _tabLabel(tab) {
     broadcast:  t('adminTabBroadcast'),
     groups:     t('adminTabGroups'),
     messages:   t('weeklyMsgTitle') || 'Nachrichten',
+    friends:    'Meine Freunde',
   }[tab] || tab;
 }
 
@@ -1837,6 +1841,8 @@ function _registerHandlers() {
     if (!ok) return;
     _sendWeeklyMessage(text);
   });
+
+  _registerFriendHandlers();
 }
 
 let _renderTimer = null;
@@ -1850,6 +1856,412 @@ function _debounceRender() {
       if (el) { el.focus(); const l = el.value.length; el.setSelectionRange(l, l); }
     }
   }, 200);
+}
+
+// ══════════════════════════════════════════════════════════
+//  MEINE FREUNDE — Credit / Back-Support Tracking
+// ══════════════════════════════════════════════════════════
+
+function _afId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function _afLight(f) {
+  const d = (f.given_by_me || 0) - (f.received_back || 0);
+  if (d >= 10) return 'red';
+  if (d >= 5)  return 'yellow';
+  return 'green';
+}
+
+function _afDiff(f) {
+  return (f.given_by_me || 0) - (f.received_back || 0);
+}
+
+function _afDate(ts) {
+  if (!ts) return '—';
+  return new Date(ts).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+}
+
+function _afMatch(text) {
+  if (!text.trim()) return [];
+  const lower = text.toLowerCase();
+  return Object.entries(state.db.adminFriends || {}).filter(([, f]) => {
+    const h = (f.handle || '').toLowerCase().replace(/^@/, '');
+    const n = (f.name   || '').toLowerCase();
+    return h && (lower.includes('@' + h) || lower.includes(h));
+  });
+}
+
+function _renderFriends() {
+  const all = Object.entries(state.db.adminFriends || {});
+
+  const green  = all.filter(([, f]) => _afLight(f) === 'green').length;
+  const yellow = all.filter(([, f]) => _afLight(f) === 'yellow').length;
+  const red    = all.filter(([, f]) => _afLight(f) === 'red').length;
+
+  // Sort: red → yellow → green, within same light by diff desc
+  const order = { red: 0, yellow: 1, green: 2 };
+  const sorted = [...all].sort(([, a], [, b]) => {
+    const la = _afLight(a), lb = _afLight(b);
+    if (order[la] !== order[lb]) return order[la] - order[lb];
+    return _afDiff(b) - _afDiff(a);
+  });
+
+  let filtered = sorted.filter(([, f]) => {
+    if (_friendFilter === 'all')    return true;
+    if (_friendFilter === 'green')  return _afLight(f) === 'green';
+    if (_friendFilter === 'yellow') return _afLight(f) === 'yellow';
+    if (_friendFilter === 'red')    return _afLight(f) === 'red';
+    if (_friendFilter === 'recent') return !!(f.last_given_at || f.last_received_at);
+    return true;
+  });
+  if (_friendFilter === 'recent') {
+    filtered = [...filtered].sort(([, a], [, b]) =>
+      Math.max(b.last_given_at || 0, b.last_received_at || 0) -
+      Math.max(a.last_given_at || 0, a.last_received_at || 0)
+    );
+  }
+
+  const matches = _afMatch(_friendInput);
+
+  const filters = [
+    { key: 'all',    label: `Alle (${all.length})` },
+    { key: 'green',  label: `🟢 ${green}` },
+    { key: 'yellow', label: `🟡 ${yellow}` },
+    { key: 'red',    label: `🔴 ${red}` },
+    { key: 'recent', label: '🕐 Zuletzt' },
+  ];
+
+  return `
+    <div class="af-wrap">
+      <div class="af-toprow">
+        <div class="af-stats">
+          <span class="af-stats__n">${all.length} Freunde</span>
+          <span class="af-stats__lights">🟢 ${green} &nbsp;🟡 ${yellow} &nbsp;🔴 ${red}</span>
+        </div>
+        <button class="btn btn--sm btn--primary" data-action="af:add">+ Freund</button>
+      </div>
+
+      <div class="af-filters">
+        ${filters.map(f => `<button class="af-filter ${_friendFilter === f.key ? 'af-filter--on' : ''}"
+          data-action="af:filter" data-filter="${f.key}">${f.label}</button>`).join('')}
+      </div>
+
+      <div class="af-list">
+        ${filtered.length
+          ? filtered.map(([id, f]) => _afCard(id, f)).join('')
+          : `<div class="af-empty">Keine Einträge in dieser Kategorie.</div>`}
+      </div>
+
+      <div class="af-recv-section">
+        <div class="af-recv-title">📋 Back-Support erfassen</div>
+        <textarea class="af-recv-input" id="af-input" data-action="af:input"
+          placeholder="TikTok-Kommentar oder @handle einfügen …" rows="3">${esc(_friendInput)}</textarea>
+        ${_afMatchResult(matches)}
+        <div class="af-recv-btns">
+          <button class="btn btn--primary btn--sm" style="flex:1" data-action="af:count-recv">
+            Als Back-Support zählen
+          </button>
+          <button class="btn btn--ghost btn--sm" data-action="af:clear-input">✕</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function _afCard(id, f) {
+  const light  = _afLight(f);
+  const diff   = _afDiff(f);
+  const colors = { green: '#22c55e', yellow: '#eab308', red: '#ef4444' };
+  const bgCls  = `af-card--${light}`;
+  const paused = f.paused ? ' af-card--paused' : '';
+
+  return `
+    <div class="af-card ${bgCls}${paused}">
+      <div class="af-card__dot" style="background:${colors[light]}"></div>
+      <div class="af-card__body">
+        <div class="af-card__toprow">
+          <span class="af-card__handle">${esc(f.handle || id)}</span>
+          ${diff > 0
+            ? `<span class="af-badge af-badge--${light}">+${diff} offen</span>`
+            : `<span class="af-badge af-badge--ok">✓</span>`}
+          ${f.paused ? `<span class="af-badge af-badge--pause">pausiert</span>` : ''}
+        </div>
+        ${f.name && f.name !== f.handle ? `<div class="af-card__name">${esc(f.name)}</div>` : ''}
+        ${f.note ? `<div class="af-card__note">${esc(f.note)}</div>` : ''}
+        <div class="af-card__counters">
+          Ich: <strong>${f.given_by_me || 0}</strong>
+          <span class="af-sep">·</span>
+          Zurück: <strong>${f.received_back || 0}</strong>
+        </div>
+        <div class="af-card__dates">
+          <span>Letzter: ${_afDate(f.last_given_at)}</span>
+          <span class="af-sep">·</span>
+          <span>Rück: ${_afDate(f.last_received_at)}</span>
+        </div>
+      </div>
+      <div class="af-card__btns">
+        <button class="af-btn af-btn--give${light === 'red' ? ' af-btn--warn' : ''}"
+          data-action="af:given" data-id="${esc(id)}">+1 Ich</button>
+        <button class="af-btn af-btn--recv"
+          data-action="af:set-recv" data-id="${esc(id)}">+1 Zurück</button>
+        <button class="af-btn af-btn--more"
+          data-action="af:more" data-id="${esc(id)}">⋯</button>
+      </div>
+    </div>
+  `;
+}
+
+function _afMatchResult(matches) {
+  if (!_friendInput.trim()) return '';
+  if (!matches.length) {
+    return `<div class="af-match af-match--none">
+      Kein passender Freund erkannt — manuell wählen:
+      <select class="af-manual-sel" id="af-manual-sel">
+        <option value="">Freund auswählen …</option>
+        ${Object.entries(state.db.adminFriends || {}).map(([id, f]) =>
+          `<option value="${esc(id)}">${esc(f.handle || f.name || id)}</option>`
+        ).join('')}
+      </select>
+    </div>`;
+  }
+  if (matches.length === 1) {
+    const [, f] = matches[0];
+    return `<div class="af-match af-match--ok">✅ Erkannt: <strong>${esc(f.handle || f.name)}</strong></div>`;
+  }
+  return `<div class="af-match af-match--multi">
+    Mehrere Treffer:
+    <select class="af-manual-sel" id="af-manual-sel">
+      <option value="">Auswählen …</option>
+      ${matches.map(([id, f]) =>
+        `<option value="${esc(id)}">${esc(f.handle || f.name || id)}</option>`
+      ).join('')}
+    </select>
+  </div>`;
+}
+
+// ── Friends event handlers ──────────────────────────────
+function _registerFriendHandlers() {
+
+  on('af:filter', (el) => {
+    _friendFilter = el.dataset.filter || 'all';
+    if (_tab === 'friends') render();
+  });
+
+  on('af:input', (el) => {
+    _friendInput = el.value || '';
+    // Partial update: only refresh the match result, not the whole page
+    const matches = _afMatch(_friendInput);
+    const existing = document.querySelector('.af-match');
+    const html     = _afMatchResult(matches);
+    if (existing)      { existing.outerHTML = html || '<div class="af-match" style="display:none"></div>'; }
+    else if (html) {
+      const btns = document.querySelector('.af-recv-btns');
+      if (btns) btns.insertAdjacentHTML('beforebegin', html);
+    }
+  });
+
+  on('af:add', () => {
+    const modalId = 'af-add-modal';
+    openModal({
+      id: modalId,
+      title: '+ Freund hinzufügen',
+      body: `<div style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <label class="af-modal-label">@Handle (Pflicht)</label>
+          <input id="af-add-handle" class="input" type="text" placeholder="@username" autocomplete="off">
+        </div>
+        <div>
+          <label class="af-modal-label">Name (optional)</label>
+          <input id="af-add-name" class="input" type="text" placeholder="Anzeigename" autocomplete="off">
+        </div>
+        <div>
+          <label class="af-modal-label">Notiz (optional)</label>
+          <input id="af-add-note" class="input" type="text" placeholder="z.B. aus Gruppe 3" autocomplete="off">
+        </div>
+        <button class="btn btn--primary btn--full" data-action="af:add:confirm" data-modal="${modalId}">
+          Hinzufügen
+        </button>
+      </div>`,
+      actions: []
+    });
+  });
+
+  on('af:add:confirm', (el) => {
+    const modalId = el.dataset.modal;
+    const raw     = document.getElementById('af-add-handle')?.value?.trim() || '';
+    const name    = document.getElementById('af-add-name')?.value?.trim() || '';
+    const note    = document.getElementById('af-add-note')?.value?.trim() || '';
+    if (!raw) { toast('@Handle ist erforderlich', 'error'); return; }
+    const handle = raw.startsWith('@') ? raw : '@' + raw;
+    const id     = _afId();
+    writeDB(`adminFriends/${id}`, {
+      handle, name: name || null, note: note || null,
+      given_by_me: 0, received_back: 0,
+      last_given_at: null, last_received_at: null, paused: false,
+    });
+    closeModal(modalId);
+    toast(`✅ ${handle} hinzugefügt`, 'success');
+    setTimeout(() => { if (_tab === 'friends') render(); }, 400);
+  });
+
+  on('af:given', async (el) => {
+    const id = el.dataset.id;
+    const f  = state.db.adminFriends?.[id];
+    if (!f) return;
+    const diff = _afDiff(f);
+    if (diff >= 10) {
+      const ok = await confirm(
+        `⚠️ ${f.handle}: ${f.given_by_me || 0} gegeben, ${f.received_back || 0} zurück (${diff}+ offen)`,
+        'Trotzdem als Support zählen?'
+      );
+      if (!ok) return;
+    }
+    const newVal = (f.given_by_me || 0) + 1;
+    writeDB(`adminFriends/${id}/given_by_me`, newVal);
+    writeDB(`adminFriends/${id}/last_given_at`, Date.now());
+    writeDB(`adminFriends/${id}/history/${_afId()}`, { timestamp: Date.now(), type: 'given' });
+    toast(`+1 für ${f.handle || id}`, 'success', 2000);
+    setTimeout(() => { if (_tab === 'friends') render(); }, 300);
+  });
+
+  on('af:set-recv', (el) => {
+    const id = el.dataset.id;
+    const f  = state.db.adminFriends?.[id];
+    if (!f) return;
+    _friendInput = f.handle || '';
+    render();
+    setTimeout(() => {
+      const inp = document.getElementById('af-input');
+      if (inp) { inp.focus(); inp.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    }, 100);
+  });
+
+  on('af:count-recv', () => {
+    const inpEl   = document.getElementById('af-input');
+    _friendInput  = inpEl?.value || _friendInput;
+    const matches = _afMatch(_friendInput);
+    let targetId  = null;
+    if (matches.length === 1) {
+      targetId = matches[0][0];
+    } else {
+      const sel = document.getElementById('af-manual-sel');
+      if (sel?.value) targetId = sel.value;
+    }
+    if (!targetId) {
+      toast('Kein Freund erkannt – bitte manuell auswählen', 'error', 3000);
+      return;
+    }
+    const f = state.db.adminFriends?.[targetId];
+    if (!f) return;
+    const snippet = _friendInput.trim().slice(0, 120) || null;
+    writeDB(`adminFriends/${targetId}/received_back`, (f.received_back || 0) + 1);
+    writeDB(`adminFriends/${targetId}/last_received_at`, Date.now());
+    writeDB(`adminFriends/${targetId}/history/${_afId()}`, {
+      timestamp: Date.now(), type: 'received', snippet,
+    });
+    toast(`✅ Back-Support von ${f.handle || targetId} gezählt`, 'success');
+    _friendInput = '';
+    setTimeout(() => { if (_tab === 'friends') render(); }, 300);
+  });
+
+  on('af:clear-input', () => {
+    _friendInput = '';
+    const inp = document.getElementById('af-input');
+    if (inp) inp.value = '';
+    document.querySelectorAll('.af-match').forEach(el => el.remove());
+  });
+
+  on('af:more', (el) => {
+    const id    = el.dataset.id;
+    const f     = state.db.adminFriends?.[id];
+    if (!f) return;
+    const light   = _afLight(f);
+    const diff    = _afDiff(f);
+    const history = Object.values(f.history || {})
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, 10);
+    const emoji = { green: '🟢', yellow: '🟡', red: '🔴' }[light];
+    const modalId = 'af-more-modal';
+    openModal({
+      id: modalId,
+      title: `${emoji} ${f.handle || id}`,
+      body: `<div style="display:flex;flex-direction:column;gap:12px">
+        <div class="af-modal-counts">
+          Ich: <strong>${f.given_by_me || 0}</strong> &nbsp;·&nbsp;
+          Zurück: <strong>${f.received_back || 0}</strong> &nbsp;·&nbsp;
+          Offen: <strong style="color:${diff >= 10 ? '#ef4444' : diff >= 5 ? '#eab308' : '#22c55e'}">${diff}</strong>
+        </div>
+        <div>
+          <label class="af-modal-label">Notiz</label>
+          <input id="af-more-note" class="input" type="text" value="${esc(f.note || '')}" placeholder="Notiz hinzufügen …">
+        </div>
+        ${history.length ? `
+          <div>
+            <div class="af-modal-label" style="margin-bottom:6px">Verlauf (letzte 10)</div>
+            <div class="af-history">
+              ${history.map(h => `
+                <div class="af-history-row">
+                  <span class="af-history-type">${h.type === 'given' ? '→ Ich' : '← Zurück'}</span>
+                  <span class="af-history-date">${new Date(h.timestamp).toLocaleDateString('de-DE')}</span>
+                  ${h.snippet ? `<div class="af-history-snip">"${esc(h.snippet.slice(0, 80))}"</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+        <div class="af-modal-actions">
+          <button class="btn btn--ghost btn--sm" style="color:var(--color-error)"
+            data-action="af:delete" data-id="${esc(id)}" data-modal="${modalId}">🗑 Löschen</button>
+          ${f.paused
+            ? `<button class="btn btn--ghost btn--sm" data-action="af:unpause" data-id="${esc(id)}" data-modal="${modalId}">▶ Fortsetzen</button>`
+            : `<button class="btn btn--ghost btn--sm" data-action="af:pause"   data-id="${esc(id)}" data-modal="${modalId}">⏸ Pausieren</button>`}
+          <button class="btn btn--primary btn--sm" style="margin-left:auto"
+            data-action="af:save-note" data-id="${esc(id)}" data-modal="${modalId}">Speichern</button>
+        </div>
+      </div>`,
+      actions: []
+    });
+  });
+
+  on('af:save-note', (el) => {
+    const id      = el.dataset.id;
+    const modalId = el.dataset.modal;
+    const note    = document.getElementById('af-more-note')?.value?.trim() || null;
+    writeDB(`adminFriends/${id}/note`, note);
+    closeModal(modalId);
+    toast('Notiz gespeichert', 'success', 2000);
+    setTimeout(() => { if (_tab === 'friends') render(); }, 300);
+  });
+
+  on('af:delete', async (el) => {
+    const id      = el.dataset.id;
+    const modalId = el.dataset.modal;
+    const f       = state.db.adminFriends?.[id];
+    const ok = await confirm(
+      `${f?.handle || id} wirklich löschen?`,
+      'Alle Zähler und der Verlauf werden entfernt.'
+    );
+    if (!ok) return;
+    writeDB(`adminFriends/${id}`, null);
+    closeModal(modalId);
+    toast('Freund gelöscht', 'info', 2000);
+    setTimeout(() => { if (_tab === 'friends') render(); }, 300);
+  });
+
+  on('af:pause', (el) => {
+    writeDB(`adminFriends/${el.dataset.id}/paused`, true);
+    closeModal(el.dataset.modal);
+    toast('Pausiert', 'info', 2000);
+    setTimeout(() => { if (_tab === 'friends') render(); }, 300);
+  });
+
+  on('af:unpause', (el) => {
+    writeDB(`adminFriends/${el.dataset.id}/paused`, false);
+    closeModal(el.dataset.modal);
+    toast('Fortgesetzt ▶', 'success', 2000);
+    setTimeout(() => { if (_tab === 'friends') render(); }, 300);
+  });
 }
 
 // ── Impersonation bar ──────────────────────────────────────
