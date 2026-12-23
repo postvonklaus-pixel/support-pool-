@@ -1061,6 +1061,7 @@
 }
 .af-card__handle:hover { text-decoration: underline; }
 .af-card__name   { font-size: var(--text-sm); color: var(--text-secondary); }
+.af-card__alias  { font-size: 11px; color: var(--text-secondary); }
 .af-card__note   { font-size: 11px; color: var(--text-tertiary); font-style: italic; }
 .af-card__counters { font-size: var(--text-sm); color: var(--text-secondary); }
 .af-card__counters strong { color: var(--text-primary); }

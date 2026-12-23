@@ -1888,8 +1888,10 @@ function _afMatch(text) {
   const lower = text.toLowerCase();
   return Object.entries(state.db.adminFriends || {}).filter(([, f]) => {
     const h = (f.handle || '').toLowerCase().replace(/^@/, '');
-    const n = (f.name   || '').toLowerCase();
-    return h && (lower.includes('@' + h) || lower.includes(h));
+    if (h && (lower.includes('@' + h) || lower.includes(h))) return true;
+    // Also match aliases (comma-separated alternative comment names)
+    const aliases = (f.alias || '').split(',').map(a => a.trim().toLowerCase()).filter(Boolean);
+    return aliases.some(a => a && (lower.includes('@' + a) || lower.includes(a)));
   });
 }
 
@@ -1900,12 +1902,21 @@ function _renderFriends() {
   const yellow = all.filter(([, f]) => _afLight(f) === 'yellow').length;
   const red    = all.filter(([, f]) => _afLight(f) === 'red').length;
 
-  // Sort: red → yellow → green, within same light by diff desc
-  const order = { red: 0, yellow: 1, green: 2 };
+  // Sort: unsupported today first (red→yellow→green), then already-done (oldest first)
+  const _now   = Date.now();
+  const _isDone = f => !!(f.last_given_at && _now - f.last_given_at < 86400000);
+  const order  = { red: 0, yellow: 1, green: 2 };
   const sorted = [...all].sort(([, a], [, b]) => {
-    const la = _afLight(a), lb = _afLight(b);
-    if (order[la] !== order[lb]) return order[la] - order[lb];
-    return _afDiff(b) - _afDiff(a);
+    const aDone = _isDone(a), bDone = _isDone(b);
+    if (aDone !== bDone) return aDone ? 1 : -1; // unsupported always above supported
+    if (!aDone) {
+      // Among unsupported: ampel order, then diff desc
+      const la = _afLight(a), lb = _afLight(b);
+      if (order[la] !== order[lb]) return order[la] - order[lb];
+      return _afDiff(b) - _afDiff(a);
+    }
+    // Among supported: oldest support first (closest to needing another round)
+    return (a.last_given_at || 0) - (b.last_given_at || 0);
   });
 
   let filtered = sorted.filter(([, f]) => {
@@ -2008,6 +2019,7 @@ function _afCard(id, f) {
           ${f.paused ? `<span class="af-badge af-badge--pause">pausiert</span>` : ''}
         </div>
         ${f.name && f.name !== f.handle ? `<div class="af-card__name">${esc(f.name)}</div>` : ''}
+        ${f.alias ? `<div class="af-card__alias">💬 Kommentar-Name: ${esc(f.alias)}</div>` : ''}
         ${f.note ? `<div class="af-card__note">${esc(f.note)}</div>` : ''}
         <div class="af-card__counters">
           Ich: <strong>${f.given_by_me || 0}</strong>
@@ -2115,6 +2127,10 @@ function _registerFriendHandlers() {
           <input id="af-add-name" class="input" type="text" placeholder="Anzeigename" autocomplete="off">
         </div>
         <div>
+          <label class="af-modal-label">Kommentar-Name / Alias (optional)</label>
+          <input id="af-add-alias" class="input" type="text" placeholder="z.B. Keith (Name im Kommentar)" autocomplete="off">
+        </div>
+        <div>
           <label class="af-modal-label">Notiz (optional)</label>
           <input id="af-add-note" class="input" type="text" placeholder="z.B. aus Gruppe 3" autocomplete="off">
         </div>
@@ -2130,6 +2146,7 @@ function _registerFriendHandlers() {
     const modalId = el.dataset.modal;
     const raw     = document.getElementById('af-add-handle')?.value?.trim() || '';
     const name    = document.getElementById('af-add-name')?.value?.trim() || '';
+    const alias   = document.getElementById('af-add-alias')?.value?.trim() || '';
     const note    = document.getElementById('af-add-note')?.value?.trim() || '';
     if (!raw) { toast('@Handle ist erforderlich', 'error'); return; }
     const handle = raw.startsWith('@') ? raw : '@' + raw;
@@ -2143,7 +2160,7 @@ function _registerFriendHandlers() {
     }
     const id     = _afId();
     const record = {
-      handle, name: name || null, note: note || null,
+      handle, name: name || null, alias: alias || null, note: note || null,
       given_by_me: 0, received_back: 0,
       last_given_at: null, last_received_at: null, paused: false,
     };
@@ -2259,6 +2276,11 @@ function _registerFriendHandlers() {
           Offen: <strong style="color:${diff >= 10 ? '#ef4444' : diff >= 5 ? '#eab308' : '#22c55e'}">${diff}</strong>
         </div>
         <div>
+          <label class="af-modal-label">Kommentar-Name / Alias</label>
+          <input id="af-more-alias" class="input" type="text" value="${esc(f.alias || '')}"
+            placeholder="z.B. Keith (Name im TikTok-Kommentar)">
+        </div>
+        <div>
           <label class="af-modal-label">Notiz</label>
           <input id="af-more-note" class="input" type="text" value="${esc(f.note || '')}" placeholder="Notiz hinzufügen …">
         </div>
@@ -2293,11 +2315,16 @@ function _registerFriendHandlers() {
   on('af:save-note', (el) => {
     const id      = el.dataset.id;
     const modalId = el.dataset.modal;
-    const note    = document.getElementById('af-more-note')?.value?.trim() || null;
-    if (state.db.adminFriends?.[id]) state.db.adminFriends[id].note = note;
-    writeDB(`adminFriends/${id}/note`, note);
+    const note    = document.getElementById('af-more-note')?.value?.trim()  || null;
+    const alias   = document.getElementById('af-more-alias')?.value?.trim() || null;
+    if (state.db.adminFriends?.[id]) {
+      state.db.adminFriends[id].note  = note;
+      state.db.adminFriends[id].alias = alias;
+    }
+    writeDB(`adminFriends/${id}/note`,  note);
+    writeDB(`adminFriends/${id}/alias`, alias);
     closeModal(modalId);
-    toast('Notiz gespeichert', 'success', 2000);
+    toast('Gespeichert', 'success', 2000);
     if (_tab === 'friends') render();
   });
 
