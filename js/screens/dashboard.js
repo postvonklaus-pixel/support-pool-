@@ -1082,11 +1082,26 @@ export function render() {
           </div>
           <div class="dash-tile__label">${t('adminPanel') || 'ADMIN'}</div>
           <div class="dash-tile__sub">${t('adminPanelOpen') || 'Panel öffnen'}</div>
-        </div>
+        </div>` : `
+        <div class="dash-tile dash-tile--weekly" data-action="dash:leaderboard"
+          role="button" tabindex="0" ${delay(7)}>
+          <div class="dash-tile__head">
+            <div class="dash-tile__ic dash-tile__ic--gray">${IC.weekly}</div>
+            <div class="dash-tile__value">${streak > 0 ? `🔥 ${streak}` : weeklyGiven}</div>
+          </div>
+          <div class="dash-tile__label">${streak > 0 ? (t('actStreak') || '🔥 STREAK') : (t('dashTileActivity') || 'AKTIVITÄT')}</div>
+          <div class="dash-tile__sub">🔄 ${weeklyGiven}${(u.streakRecord || 0) > (streak || 0) ? ` · 🏅 ${u.streakRecord}` : ''}</div>
+        </div>`}
+
+      </div>
+
+      ${isAdmin ? `
+      <!-- Admin quick-access tiles — separate row, doesn't affect existing grid -->
+      <div class="dash-row dash-row--admin-quick">
 
         <div class="dash-tile dash-tile--friends${_afData.open > 0 ? ' dash-tile--friends-open' : ''}"
           data-action="dash:friends" role="button" tabindex="0" ${delay(8)}>
-          ${_afData.red > 0   ? `<div class="dash-badge dash-badge--red">${_afData.red}</div>`       : ''}
+          ${_afData.red > 0 ? `<div class="dash-badge dash-badge--red">${_afData.red}</div>` : ''}
           ${_afData.yellow > 0 && !_afData.red ? `<div class="dash-badge dash-badge--yellow">${_afData.yellow}</div>` : ''}
           <div class="dash-tile__head">
             <div class="dash-tile__ic dash-tile__ic--violet">${IC.friends}</div>
@@ -1102,18 +1117,12 @@ export function render() {
               : _afData.open === 0 ? 'Alle heute supportet ✓'
               : `${_afData.done}/${_afData.total} heute · 🟢${_afData.green} 🟡${_afData.yellow} 🔴${_afData.red}`}
           </div>
-        </div>` : `
-        <div class="dash-tile dash-tile--weekly" data-action="dash:leaderboard"
-          role="button" tabindex="0" ${delay(7)}>
-          <div class="dash-tile__head">
-            <div class="dash-tile__ic dash-tile__ic--gray">${IC.weekly}</div>
-            <div class="dash-tile__value">${streak > 0 ? `🔥 ${streak}` : weeklyGiven}</div>
-          </div>
-          <div class="dash-tile__label">${streak > 0 ? (t('actStreak') || '🔥 STREAK') : (t('dashTileActivity') || 'AKTIVITÄT')}</div>
-          <div class="dash-tile__sub">🔄 ${weeklyGiven}${(u.streakRecord || 0) > (streak || 0) ? ` · 🏅 ${u.streakRecord}` : ''}</div>
-        </div>`}
+        </div>
 
-      </div>
+        <!-- Platzhalter für spätere Admin-Kacheln -->
+        <div></div>
+
+      </div>` : ''}
 
     </div>
   `;

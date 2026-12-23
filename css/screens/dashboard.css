@@ -327,6 +327,14 @@
 .dash-tile--urgent   { background: linear-gradient(135deg,rgba(234,88,12,.10),rgba(234,88,12,.03)); border-color:rgba(234,88,12,.22); box-shadow:0 4px 20px rgba(0,0,0,0.05); }
 .dash-tile--settings { background: var(--bg-glass); border-color:var(--border-subtle); box-shadow:0 4px 20px rgba(0,0,0,0.05); }
 .dash-tile--admin    { background: linear-gradient(135deg,rgba(76,29,149,.3),rgba(30,8,64,.2)); border-color:rgba(124,58,237,.3); box-shadow:0 4px 20px rgba(0,0,0,0.08); }
+/* Admin quick-access row — separate from dash-row--sm, no fixed height */
+.dash-row--admin-quick {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 0;
+}
 .dash-tile--friends  { background: linear-gradient(135deg,rgba(139,92,246,.18),rgba(76,29,149,.10)); border-color:rgba(139,92,246,.28); box-shadow:0 4px 20px rgba(0,0,0,0.06); }
 .dash-tile--friends-open { border-color: rgba(139,92,246,.55); }
 .dash-badge--yellow  { background: #d97706; }
