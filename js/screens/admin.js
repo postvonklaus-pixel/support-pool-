@@ -1902,9 +1902,11 @@ function _renderFriends() {
   const yellow = all.filter(([, f]) => _afLight(f) === 'yellow').length;
   const red    = all.filter(([, f]) => _afLight(f) === 'red').length;
 
-  // Sort: unsupported today first (red→yellow→green), then already-done (oldest first)
-  const _now   = Date.now();
-  const _isDone = f => !!(f.last_given_at && _now - f.last_given_at < 86400000);
+  // Progress: how many supported within the 12h window
+  const _now    = Date.now();
+  const _isDone = f => !!(f.last_given_at && _now - f.last_given_at < _AF_TIMER_MS);
+  const done    = all.filter(([, f]) => _isDone(f)).length;
+  const open    = all.length - done;
   const order  = { red: 0, yellow: 1, green: 2 };
   const sorted = [...all].sort(([, a], [, b]) => {
     const aDone = _isDone(a), bDone = _isDone(b);
@@ -1937,7 +1939,7 @@ function _renderFriends() {
   const matches = _afMatch(_friendInput);
 
   const filters = [
-    { key: 'all',    label: `Alle (${all.length})` },
+    { key: 'all',    label: 'Alle' },
     { key: 'green',  label: `🟢 ${green}` },
     { key: 'yellow', label: `🟡 ${yellow}` },
     { key: 'red',    label: `🔴 ${red}` },
@@ -1950,6 +1952,11 @@ function _renderFriends() {
         <div class="af-stats">
           <span class="af-stats__n">${all.length} Freunde</span>
           <span class="af-stats__lights">🟢 ${green} &nbsp;🟡 ${yellow} &nbsp;🔴 ${red}</span>
+          <span class="af-stats__progress${done === all.length && all.length > 0 ? ' af-stats__progress--all' : ''}">
+            ${all.length === 0 ? '' : done === all.length
+              ? '✓ Alle supportet heute'
+              : `✓ ${done} / ${all.length} heute · ${open} noch offen`}
+          </span>
         </div>
         <button class="btn btn--sm btn--primary" data-action="af:add">+ Freund</button>
       </div>
@@ -1981,10 +1988,12 @@ function _renderFriends() {
   `;
 }
 
+const _AF_TIMER_MS = 43200000; // 12h support window
+
 function _afAgo(ts) {
   if (!ts) return null;
   const diff  = Date.now() - ts;
-  if (diff >= 86400000) return null; // 24h — card returns to normal
+  if (diff >= _AF_TIMER_MS) return null; // 12h — card returns to normal
   const hours = Math.floor(diff / 3600000);
   const mins  = Math.floor(diff / 60000);
   if (diff < 60000)   return 'gerade';

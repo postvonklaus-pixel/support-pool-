@@ -990,6 +990,8 @@
 .af-stats { display: flex; flex-direction: column; gap: 2px; }
 .af-stats__n { font-size: var(--text-base); font-weight: var(--weight-bold); color: var(--text-primary); }
 .af-stats__lights { font-size: var(--text-sm); color: var(--text-secondary); }
+.af-stats__progress { font-size: var(--text-sm); color: var(--text-secondary); }
+.af-stats__progress--all { color: #22c55e; font-weight: var(--weight-semibold); }
 
 /* Filter pills */
 .af-filters { display: flex; flex-wrap: wrap; gap: 6px; }
