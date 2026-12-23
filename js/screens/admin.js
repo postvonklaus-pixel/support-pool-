@@ -20,9 +20,10 @@ let _memberSearch = '';
 let _skipBcEcho   = false;
 let _balAdjKey    = null;  // key of member being balance-adjusted
 let _adminViewAs  = null;  // original admin key during impersonation
-let _friendFilter = 'all';
-let _friendInput  = '';    // back-support paste text
-let _friendRecvId = null;  // id set by +1 Zurück button — bypass text matching
+let _friendFilter    = 'all';
+let _friendInput     = '';    // back-support paste text
+let _friendRecvId    = null;  // id set by +1 Zurück button — bypass text matching
+let _editingAliasId  = null;  // card currently in alias-edit mode
 
 // ── Admin auth guard ───────────────────────────────────────
 function _isAdmin(cu) {
@@ -2027,7 +2028,17 @@ function _afCard(id, f) {
           ${f.paused ? `<span class="af-badge af-badge--pause">pausiert</span>` : ''}
         </div>
         ${f.name && f.name !== f.handle ? `<div class="af-card__name">${esc(f.name)}</div>` : ''}
-        ${f.alias ? `<div class="af-card__alias">💬 Kommentar-Name: ${esc(f.alias)}</div>` : ''}
+        ${_editingAliasId === id
+          ? `<div class="af-alias-edit-row">
+              <input class="af-alias-inp" id="af-alias-${esc(id)}" data-id="${esc(id)}"
+                value="${esc(f.alias || '')}" placeholder="Kommentar-Name …" autocomplete="off">
+              <button class="af-alias-btn af-alias-btn--save" data-action="af:alias-save" data-id="${esc(id)}">✓</button>
+              <button class="af-alias-btn af-alias-btn--cancel" data-action="af:alias-cancel" data-id="${esc(id)}">✕</button>
+            </div>`
+          : `<div class="af-card__alias${f.alias ? '' : ' af-card__alias--empty'}"
+                data-action="af:alias-edit" data-id="${esc(id)}">
+                ${f.alias ? `💬 ${esc(f.alias)} <span class="af-alias-pencil">✎</span>` : '<span class="af-alias-add">+ Alias</span>'}
+             </div>`}
         ${f.note ? `<div class="af-card__note">${esc(f.note)}</div>` : ''}
         <div class="af-card__counters">
           Ich: <strong>${f.given_by_me || 0}</strong>
@@ -2095,8 +2106,55 @@ function _afMatchResult(matches) {
   </div>`;
 }
 
+// ── Alias inline-edit helper ──────────────────────────────
+function _saveAlias(id, raw) {
+  const val = raw.trim();
+  const f   = (state.db.adminFriends || {})[id];
+  if (!f) return;
+  state.db.adminFriends[id] = { ...f, alias: val || null };
+  writeDB(`adminFriends/${id}/alias`, val || null);
+  _editingAliasId = null;
+  if (_tab === 'friends') render();
+  toast(val ? `Alias: ${val}` : 'Alias entfernt', 'success', 1500);
+}
+
 // ── Friends event handlers ──────────────────────────────
 function _registerFriendHandlers() {
+
+  // Global keydown delegation for alias inline input (Enter/Escape)
+  document.addEventListener('keydown', (e) => {
+    if (!e.target.matches('.af-alias-inp')) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      _saveAlias(e.target.dataset.id, e.target.value);
+    } else if (e.key === 'Escape') {
+      _editingAliasId = null;
+      if (_tab === 'friends') render();
+    }
+  }, { passive: false });
+
+  on('af:alias-edit', (el) => {
+    _editingAliasId = el.dataset.id;
+    if (_tab === 'friends') {
+      render();
+      // Auto-focus and select-all after render
+      setTimeout(() => {
+        const inp = document.getElementById(`af-alias-${_editingAliasId}`);
+        if (inp) { inp.focus(); inp.select(); }
+      }, 30);
+    }
+  });
+
+  on('af:alias-save', (el) => {
+    const id  = el.dataset.id;
+    const inp = document.getElementById(`af-alias-${id}`);
+    _saveAlias(id, inp?.value ?? '');
+  });
+
+  on('af:alias-cancel', (el) => {
+    _editingAliasId = null;
+    if (_tab === 'friends') render();
+  });
 
   on('af:filter', (el) => {
     _friendFilter = el.dataset.filter || 'all';

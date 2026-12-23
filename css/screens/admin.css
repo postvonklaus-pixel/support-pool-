@@ -1063,7 +1063,17 @@
 }
 .af-card__handle:hover { text-decoration: underline; }
 .af-card__name   { font-size: var(--text-sm); color: var(--text-secondary); }
-.af-card__alias  { font-size: 11px; color: var(--text-secondary); }
+.af-card__alias  { font-size: 11px; color: var(--text-secondary); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.af-card__alias:hover { color: var(--accent-primary); }
+.af-card__alias--empty { opacity: 0.45; }
+.af-card__alias--empty:hover { opacity: 0.85; color: var(--accent-primary); }
+.af-alias-pencil { font-size: 10px; opacity: 0.5; }
+.af-alias-add { font-size: 11px; }
+.af-alias-edit-row { display: flex; align-items: center; gap: 4px; margin: 2px 0; }
+.af-alias-inp { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid var(--accent-primary); border-radius: 6px; padding: 3px 7px; font-size: 12px; color: var(--text-primary); outline: none; min-width: 0; }
+.af-alias-btn { background: none; border: 1px solid rgba(255,255,255,0.15); border-radius: 5px; padding: 2px 7px; font-size: 12px; cursor: pointer; line-height: 1.4; }
+.af-alias-btn--save   { color: #22c55e; border-color: rgba(34,197,94,0.3); }
+.af-alias-btn--cancel { color: var(--text-secondary); }
 .af-card__note   { font-size: 11px; color: var(--text-tertiary); font-style: italic; }
 .af-card__counters { font-size: var(--text-sm); color: var(--text-secondary); }
 .af-card__counters strong { color: var(--text-primary); }
