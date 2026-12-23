@@ -1108,7 +1108,7 @@ export function render() {
             <div class="dash-tile__value" style="font-size:13px;text-align:right">
               ${_afData.total === 0 ? '—'
                 : _afData.open === 0 ? '✓'
-                : `${_afData.open}<span style="font-size:10px;opacity:.6"> offen</span>`}
+                : `⏰ ${_afData.open}<span style="font-size:10px;opacity:.6"> offen</span>`}
             </div>
           </div>
           <div class="dash-tile__label">ADMIN · FREUNDE</div>
