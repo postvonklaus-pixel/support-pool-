@@ -2202,6 +2202,8 @@ function _registerFriendHandlers() {
     if (!state.db.adminFriends) state.db.adminFriends = {};
     state.db.adminFriends[id] = record;
     writeDB(`adminFriends/${id}`, record);
+    _friendInput   = '';
+    _friendRecvId  = null;
     closeModal(modalId);
     toast(`✅ ${handle} hinzugefügt`, 'success');
     if (_tab === 'friends') render();
