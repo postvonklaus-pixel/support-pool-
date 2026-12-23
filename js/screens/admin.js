@@ -22,6 +22,7 @@ let _balAdjKey    = null;  // key of member being balance-adjusted
 let _adminViewAs  = null;  // original admin key during impersonation
 let _friendFilter = 'all';
 let _friendInput  = '';    // back-support paste text
+let _friendRecvId = null;  // id set by +1 Zurück button — bypass text matching
 
 // ── Admin auth guard ───────────────────────────────────────
 function _isAdmin(cu) {
@@ -1969,22 +1970,41 @@ function _renderFriends() {
   `;
 }
 
+function _afAgo(ts) {
+  if (!ts) return null;
+  const diff  = Date.now() - ts;
+  const hours = Math.floor(diff / 3600000);
+  const mins  = Math.floor(diff / 60000);
+  if (diff < 60000)   return 'gerade';
+  if (diff < 3600000) return `vor ${mins}m`;
+  if (hours < 24)     return `vor ${hours}h`;
+  if (hours < 48)     return 'gestern';
+  return null; // older → don't highlight
+}
+
 function _afCard(id, f) {
-  const light  = _afLight(f);
-  const diff   = _afDiff(f);
-  const colors = { green: '#22c55e', yellow: '#eab308', red: '#ef4444' };
-  const bgCls  = `af-card--${light}`;
-  const paused = f.paused ? ' af-card--paused' : '';
+  const light   = _afLight(f);
+  const diff    = _afDiff(f);
+  const colors  = { green: '#22c55e', yellow: '#eab308', red: '#ef4444' };
+  const bgCls   = `af-card--${light}`;
+  const paused  = f.paused ? ' af-card--paused' : '';
+  const ago     = _afAgo(f.last_given_at);
+  const recent  = !!ago; // supported within 48h
+
+  // TikTok URL — handle already includes @
+  const tikUrl  = `https://www.tiktok.com/${esc(f.handle || '')}`;
 
   return `
-    <div class="af-card ${bgCls}${paused}">
+    <div class="af-card ${bgCls}${paused}${recent ? ' af-card--recent' : ''}">
       <div class="af-card__dot" style="background:${colors[light]}"></div>
       <div class="af-card__body">
         <div class="af-card__toprow">
-          <span class="af-card__handle">${esc(f.handle || id)}</span>
+          <a class="af-card__handle" href="${tikUrl}" target="_blank" rel="noopener"
+            title="TikTok öffnen">${esc(f.handle || id)}</a>
           ${diff > 0
             ? `<span class="af-badge af-badge--${light}">+${diff} offen</span>`
             : `<span class="af-badge af-badge--ok">✓</span>`}
+          ${ago ? `<span class="af-badge af-badge--done">✓ ${ago}</span>` : ''}
           ${f.paused ? `<span class="af-badge af-badge--pause">pausiert</span>` : ''}
         </div>
         ${f.name && f.name !== f.handle ? `<div class="af-card__name">${esc(f.name)}</div>` : ''}
@@ -2001,8 +2021,11 @@ function _afCard(id, f) {
         </div>
       </div>
       <div class="af-card__btns">
-        <button class="af-btn af-btn--give${light === 'red' ? ' af-btn--warn' : ''}"
-          data-action="af:given" data-id="${esc(id)}">+1 Ich</button>
+        <button class="af-btn af-btn--give${light === 'red' ? ' af-btn--warn' : ''}${recent ? ' af-btn--given' : ''}"
+          data-action="af:given" data-id="${esc(id)}"
+          title="${recent ? 'Nochmal +1 Ich (schon ' + ago + ')' : '+1 Support von mir'}">
+          ${recent ? '✓+1 Ich' : '+1 Ich'}
+        </button>
         <button class="af-btn af-btn--recv"
           data-action="af:set-recv" data-id="${esc(id)}">+1 Zurück</button>
         <button class="af-btn af-btn--more"
@@ -2049,6 +2072,7 @@ function _registerFriendHandlers() {
   });
 
   on('af:input', (el) => {
+    _friendRecvId = null; // user is typing manually — reset direct target
     _friendInput = el.value || '';
     // Partial update: only refresh the match result, not the whole page
     const matches = _afMatch(_friendInput);
@@ -2094,6 +2118,14 @@ function _registerFriendHandlers() {
     const note    = document.getElementById('af-add-note')?.value?.trim() || '';
     if (!raw) { toast('@Handle ist erforderlich', 'error'); return; }
     const handle = raw.startsWith('@') ? raw : '@' + raw;
+    // Duplicate check
+    const existing = Object.values(state.db.adminFriends || {}).find(
+      f => (f.handle || '').toLowerCase() === handle.toLowerCase()
+    );
+    if (existing) {
+      toast(`${handle} ist bereits in deiner Liste`, 'error', 3000);
+      return;
+    }
     const id     = _afId();
     const record = {
       handle, name: name || null, note: note || null,
@@ -2136,7 +2168,8 @@ function _registerFriendHandlers() {
     const id = el.dataset.id;
     const f  = state.db.adminFriends?.[id];
     if (!f) return;
-    _friendInput = f.handle || '';
+    _friendRecvId = id;      // direct target — no text matching needed
+    _friendInput  = f.handle || '';
     render();
     setTimeout(() => {
       const inp = document.getElementById('af-input');
@@ -2145,15 +2178,22 @@ function _registerFriendHandlers() {
   });
 
   on('af:count-recv', () => {
-    const inpEl   = document.getElementById('af-input');
-    _friendInput  = inpEl?.value || _friendInput;
-    const matches = _afMatch(_friendInput);
-    let targetId  = null;
-    if (matches.length === 1) {
-      targetId = matches[0][0];
-    } else {
-      const sel = document.getElementById('af-manual-sel');
-      if (sel?.value) targetId = sel.value;
+    const inpEl  = document.getElementById('af-input');
+    _friendInput = inpEl?.value || _friendInput;
+
+    // Priority 1: direct target from +1 Zurück button
+    let targetId = _friendRecvId;
+    _friendRecvId = null;
+
+    // Priority 2: text matching
+    if (!targetId) {
+      const matches = _afMatch(_friendInput);
+      if (matches.length === 1) {
+        targetId = matches[0][0];
+      } else {
+        const sel = document.getElementById('af-manual-sel');
+        if (sel?.value) targetId = sel.value;
+      }
     }
     if (!targetId) {
       toast('Kein Freund erkannt – bitte manuell auswählen', 'error', 3000);

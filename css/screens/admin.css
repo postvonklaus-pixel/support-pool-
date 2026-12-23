@@ -1041,7 +1041,13 @@
 
 .af-card__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .af-card__toprow { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.af-card__handle { font-weight: var(--weight-bold); font-size: var(--text-base); color: var(--text-primary); }
+.af-card__handle {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-base);
+  color: var(--accent-primary);
+  text-decoration: none;
+}
+.af-card__handle:hover { text-decoration: underline; }
 .af-card__name   { font-size: var(--text-sm); color: var(--text-secondary); }
 .af-card__note   { font-size: 11px; color: var(--text-tertiary); font-style: italic; }
 .af-card__counters { font-size: var(--text-sm); color: var(--text-secondary); }
@@ -1061,6 +1067,7 @@
 .af-badge--yellow { background: rgba(234,179,8,0.18);  color: #eab308; }
 .af-badge--green  { background: rgba(34,197,94,0.18);  color: #22c55e; }
 .af-badge--ok     { background: rgba(34,197,94,0.14);  color: #22c55e; }
+.af-badge--done   { background: rgba(34,197,94,0.22);  color: #22c55e; font-weight: var(--weight-bold); }
 .af-badge--pause  { background: rgba(255,255,255,0.08); color: var(--text-tertiary); }
 
 /* Action buttons on card */
@@ -1087,6 +1094,11 @@
 .af-btn--recv:hover { background: rgba(34,197,94,0.22); }
 .af-btn--more { background: transparent; border-color: transparent; color: var(--text-tertiary); font-size: 16px; padding: 2px 8px; }
 .af-btn--more:hover { color: var(--text-primary); }
+.af-btn--given { background: rgba(34,197,94,0.1); border-color: rgba(34,197,94,0.3); color: #22c55e; }
+.af-btn--given:hover { background: rgba(34,197,94,0.2); }
+
+/* Card with recent support — subtle green tint to show "already done" */
+.af-card--recent { background: color-mix(in srgb, var(--bg-elevated) 90%, #22c55e 10%); }
 
 /* Back-support capture section */
 .af-recv-section {
