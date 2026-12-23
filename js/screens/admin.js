@@ -1973,13 +1973,12 @@ function _renderFriends() {
 function _afAgo(ts) {
   if (!ts) return null;
   const diff  = Date.now() - ts;
+  if (diff >= 86400000) return null; // 24h — card returns to normal
   const hours = Math.floor(diff / 3600000);
   const mins  = Math.floor(diff / 60000);
   if (diff < 60000)   return 'gerade';
   if (diff < 3600000) return `vor ${mins}m`;
-  if (hours < 24)     return `vor ${hours}h`;
-  if (hours < 48)     return 'gestern';
-  return null; // older → don't highlight
+  return `vor ${hours}h`;
 }
 
 function _afCard(id, f) {
@@ -2000,7 +1999,8 @@ function _afCard(id, f) {
       <div class="af-card__body">
         <div class="af-card__toprow">
           <a class="af-card__handle" href="${tikUrl}" target="_blank" rel="noopener"
-            title="TikTok öffnen">${esc(f.handle || id)}</a>
+            data-action="af:tap-name" data-id="${esc(id)}"
+            title="TikTok öffnen · zählt als Support">${esc(f.handle || id)}</a>
           ${diff > 0
             ? `<span class="af-badge af-badge--${light}">+${diff} offen</span>`
             : `<span class="af-badge af-badge--ok">✓</span>`}
@@ -2083,6 +2083,21 @@ function _registerFriendHandlers() {
       const btns = document.querySelector('.af-recv-btns');
       if (btns) btns.insertAdjacentHTML('beforebegin', html);
     }
+  });
+
+  // Handle-Klick: öffnet TikTok UND zählt sofort als +1 Support
+  on('af:tap-name', (el) => {
+    const id = el.dataset.id;
+    const f  = state.db.adminFriends?.[id];
+    if (!f) return false;
+    const newVal = (f.given_by_me || 0) + 1;
+    state.db.adminFriends[id].given_by_me   = newVal;
+    state.db.adminFriends[id].last_given_at = Date.now();
+    writeDB(`adminFriends/${id}/given_by_me`, newVal);
+    writeDB(`adminFriends/${id}/last_given_at`, Date.now());
+    writeDB(`adminFriends/${id}/history/${_afId()}`, { timestamp: Date.now(), type: 'given' });
+    if (_tab === 'friends') render();
+    return false; // let href open TikTok in new tab
   });
 
   on('af:add', () => {

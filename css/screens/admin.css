@@ -1011,8 +1011,20 @@
   font-weight: var(--weight-semibold);
 }
 
-/* Friend cards list */
-.af-list { display: flex; flex-direction: column; gap: 10px; }
+/* Friend cards list — max 8 cards visible, then scroll */
+.af-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 800px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-subtle) transparent;
+  padding-right: 2px;
+}
+.af-list::-webkit-scrollbar { width: 4px; }
+.af-list::-webkit-scrollbar-track { background: transparent; }
+.af-list::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 4px; }
 .af-empty { color: var(--text-tertiary); font-size: var(--text-sm); padding: 12px 0; text-align: center; }
 
 /* Individual friend card */
