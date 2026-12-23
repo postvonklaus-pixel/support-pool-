@@ -2055,11 +2055,23 @@ function _afCard(id, f) {
   `;
 }
 
+function _afExtractHandle(text) {
+  if (!text) return '';
+  const m = text.trim().match(/^@?([\w.]+)/);
+  return m ? m[1] : '';
+}
+
 function _afMatchResult(matches) {
   if (!_friendInput.trim()) return '';
   if (!matches.length) {
+    const suggested = _afExtractHandle(_friendInput);
     return `<div class="af-match af-match--none">
-      Kein passender Freund erkannt — manuell wählen:
+      <span>Kein Freund erkannt</span>
+      ${suggested
+        ? `<button class="btn btn--sm af-btn-add-quick" data-action="af:add-from-input"
+             data-handle="${esc(suggested)}">+ @${esc(suggested)} hinzufügen</button>`
+        : ''}
+      — oder manuell wählen:
       <select class="af-manual-sel" id="af-manual-sel">
         <option value="">Freund auswählen …</option>
         ${Object.entries(state.db.adminFriends || {}).map(([id, f]) =>
@@ -2120,7 +2132,7 @@ function _registerFriendHandlers() {
     return false; // let href open TikTok in new tab
   });
 
-  on('af:add', () => {
+  function _openAddFriendModal(prefillHandle = '') {
     const modalId = 'af-add-modal';
     openModal({
       id: modalId,
@@ -2128,7 +2140,8 @@ function _registerFriendHandlers() {
       body: `<div style="display:flex;flex-direction:column;gap:12px">
         <div>
           <label class="af-modal-label">@Handle (Pflicht)</label>
-          <input id="af-add-handle" class="input" type="text" placeholder="@username" autocomplete="off">
+          <input id="af-add-handle" class="input" type="text" placeholder="@username" autocomplete="off"
+            value="${esc(prefillHandle ? '@' + prefillHandle.replace(/^@/, '') : '')}">
         </div>
         <div>
           <label class="af-modal-label">Name (optional)</label>
@@ -2148,6 +2161,17 @@ function _registerFriendHandlers() {
       </div>`,
       actions: []
     });
+    if (prefillHandle) {
+      // Move cursor to Name field so handle is confirmed and user can proceed
+      setTimeout(() => document.getElementById('af-add-name')?.focus(), 80);
+    }
+  }
+
+  on('af:add', () => _openAddFriendModal());
+
+  on('af:add-from-input', (el) => {
+    const handle = el.dataset.handle || _afExtractHandle(_friendInput);
+    _openAddFriendModal(handle);
   });
 
   on('af:add:confirm', (el) => {
