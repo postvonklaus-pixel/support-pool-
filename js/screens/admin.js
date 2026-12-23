@@ -1973,14 +1973,13 @@ function _renderFriends() {
       </div>
 
       <div class="af-recv-section">
-        <div class="af-recv-title">📋 Back-Support erfassen</div>
+        <div class="af-recv-title">📋 Support erfassen</div>
         <textarea class="af-recv-input" id="af-input" data-action="af:input"
           placeholder="TikTok-Kommentar oder @handle einfügen …" rows="3">${esc(_friendInput)}</textarea>
         ${_afMatchResult(matches)}
         <div class="af-recv-btns">
-          <button class="btn btn--primary btn--sm" style="flex:1" data-action="af:count-recv">
-            Als Back-Support zählen
-          </button>
+          <button class="btn btn--sm af-btn-input-give" data-action="af:count-given">+1 Ich</button>
+          <button class="btn btn--primary btn--sm af-btn-input-recv" data-action="af:count-recv">✓ Zurück</button>
           <button class="btn btn--ghost btn--sm" data-action="af:clear-input">✕</button>
         </div>
       </div>
@@ -2165,6 +2164,8 @@ function _registerFriendHandlers() {
     );
     if (existing) {
       toast(`${handle} ist bereits in deiner Liste`, 'error', 3000);
+      const inp = document.getElementById('af-add-handle');
+      if (inp) { inp.value = ''; inp.focus(); }
       return;
     }
     const id     = _afId();
@@ -2216,6 +2217,48 @@ function _registerFriendHandlers() {
       const inp = document.getElementById('af-input');
       if (inp) { inp.focus(); inp.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     }, 100);
+  });
+
+  on('af:count-given', async () => {
+    const inpEl  = document.getElementById('af-input');
+    _friendInput = inpEl?.value || _friendInput;
+
+    const targetId = _friendRecvId
+      ? (_friendRecvId in (state.db.adminFriends || {}) ? _friendRecvId : null)
+      : null;
+
+    let id = targetId;
+    if (!id) {
+      const ms = _afMatch(_friendInput);
+      if (!ms.length) { toast('Kein Freund erkannt', 'error', 2500); return; }
+      if (ms.length > 1) { toast('Mehrere Treffer — nutze +1 Ich auf der Karte', 'error', 3000); return; }
+      id = ms[0][0];
+    }
+
+    const f = (state.db.adminFriends || {})[id];
+    if (!f) { toast('Freund nicht gefunden', 'error', 2500); return; }
+
+    const diff = _afDiff(f);
+    if (diff >= 10) {
+      const ok = await confirm(
+        `Du hast ${f.handle || id} schon ${diff}× mehr supportet als zurückbekommen. Trotzdem +1 Ich?`,
+        'Ja, zählen', 'Abbrechen'
+      );
+      if (!ok) return;
+    }
+
+    const now   = Date.now();
+    const given = (f.given_by_me || 0) + 1;
+    state.db.adminFriends[id] = { ...f, given_by_me: given, last_given_at: now };
+    render();
+    writeDB(`adminFriends/${id}`, {
+      ...f, given_by_me: given, last_given_at: now,
+      history: [...(f.history || []), { type: 'ich', at: now }],
+    });
+    _friendInput = '';
+    _friendRecvId = null;
+    toast(`+1 Ich für ${f.handle || id}`, 'success', 2000);
+    render();
   });
 
   on('af:count-recv', () => {
