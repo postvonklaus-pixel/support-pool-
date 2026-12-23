@@ -34,6 +34,12 @@ function _isAdmin(cu) {
 }
 
 export function render() {
+  // Allow dashboard tile to deep-link directly to a tab
+  if (state.ui._pendingAdminTab) {
+    _tab = state.ui._pendingAdminTab;
+    state.ui._pendingAdminTab = null;
+  }
+
   // Skip echo-render triggered by bc:save so textarea keeps focus
   if (_skipBcEcho && _tab === 'broadcast') { _skipBcEcho = false; return; }
   _skipBcEcho = false;

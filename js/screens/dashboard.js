@@ -46,6 +46,7 @@ const IC = {
   urgent:   `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
   settings: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
   admin:    `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+  friends:  `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
   weekly:   `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
   spotlight: `<span style="font-size:18px;line-height:1">🏆</span>`,
   branding:  `<span style="font-size:18px;line-height:1">🛡️</span>`,
@@ -939,6 +940,19 @@ export function render() {
   const myVids      = Object.values(state.db.videos || {}).filter(v =>
     (v.ownerKey || v.owner || '').toLowerCase() === myKey
   ).length;
+
+  // ── Admin-only: friends quick-stats ──────────────────────
+  const _afData = isAdmin ? (() => {
+    const all = Object.entries(state.db.adminFriends || {});
+    const now  = Date.now();
+    const AF_WIN = 43200000; // 12h — matches admin.js _AF_TIMER_MS
+    const afDone  = all.filter(([, f]) => f.last_given_at && now - f.last_given_at < AF_WIN).length;
+    const afOpen  = all.length - afDone;
+    const afRed   = all.filter(([, f]) => { const d=(f.given_by_me||0)-(f.received_back||0); return d>=10; }).length;
+    const afYellow= all.filter(([, f]) => { const d=(f.given_by_me||0)-(f.received_back||0); return d>=5&&d<10; }).length;
+    const afGreen = all.length - afRed - afYellow;
+    return { total: all.length, done: afDone, open: afOpen, red: afRed, yellow: afYellow, green: afGreen };
+  })() : null;
   const rankIcon    = _rankIcon(given);
   const boostTimer  = _boostRemaining(myKey);
   const delay       = (n) => `style="animation-delay:${n * 50}ms"`;
@@ -1068,6 +1082,26 @@ export function render() {
           </div>
           <div class="dash-tile__label">${t('adminPanel') || 'ADMIN'}</div>
           <div class="dash-tile__sub">${t('adminPanelOpen') || 'Panel öffnen'}</div>
+        </div>
+
+        <div class="dash-tile dash-tile--friends${_afData.open > 0 ? ' dash-tile--friends-open' : ''}"
+          data-action="dash:friends" role="button" tabindex="0" ${delay(8)}>
+          ${_afData.red > 0   ? `<div class="dash-badge dash-badge--red">${_afData.red}</div>`       : ''}
+          ${_afData.yellow > 0 && !_afData.red ? `<div class="dash-badge dash-badge--yellow">${_afData.yellow}</div>` : ''}
+          <div class="dash-tile__head">
+            <div class="dash-tile__ic dash-tile__ic--violet">${IC.friends}</div>
+            <div class="dash-tile__value" style="font-size:13px;text-align:right">
+              ${_afData.total === 0 ? '—'
+                : _afData.open === 0 ? '✓'
+                : `${_afData.open}<span style="font-size:10px;opacity:.6"> offen</span>`}
+            </div>
+          </div>
+          <div class="dash-tile__label">ADMIN · FREUNDE</div>
+          <div class="dash-tile__sub">
+            ${_afData.total === 0 ? 'Noch keine Freunde'
+              : _afData.open === 0 ? 'Alle heute supportet ✓'
+              : `${_afData.done}/${_afData.total} heute · 🟢${_afData.green} 🟡${_afData.yellow} 🔴${_afData.red}`}
+          </div>
         </div>` : `
         <div class="dash-tile dash-tile--weekly" data-action="dash:leaderboard"
           role="button" tabindex="0" ${delay(7)}>
@@ -1099,6 +1133,10 @@ function _registerHandlers() {
   on('dash:leaderboard', () => {
     state.ui._pendingHomeTab = 'leaderboard';
     goScreen('home');
+  });
+  on('dash:friends', () => {
+    state.ui._pendingAdminTab = 'friends';
+    goScreen('admin');
   });
   on('dash:spotlight', () => {
     const sp = state.db.spotlight?.currentWeek;
