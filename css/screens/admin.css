@@ -1155,6 +1155,9 @@
 .af-recv-btns { display: flex; gap: 8px; }
 .af-btn-input-give { background: rgba(34,197,94,0.12); color: #22c55e; border: 1px solid rgba(34,197,94,0.3); flex: 1; }
 .af-btn-input-give:hover { background: rgba(34,197,94,0.22); }
+.af-btn-search { flex: none; padding: 0 10px; }
+@keyframes af-highlight { 0%,100%{box-shadow:none} 20%{box-shadow:0 0 0 3px var(--accent-primary),0 4px 24px rgba(139,92,246,.45)} 80%{box-shadow:0 0 0 3px var(--accent-primary),0 4px 24px rgba(139,92,246,.45)} }
+.af-card--highlight { animation: af-highlight 1.6s ease both; }
 .af-btn-input-recv { flex: 1.4; }
 
 /* Match result */

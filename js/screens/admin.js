@@ -1985,6 +1985,7 @@ function _renderFriends() {
           placeholder="TikTok-Kommentar oder @handle einfügen …" rows="3">${esc(_friendInput)}</textarea>
         ${_afMatchResult(matches)}
         <div class="af-recv-btns">
+          <button class="btn btn--ghost btn--sm af-btn-search" data-action="af:search">🔍</button>
           <button class="btn btn--sm af-btn-input-give" data-action="af:count-given">+1 Ich</button>
           <button class="btn btn--primary btn--sm af-btn-input-recv" data-action="af:count-recv">✓ Zurück</button>
           <button class="btn btn--ghost btn--sm" data-action="af:clear-input">✕</button>
@@ -2020,7 +2021,7 @@ function _afCard(id, f) {
   const tikUrl  = `https://www.tiktok.com/${esc(f.handle || '')}`;
 
   return `
-    <div class="af-card ${bgCls}${paused}${recent ? ' af-card--recent' : ''}">
+    <div class="af-card ${bgCls}${paused}${recent ? ' af-card--recent' : ''}" id="af-card-${esc(id)}">
       <div class="af-card__dot" style="background:${colors[light]}"></div>
       <div class="af-card__body">
         <div class="af-card__toprow">
@@ -2125,6 +2126,14 @@ function _saveAlias(id, raw) {
 }
 
 // ── Friends event handlers ──────────────────────────────
+function _clearInputNow() {
+  _friendInput  = '';
+  _friendRecvId = null;
+  const inp = document.getElementById('af-input');
+  if (inp) inp.value = '';
+  document.querySelectorAll('.af-match').forEach(el => el.remove());
+}
+
 function _registerFriendHandlers() {
 
   // Global keydown delegation for alias inline input (Enter/Escape)
@@ -2309,9 +2318,28 @@ function _registerFriendHandlers() {
     }, 100);
   });
 
+  on('af:search', () => {
+    const inpEl = document.getElementById('af-input');
+    const raw   = inpEl?.value || _friendInput;
+    if (!raw.trim()) return;
+    const matches = _afMatch(raw);
+    _clearInputNow();
+    if (!matches.length) { toast('Kein Freund erkannt', 'error', 2000); return; }
+    const [id] = matches[0];
+    const f = (state.db.adminFriends || {})[id];
+    const cardEl = document.getElementById(`af-card-${id}`);
+    if (cardEl) {
+      cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      cardEl.classList.add('af-card--highlight');
+      setTimeout(() => cardEl.classList.remove('af-card--highlight'), 1600);
+    }
+    toast(`@${f?.handle || id} gefunden`, 'info', 1500);
+  });
+
   on('af:count-given', async () => {
     const inpEl  = document.getElementById('af-input');
     _friendInput = inpEl?.value || _friendInput;
+    if (inpEl) inpEl.value = ''; // sofort leeren
 
     const targetId = _friendRecvId
       ? (_friendRecvId in (state.db.adminFriends || {}) ? _friendRecvId : null)
@@ -2354,6 +2382,7 @@ function _registerFriendHandlers() {
   on('af:count-recv', () => {
     const inpEl  = document.getElementById('af-input');
     _friendInput = inpEl?.value || _friendInput;
+    if (inpEl) inpEl.value = ''; // sofort leeren
 
     // Priority 1: direct target from +1 Zurück button
     let targetId = _friendRecvId;
