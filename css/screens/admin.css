@@ -1125,18 +1125,18 @@
 /* Card with recent support — subtle green tint to show "already done" */
 .af-card--recent { background: color-mix(in srgb, var(--bg-elevated) 90%, #22c55e 10%); }
 
-/* Back-support capture section */
+/* Back-support capture section — gleiche Optik wie af-card */
 .af-recv-section {
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-primary);
   border-radius: 12px;
-  padding: 14px;
+  padding: 12px 12px 12px 10px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 4px;
 }
-.af-recv-title { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-secondary); }
+.af-recv-title { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--accent-primary); }
 .af-recv-input {
   width: 100%;
   background: rgba(255,255,255,0.04);

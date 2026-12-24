@@ -1968,6 +1968,19 @@ function _renderFriends() {
         <button class="btn btn--sm btn--primary" data-action="af:add">+ Freund</button>
       </div>
 
+      <div class="af-recv-section">
+        <div class="af-recv-title">📋 Support erfassen</div>
+        <textarea class="af-recv-input" id="af-input" data-action="af:input"
+          placeholder="TikTok-Kommentar oder @handle einfügen …" rows="2">${esc(_friendInput)}</textarea>
+        ${_afMatchResult(matches)}
+        <div class="af-recv-btns">
+          <button class="btn btn--ghost btn--sm af-btn-search" data-action="af:search">🔍</button>
+          <button class="btn btn--sm af-btn-input-give" data-action="af:count-given">+1 Ich</button>
+          <button class="btn btn--primary btn--sm af-btn-input-recv" data-action="af:count-recv">✓ Zurück</button>
+          <button class="btn btn--ghost btn--sm" data-action="af:clear-input">✕</button>
+        </div>
+      </div>
+
       <div class="af-filters">
         ${filters.map(f => `<button class="af-filter ${_friendFilter === f.key ? 'af-filter--on' : ''}"
           data-action="af:filter" data-filter="${f.key}">${f.label}</button>`).join('')}
@@ -1977,19 +1990,6 @@ function _renderFriends() {
         ${filtered.length
           ? filtered.map(([id, f]) => _afCard(id, f)).join('')
           : `<div class="af-empty">Keine Einträge in dieser Kategorie.</div>`}
-      </div>
-
-      <div class="af-recv-section">
-        <div class="af-recv-title">📋 Support erfassen</div>
-        <textarea class="af-recv-input" id="af-input" data-action="af:input"
-          placeholder="TikTok-Kommentar oder @handle einfügen …" rows="3">${esc(_friendInput)}</textarea>
-        ${_afMatchResult(matches)}
-        <div class="af-recv-btns">
-          <button class="btn btn--ghost btn--sm af-btn-search" data-action="af:search">🔍</button>
-          <button class="btn btn--sm af-btn-input-give" data-action="af:count-given">+1 Ich</button>
-          <button class="btn btn--primary btn--sm af-btn-input-recv" data-action="af:count-recv">✓ Zurück</button>
-          <button class="btn btn--ghost btn--sm" data-action="af:clear-input">✕</button>
-        </div>
       </div>
     </div>
   `;
