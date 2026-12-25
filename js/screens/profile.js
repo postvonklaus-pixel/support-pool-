@@ -243,16 +243,16 @@ export function render() {
         </button>` : ''}
         ${u.role === 'team_admin' ? `
         <button class="btn btn--primary btn--full" data-action="profile:my-team-new">
-          🏢 Mein Team verwalten
+          ${t('teamManageBtn') || '🏢 Mein Team verwalten'}
         </button>` : ''}
         ${!u.role || (u.role !== 'admin' && u.role !== 'team_admin' && u.role !== 'team-admin') ? (() => {
           const myApp = (state.db.teamApplications || {})[cu];
           if (myApp?.status === 'pending')
-            return `<div class="profile-team-hint">⏳ Dein Team-Antrag wird geprüft…</div>`;
+            return `<div class="profile-team-hint">${t('teamPendingHint') || '⏳ Dein Team-Antrag wird geprüft…'}</div>`;
           if (myApp?.status === 'approved')
             return '';
           return `<button class="btn btn--ghost btn--full" data-action="profile:team-apply">
-            🏢 Eigenes Team gründen
+            ${t('teamApplyBtn') || '🏢 Eigenes Team gründen'}
           </button>`;
         })() : ''}
         <div class="profile-actions-row">
@@ -612,29 +612,29 @@ function _openTeamApplyModal() {
     const LANG_LIST = ['de','en','id','it','es','tr','ar','zh','ja','pl'];
     openModal({
       id: 'team-apply-modal',
-      title: '🏢 Eigenes Team gründen',
+      title: t('teamApplyTitle') || '🏢 Eigenes Team gründen',
       body: `
         <div class="ta-form">
           <div class="ta-form__field">
-            <label class="ta-form__label">Teamname *</label>
-            <input class="ta-form__input" id="ta-team-name" type="text" placeholder="z.B. NOVA Berlin" maxlength="50" autocomplete="off">
+            <label class="ta-form__label">${t('teamApplyNameLabel') || 'Teamname *'}</label>
+            <input class="ta-form__input" id="ta-team-name" type="text" placeholder="${t('teamApplyNamePh') || 'z.B. NOVA Berlin'}" maxlength="50" autocomplete="off">
           </div>
           <div class="ta-form__field">
-            <label class="ta-form__label">Hauptsprache</label>
+            <label class="ta-form__label">${t('teamApplyLangLabel') || 'Hauptsprache'}</label>
             <select class="ta-form__input" id="ta-team-lang">
               ${LANG_LIST.map(l => `<option value="${l}"${l === (state.lang||'de') ? ' selected' : ''}>${l.toUpperCase()}</option>`).join('')}
             </select>
           </div>
           <div class="ta-form__field">
-            <label class="ta-form__label">Geschätzte Mitgliederzahl</label>
-            <input class="ta-form__input" id="ta-team-est" type="number" placeholder="z.B. 15" min="1" max="1000">
+            <label class="ta-form__label">${t('teamApplyEstLabel') || 'Geschätzte Mitgliederzahl'}</label>
+            <input class="ta-form__input" id="ta-team-est" type="number" placeholder="${t('teamApplyEstPh') || 'z.B. 15'}" min="1" max="1000">
           </div>
           <div class="ta-form__field">
-            <label class="ta-form__label">Notiz / bestehende Handles (optional)</label>
-            <textarea class="ta-form__input ta-form__textarea" id="ta-team-note" placeholder="Optionale Info oder kommagetrennte @handles" rows="3"></textarea>
+            <label class="ta-form__label">${t('teamApplyNoteLabel') || 'Notiz / bestehende Handles (optional)'}</label>
+            <textarea class="ta-form__input ta-form__textarea" id="ta-team-note" placeholder="${t('teamApplyNotePh') || 'Optionale Info oder kommagetrennte @handles'}" rows="3"></textarea>
           </div>
-          <p class="ta-form__hint">Dein Antrag wird nach Absenden durch das NOVA-Team geprüft. Du wirst benachrichtigt sobald dein Team freigegeben wird.</p>
-          <button class="btn btn--primary btn--full" data-action="profile:team:apply:submit" style="margin-top:4px">Antrag absenden →</button>
+          <p class="ta-form__hint">${t('teamApplyHint') || 'Dein Antrag wird nach Absenden durch das NOVA-Team geprüft.'}</p>
+          <button class="btn btn--primary btn--full" data-action="profile:team:apply:submit" style="margin-top:4px">${t('teamApplySubmitBtn') || 'Antrag absenden →'}</button>
         </div>
       `,
     });
@@ -718,29 +718,29 @@ function _openMyTeamModal() {
         title: `🏢 ${e(team.name)}`,
         body: `
           <div class="myteam-stats">
-            <div class="myteam-stat"><div class="myteam-stat__n">${teamMembers.length}</div><div class="myteam-stat__l">Mitglieder</div></div>
-            <div class="myteam-stat"><div class="myteam-stat__n">${team.lang?.toUpperCase() || '–'}</div><div class="myteam-stat__l">Sprache</div></div>
+            <div class="myteam-stat"><div class="myteam-stat__n">${teamMembers.length}</div><div class="myteam-stat__l">${t('teamModalMembersLabel')||'Mitglieder'}</div></div>
+            <div class="myteam-stat"><div class="myteam-stat__n">${team.lang?.toUpperCase() || '–'}</div><div class="myteam-stat__l">${t('teamModalLangLabel')||'Sprache'}</div></div>
           </div>
 
           <div class="myteam-invite-box">
-            <span class="myteam-invite-label">Einladungscode</span>
+            <span class="myteam-invite-label">${t('teamModalInviteLabel')||'Einladungscode'}</span>
             <code class="myteam-invite-code">${e(team.invite_code)}</code>
-            <button class="btn btn--ghost btn--sm" data-action="profile:team:copy-invite" data-code="${e(team.invite_code)}">📋 Kopieren</button>
+            <button class="btn btn--ghost btn--sm" data-action="profile:team:copy-invite" data-code="${e(team.invite_code)}">${t('teamModalCopyBtn')||'📋 Kopieren'}</button>
           </div>
 
-          <div class="myteam-section-title">Mitglieder</div>
+          <div class="myteam-section-title">${t('teamModalMembersSection')||'MITGLIEDER'}</div>
           <div class="myteam-members">
             ${teamMembers.length ? teamMembers.map(([key, m]) => `
               <div class="myteam-member-row">
                 <span class="myteam-member-handle">@${e(fbDec(key))}</span>
                 <span class="myteam-member-name">${e(m.name || fbDec(key))}</span>
                 <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:remove-member" data-handle="${e(key)}" title="Entfernen">✕</button>
-              </div>`).join('') : '<div style="font-size:13px;color:var(--fg-3);padding:8px 0">Noch keine Mitglieder.</div>'}
+              </div>`).join('') : '<div style="font-size:13px;color:var(--fg-3);padding:8px 0">–</div>'}
           </div>
 
           <div class="myteam-add-row">
-            <input class="ta-form__input" id="myteam-add-input" type="text" placeholder="@handle hinzufügen" autocomplete="off" style="flex:1;min-width:0">
-            <button class="btn btn--primary btn--sm" data-action="profile:team:add-member">+ Hinzufügen</button>
+            <input class="ta-form__input" id="myteam-add-input" type="text" placeholder="${t('teamModalAddPh')||'@handle hinzufügen'}" autocomplete="off" style="flex:1;min-width:0">
+            <button class="btn btn--primary btn--sm" data-action="profile:team:add-member">${t('teamModalAddBtn')||'+ Hinzufügen'}</button>
           </div>
         `,
       });
