@@ -2084,15 +2084,33 @@ function _afCard(id, f) {
 
 function _afExtractHandle(text) {
   if (!text) return '';
-  const m = text.trim().match(/^@?([\w.]+)/);
+  const t = text.trim();
+  // 1. Try @handle — any non-whitespace chars after @
+  const atM = t.match(/@([\S]+)/);
+  if (atM) return atM[1].replace(/[♡♥♦:;,.!?✨🦋🙏❤🤗🥰🎄]+$/, '').trim();
+  // 2. Fall back: first Unicode word sequence (covers é, ñ, Cyrillic, etc.)
+  const m = t.match(/^([\p{L}\p{N}_.-]+)/u);
   return m ? m[1] : '';
+}
+
+// Extract a human-readable display name for parking (broader than handle)
+function _afExtractParkName(text) {
+  if (!text) return '';
+  const t = text.trim();
+  // If starts with @handle, use that (strip @)
+  const atM = t.match(/^@([\S]+)/);
+  if (atM) return atM[1].replace(/[♡♥♦:;,.!?✨🦋🙏❤🤗🥰🎄]+$/, '').trim();
+  // Otherwise take first "word" (up to space, colon, or heart/emoji)
+  const m = t.match(/^([\p{L}\p{N}_.-]{2,})/u);
+  return m ? m[1] : _afExtractHandle(text);
 }
 
 function _afMatchResult(matches) {
   if (!_friendInput.trim()) return '';
 
   if (!matches.length) {
-    const suggested = _afExtractHandle(_friendInput);
+    const suggested  = _afExtractHandle(_friendInput);
+    const parkName   = _afExtractParkName(_friendInput) || _friendInput.trim().slice(0, 40);
     // If parked names exist + unknown handle → offer "create with alias"
     const parkCreateBtn = (_parkedNames.length > 0 && suggested)
       ? `<button class="btn btn--sm af-btn-park-new" data-action="af:park-create"
@@ -2102,9 +2120,10 @@ function _afMatchResult(matches) {
       ? `<button class="btn btn--sm af-btn-add-quick" data-action="af:add-from-input"
            data-handle="${esc(suggested)}">+ @${esc(suggested)} hinzufügen</button>`
       : '';
-    const parkBtn = suggested
+    // Park button always shows when there's any input text
+    const parkBtn = parkName
       ? `<button class="btn btn--sm af-btn-park" data-action="af:park-name"
-           data-name="${esc(suggested)}">📌 Parken</button>`
+           data-name="${esc(parkName)}">📌 Parken</button>`
       : '';
     return `<div class="af-match af-match--none">
       <span>Kein Freund erkannt</span>
@@ -2275,7 +2294,8 @@ function _registerFriendHandlers() {
 
   // Park a name for later alias assignment
   on('af:park-name', (el) => {
-    const name = (el.dataset.name || _afExtractHandle(_friendInput)).trim();
+    const raw  = el.dataset.name || _afExtractParkName(_friendInput) || _friendInput.trim().slice(0, 40);
+    const name = raw.trim();
     if (name && !_parkedNames.includes(name)) _parkedNames.push(name);
     _clearInputNow();
     if (_tab === 'friends') render();
