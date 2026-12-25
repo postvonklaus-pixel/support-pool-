@@ -50,6 +50,189 @@ const _YOU_LABEL = {
   tr:'Sen', ar:'أنت', zh:'你', ja:'あなた', pl:'Ty',
 };
 
+const _INFO_TEXTS = {
+  de: {
+    badge: 'Neu? Hier tippen',
+    title: 'So funktioniert der SUPPORT POOL',
+    intro: 'Schluss mit Chaos in Support-Gruppen – es gibt einen besseren Weg!',
+    problem: 'Kennt ihr das Problem? In WhatsApp-, Telegram- oder TikTok-Gruppen läuft alles im Blindflug: Keiner sieht, wer wirklich supportet, neue Mitglieder blicken nichts, Admins haben keine Kontrolle und am Ende ziehen einige wenige das ganze Team runter. Dafür gibt es NOVA – den SUPPORT POOL. Kostenlos, offen für alle und vollautomatisch.',
+    diffTitle: 'Der Unterschied zu klassischen Gruppen:',
+    diffText: 'In alten Gruppen seid ihr eingesperrt: Keine Historie, Sprachbarrieren, keine echten Regeln und ständig Ausreden wie „keine Zeit" oder „Urlaub". Im SUPPORT POOL läuft alles transparent und live in Sekunden:',
+    items: [
+      ['Jeder sieht alles:', 'Wer wie viel gibt, wer aktiv ist und wo das Team steht – rund um die Uhr.'],
+      ['Keine Ausreden mehr:', 'Wer schläft oder im Urlaub ist, wird automatisch von den anderen aufgefangen. Das System läuft immer weiter.'],
+      ['10 Sprachen inklusive:', 'Deutsch, Englisch, Türkisch, Arabisch, Japanisch, Spanisch, Italienisch, Indonesisch, Chinesisch und Polnisch – jeder versteht alles sofort in seiner Sprache.'],
+      ['Null Admin-Arbeit:', 'Alles läuft auf Autopilot. Keine Moderatoren nötig, die hinterherräumen.'],
+      ['Echte Motivation:', 'Live-Rangliste, Streak-Flammen für tägliche Aktivität und echte Erfolge statt leerer Versprechen.'],
+    ],
+    outro: 'Egal ob kleine Gruppe mit 6 Leuten oder 100 Mitglieder: Jeder kann kostenlos mitmachen.',
+    closing: 'Weg vom Blindflug – rein in den Support Pool! 💪🔥',
+    cta: 'Verstanden – Pool betreten →',
+  },
+  en: {
+    badge: 'New? Tap here',
+    title: 'How the SUPPORT POOL works',
+    intro: 'No more chaos in support groups – there\'s a better way!',
+    problem: 'Sound familiar? In WhatsApp, Telegram or TikTok groups everything runs blind: Nobody sees who\'s really supporting, new members are lost, admins have no control and in the end a few drag the whole team down. That\'s why NOVA – the SUPPORT POOL exists. Free, open to all and fully automatic.',
+    diffTitle: 'The difference from classic groups:',
+    diffText: 'In old groups you\'re locked in: No history, language barriers, no real rules and constant excuses like "no time" or "on holiday". In the SUPPORT POOL everything runs transparently and live in seconds:',
+    items: [
+      ['Everyone sees everything:', 'Who gives how much, who is active and where the team stands – around the clock.'],
+      ['No more excuses:', 'If someone is asleep or on holiday, the others automatically cover them. The system keeps running.'],
+      ['10 languages included:', 'German, English, Turkish, Arabic, Japanese, Spanish, Italian, Indonesian, Chinese and Polish – everyone understands everything instantly in their language.'],
+      ['Zero admin work:', 'Everything runs on autopilot. No moderators needed to clean up.'],
+      ['Real motivation:', 'Live leaderboard, streak flames for daily activity and real achievements instead of empty promises.'],
+    ],
+    outro: 'Whether a small group of 6 or 100 members: Everyone can join for free.',
+    closing: 'No more flying blind – join the Support Pool! 💪🔥',
+    cta: 'Got it – Enter Pool →',
+  },
+  id: {
+    badge: 'Baru? Ketuk di sini',
+    title: 'Cara kerja SUPPORT POOL',
+    intro: 'Tidak ada lagi kekacauan di grup support – ada cara yang lebih baik!',
+    problem: 'Kenal masalah ini? Di grup WhatsApp, Telegram, atau TikTok semuanya berjalan buta: Tidak ada yang melihat siapa yang benar-benar support, anggota baru bingung, admin tidak punya kendali, dan akhirnya beberapa orang menarik seluruh tim ke bawah. Untuk itulah NOVA – SUPPORT POOL hadir. Gratis, terbuka untuk semua, dan sepenuhnya otomatis.',
+    diffTitle: 'Perbedaan dari grup klasik:',
+    diffText: 'Di grup lama kamu terkunci: Tidak ada riwayat, hambatan bahasa, tidak ada aturan nyata, dan terus-menerus ada alasan seperti "tidak ada waktu" atau "liburan". Di SUPPORT POOL semuanya transparan dan langsung dalam hitungan detik:',
+    items: [
+      ['Semua bisa melihat segalanya:', 'Siapa yang memberi berapa banyak, siapa yang aktif, dan di mana posisi tim – sepanjang waktu.'],
+      ['Tidak ada alasan lagi:', 'Jika seseorang tidur atau sedang liburan, yang lain otomatis mengambil alih. Sistemnya terus berjalan.'],
+      ['10 bahasa termasuk:', 'Jerman, Inggris, Turki, Arab, Jepang, Spanyol, Italia, Indonesia, Cina, dan Polandia – semua orang langsung memahami dalam bahasanya sendiri.'],
+      ['Nol kerja admin:', 'Semua berjalan secara autopilot. Tidak perlu moderator untuk beres-beres.'],
+      ['Motivasi nyata:', 'Papan peringkat live, streak api untuk aktivitas harian, dan pencapaian nyata bukan janji kosong.'],
+    ],
+    outro: 'Baik grup kecil 6 orang atau 100 anggota: Semua bisa bergabung secara gratis.',
+    closing: 'Akhiri kebutaan – masuk ke Support Pool! 💪🔥',
+    cta: 'Mengerti – Masuk Pool →',
+  },
+  it: {
+    badge: 'Nuovo? Tocca qui',
+    title: 'Come funziona il SUPPORT POOL',
+    intro: 'Basta caos nei gruppi di supporto – c\'è un modo migliore!',
+    problem: 'Vi suona familiare? Nei gruppi WhatsApp, Telegram o TikTok tutto va alla cieca: nessuno vede chi supporta davvero, i nuovi membri non capiscono nulla, gli admin non hanno controllo e alla fine pochi trascinano giù l\'intero team. Per questo esiste NOVA – il SUPPORT POOL. Gratuito, aperto a tutti e completamente automatico.',
+    diffTitle: 'La differenza dai gruppi classici:',
+    diffText: 'Nei vecchi gruppi siete bloccati: nessuna cronologia, barriere linguistiche, nessuna regola reale e scuse continue come "non ho tempo" o "sono in vacanza". Nel SUPPORT POOL tutto funziona in modo trasparente e in diretta in pochi secondi:',
+    items: [
+      ['Tutti vedono tutto:', 'Chi dà quanto, chi è attivo e dove si trova il team – 24 ore su 24.'],
+      ['Niente più scuse:', 'Chi dorme o è in vacanza viene automaticamente coperto dagli altri. Il sistema continua a girare.'],
+      ['10 lingue incluse:', 'Tedesco, inglese, turco, arabo, giapponese, spagnolo, italiano, indonesiano, cinese e polacco – ognuno capisce tutto subito nella sua lingua.'],
+      ['Zero lavoro di amministrazione:', 'Tutto gira in autopilota. Nessun moderatore necessario.'],
+      ['Vera motivazione:', 'Classifica live, fiamme streak per l\'attività quotidiana e veri traguardi invece di promesse vuote.'],
+    ],
+    outro: 'Che sia un piccolo gruppo di 6 persone o 100 membri: tutti possono partecipare gratuitamente.',
+    closing: 'Basta navigare alla cieca – entra nel Support Pool! 💪🔥',
+    cta: 'Capito – Entra nel Pool →',
+  },
+  es: {
+    badge: '¿Nuevo? Toca aquí',
+    title: 'Cómo funciona el SUPPORT POOL',
+    intro: '¡Se acabó el caos en los grupos de apoyo – hay una forma mejor!',
+    problem: '¿Te suena? En los grupos de WhatsApp, Telegram o TikTok todo va a ciegas: nadie ve quién apoya de verdad, los nuevos miembros no entienden nada, los admins no tienen control y al final unos pocos arrastran a todo el equipo hacia abajo. Para eso existe NOVA – el SUPPORT POOL. Gratis, abierto a todos y completamente automático.',
+    diffTitle: 'La diferencia con los grupos clásicos:',
+    diffText: 'En los grupos antiguos estáis encerrados: sin historial, barreras idiomáticas, sin reglas reales y excusas constantes como "no tengo tiempo" o "estoy de vacaciones". En el SUPPORT POOL todo funciona de forma transparente y en directo en cuestión de segundos:',
+    items: [
+      ['Todos ven todo:', 'Quién da cuánto, quién está activo y en qué posición está el equipo – las 24 horas.'],
+      ['Sin más excusas:', 'Si alguien duerme o está de vacaciones, los demás le cubren automáticamente. El sistema siempre sigue funcionando.'],
+      ['10 idiomas incluidos:', 'Alemán, inglés, turco, árabe, japonés, español, italiano, indonesio, chino y polaco – todos entienden todo al instante en su idioma.'],
+      ['Cero trabajo de admin:', 'Todo funciona en piloto automático. No se necesitan moderadores.'],
+      ['Motivación real:', 'Clasificación en vivo, llamas de racha por actividad diaria y logros reales en vez de promesas vacías.'],
+    ],
+    outro: 'Tanto si sois un grupo pequeño de 6 personas como 100 miembros: todos pueden participar gratis.',
+    closing: '¡Deja de volar a ciegas – únete al Support Pool! 💪🔥',
+    cta: 'Entendido – Entrar al Pool →',
+  },
+  tr: {
+    badge: 'Yeni misin? Buraya dokun',
+    title: 'SUPPORT POOL nasıl çalışır',
+    intro: 'Destek gruplarındaki kaos sona erdi – daha iyi bir yol var!',
+    problem: 'Bu problemi biliyor musunuz? WhatsApp, Telegram veya TikTok gruplarında her şey kör uçuş gibi ilerler: Kim gerçekten destek veriyor kimse görmez, yeni üyeler hiçbir şey anlamaz, adminlerin kontrolü yoktur ve sonunda birkaç kişi tüm takımı sürükler. İşte bunun için NOVA – SUPPORT POOL var. Ücretsiz, herkese açık ve tamamen otomatik.',
+    diffTitle: 'Klasik gruplardan farkı:',
+    diffText: 'Eski gruplarda mahpussunuz: Geçmiş yok, dil engelleri, gerçek kural yok ve sürekli "vaktim yok" veya "tatildeyim" gibi bahaneler. SUPPORT POOL\'da her şey şeffaf ve canlı olarak saniyeler içinde çalışır:',
+    items: [
+      ['Herkes her şeyi görür:', 'Kim ne kadar veriyor, kim aktif ve takım nerede duruyor – günün her saati.'],
+      ['Artık bahane yok:', 'Uyuyan veya tatilde olan birini diğerleri otomatik olarak karşılar. Sistem her zaman çalışmaya devam eder.'],
+      ['10 dil dahil:', 'Almanca, İngilizce, Türkçe, Arapça, Japonca, İspanyolca, İtalyanca, Endonezce, Çince ve Lehçe – herkes kendi dilinde anında her şeyi anlar.'],
+      ['Sıfır admin işi:', 'Her şey otopilotta çalışır. Moderatöre gerek yok.'],
+      ['Gerçek motivasyon:', 'Canlı sıralama, günlük aktivite için streak alevi ve boş vaatler yerine gerçek başarılar.'],
+    ],
+    outro: '6 kişilik küçük bir grup mu yoksa 100 üye mi: herkes ücretsiz katılabilir.',
+    closing: 'Kör uçuşu bırak – Support Pool\'a gir! 💪🔥',
+    cta: 'Anladım – Pool\'a Gir →',
+  },
+  ar: {
+    badge: 'جديد؟ اضغط هنا',
+    title: 'كيف يعمل SUPPORT POOL',
+    intro: 'انتهى الفوضى في مجموعات الدعم – هناك طريقة أفضل!',
+    problem: 'هل تعرف هذه المشكلة؟ في مجموعات واتساب وتيليغرام وتيك توك كل شيء يسير في عمى: لا أحد يرى من يدعم فعلاً، الأعضاء الجدد لا يفهمون شيئاً، المشرفون لا يملكون سيطرة وفي النهاية يسحب القليلون الفريق كله للأسفل. لهذا يوجد NOVA – SUPPORT POOL. مجاني، مفتوح للجميع وتلقائي بالكامل.',
+    diffTitle: 'الفرق عن المجموعات الكلاسيكية:',
+    diffText: 'في المجموعات القديمة أنتم محاصرون: لا سجل، حواجز لغوية، لا قواعد حقيقية وأعذار مستمرة مثل "لا وقت" أو "في إجازة". في SUPPORT POOL كل شيء شفاف ومباشر في ثوانٍ:',
+    items: [
+      ['الجميع يرى كل شيء:', 'من يعطي كم، من هو نشط وأين يقف الفريق – على مدار الساعة.'],
+      ['لا أعذار بعد الآن:', 'من ينام أو في إجازة يغطيه الآخرون تلقائياً. النظام يعمل دائماً.'],
+      ['10 لغات مدمجة:', 'الألمانية والإنجليزية والتركية والعربية واليابانية والإسبانية والإيطالية والإندونيسية والصينية والبولندية – الجميع يفهم كل شيء فوراً بلغته.'],
+      ['صفر عمل إداري:', 'كل شيء يعمل بالطيار الآلي. لا حاجة لمشرفين.'],
+      ['دافعية حقيقية:', 'ترتيب مباشر، شعلات تتالي للنشاط اليومي وإنجازات حقيقية بدلاً من وعود فارغة.'],
+    ],
+    outro: 'سواء كانت مجموعة صغيرة من 6 أشخاص أو 100 عضو: يمكن للجميع المشاركة مجاناً.',
+    closing: 'تخلَّص من العمى – ادخل Support Pool! 💪🔥',
+    cta: 'فهمت – أدخل Pool →',
+  },
+  zh: {
+    badge: '新来的？点击这里',
+    title: '支持池如何运作',
+    intro: '告别支持群的混乱——有更好的方式！',
+    problem: '你是否有过这样的烦恼？在WhatsApp、Telegram或TikTok群组里，一切都是盲目进行的：没人看得见谁真正在支持，新成员一头雾水，管理员无法掌控，最终少数人拖累整个团队。这就是NOVA——支持池存在的原因。免费、对所有人开放、完全自动化。',
+    diffTitle: '与传统群组的区别：',
+    diffText: '在旧式群组中你们被困住了：没有历史记录，存在语言障碍，没有真正的规则，不断有人找借口说"没时间"或"在度假"。在支持池中，一切都透明、实时，几秒钟内完成：',
+    items: [
+      ['人人都能看到一切：', '谁给了多少，谁在活跃，团队处于什么状态——全天候可见。'],
+      ['不再有借口：', '睡觉或度假的人，会被其他人自动补位。系统永远运转。'],
+      ['内置10种语言：', '德语、英语、土耳其语、阿拉伯语、日语、西班牙语、意大利语、印尼语、中文和波兰语——每个人都能立即用自己的语言理解。'],
+      ['零管理工作：', '一切自动运行，无需版主。'],
+      ['真实的动力：', '实时排行榜、每日连击火焰和真实成就，而非空洞承诺。'],
+    ],
+    outro: '无论是6人小组还是100名成员：每个人都可以免费参与。',
+    closing: '告别盲目——加入支持池！💪🔥',
+    cta: '明白了——进入池子 →',
+  },
+  ja: {
+    badge: '初めての方はここをタップ',
+    title: 'サポートプールの使い方',
+    intro: 'サポートグループの混乱とはお別れ — より良い方法があります！',
+    problem: 'こんな問題、ありませんか？WhatsApp・Telegram・TikTokのグループでは、すべてが見えない状態で進みます。誰が本当にサポートしているか誰もわからず、新メンバーは困惑し、管理者はコントロールできず、最終的には少数の人がチーム全体を引き下げてしまいます。そのためにNOVA — サポートプールが誕生しました。無料、全員に開放、完全自動。',
+    diffTitle: '従来のグループとの違い：',
+    diffText: '古いグループでは閉じ込められています。履歴なし、言語の壁、実際のルールなし、「時間がない」「休暇中」という言い訳が絶えません。サポートプールでは、すべてが透明かつリアルタイムで数秒で動きます：',
+    items: [
+      ['全員がすべてを見られる：', '誰がどれだけ貢献し、誰が活動中で、チームがどこにいるか — 24時間確認可能。'],
+      ['言い訳はもう不要：', '寝ていたり休暇中の人は、他のメンバーが自動でカバーします。システムは常に動き続けます。'],
+      ['10言語対応：', 'ドイツ語・英語・トルコ語・アラビア語・日本語・スペイン語・イタリア語・インドネシア語・中国語・ポーランド語 — 誰もが自分の言語で即座に理解できます。'],
+      ['管理作業ゼロ：', 'すべてがオートパイロットで動きます。モデレーター不要。'],
+      ['本物のモチベーション：', 'ライブランキング・毎日の活動に連続炎・空約束ではなく本物の実績。'],
+    ],
+    outro: '6人の小グループでも100人のメンバーでも：誰でも無料で参加できます。',
+    closing: 'もう暗闇飛行はやめて — サポートプールへ！💪🔥',
+    cta: '了解 — プールに入る →',
+  },
+  pl: {
+    badge: 'Nowy? Dotknij tutaj',
+    title: 'Jak działa SUPPORT POOL',
+    intro: 'Koniec z chaosem w grupach wsparcia – jest lepszy sposób!',
+    problem: 'Znacie ten problem? W grupach WhatsApp, Telegram lub TikTok wszystko dzieje się w ciemno: nikt nie widzi, kto naprawdę wspiera, nowi członkowie są zdezorientowani, admini nie mają kontroli, a w końcu kilka osób ciągnie cały zespół w dół. Dlatego istnieje NOVA – SUPPORT POOL. Bezpłatny, otwarty dla wszystkich i w pełni automatyczny.',
+    diffTitle: 'Różnica w stosunku do klasycznych grup:',
+    diffText: 'W starych grupach jesteście uwięzieni: brak historii, bariery językowe, brak prawdziwych zasad i ciągłe wymówki jak „nie mam czasu" lub „jestem na urlopie". W SUPPORT POOL wszystko działa przejrzyście i na żywo w kilka sekund:',
+    items: [
+      ['Każdy widzi wszystko:', 'Kto ile daje, kto jest aktywny i gdzie stoi zespół – przez całą dobę.'],
+      ['Koniec z wymówkami:', 'Kto śpi lub jest na urlopie, zostaje automatycznie zastąpiony przez innych. System działa zawsze.'],
+      ['10 języków w zestawie:', 'Niemiecki, angielski, turecki, arabski, japoński, hiszpański, włoski, indonezyjski, chiński i polski – każdy rozumie wszystko natychmiast w swoim języku.'],
+      ['Zero pracy administracyjnej:', 'Wszystko działa na autopilocie. Nie potrzeba moderatorów.'],
+      ['Prawdziwa motywacja:', 'Ranking na żywo, płomienie streaka za codzienną aktywność i prawdziwe osiągnięcia zamiast pustych obietnic.'],
+    ],
+    outro: 'Nieważne czy mała grupa 6 osób czy 100 członków: każdy może dołączyć za darmo.',
+    closing: 'Koniec z lataniem na ślepo – wejdź do Support Pool! 💪🔥',
+    cta: 'Rozumiem – Wejdź do Pool →',
+  },
+};
+
 let _step          = 'name';
 let _username      = '';
 let _pendingVal    = null;
@@ -67,6 +250,7 @@ export function render() {
   _updateTexts();
   _renderLoginBroadcast();
   _setupHandlers();
+  _initInfoBadge();
   _reset();
   _watchDB();
 }
@@ -226,6 +410,7 @@ function _updateTexts() {
   if (pf) pf.textContent = t('pinForgot') || 'PIN vergessen?';
 
   _renderStats();
+  _initInfoBadge();
 }
 
 // ── Broadcast banner ──────────────────────────────────
@@ -526,6 +711,10 @@ function _setupHandlers() {
   on('pin:del',           ()   => _handlePinDel());
   on('pin:forgot',        _handleForgot);
 
+  on('login:info-open',  () => _openInfoSheet());
+  on('login:info-close', () => _closeInfoSheet());
+  on('login:info-cta',   () => { _closeInfoSheet(); setTimeout(() => ge('login-name-input')?.focus(), 320); });
+
   on('login:lang-open',  ()   => _toggleLangModal(true));
   on('login:lang-close', ()   => _toggleLangModal(false));
 
@@ -549,6 +738,10 @@ function _setupHandlers() {
     _username = username;
     _handleNameSubmit();
   });
+
+  // Close info sheet when clicking backdrop
+  const infoBackdrop = ge('login-info-backdrop');
+  if (infoBackdrop) infoBackdrop.addEventListener('click', () => _closeInfoSheet());
 
   // Close modal when clicking backdrop
   const modal = ge('login-lang-modal');
@@ -838,4 +1031,73 @@ function _reset() {
   const input = ge('login-name-input');
   if (input) input.value = '';
   resetPin(4);
+}
+
+// ── Info Sheet ────────────────────────────────────────
+function _infoTexts() {
+  return _INFO_TEXTS[state.lang] || _INFO_TEXTS['de'];
+}
+
+function _renderInfoBody() {
+  const tx = _infoTexts();
+  const isRTL = state.lang === 'ar';
+  return `
+    <p class="lisheet-intro">${tx.intro}</p>
+    <p class="lisheet-para">${tx.problem}</p>
+    <div class="lisheet-divider"></div>
+    <p class="lisheet-diff-title">${tx.diffTitle}</p>
+    <p class="lisheet-para">${tx.diffText}</p>
+    <ul class="lisheet-checklist">
+      ${tx.items.map(([lead, body]) =>
+        `<li><span class="lisheet-check">✦</span><span><strong>${lead}</strong> ${body}</span></li>`
+      ).join('')}
+    </ul>
+    <p class="lisheet-para">${tx.outro}</p>
+    <p class="lisheet-closing">${tx.closing}</p>
+  `;
+}
+
+function _openInfoSheet() {
+  const sheet    = ge('login-info-sheet');
+  const backdrop = ge('login-info-backdrop');
+  const title    = ge('login-info-title');
+  const body     = ge('login-info-body');
+  const cta      = ge('login-info-cta');
+  if (!sheet) return;
+
+  const tx = _infoTexts();
+  if (title) title.textContent = tx.title;
+  if (body)  body.innerHTML    = _renderInfoBody();
+  if (cta)   cta.textContent   = tx.cta;
+
+  const isRTL = state.lang === 'ar';
+  sheet.setAttribute('dir', isRTL ? 'rtl' : 'ltr');
+
+  backdrop?.classList.add('active');
+  sheet.classList.add('active');
+  document.body.style.overflow = 'hidden';
+
+  // Mark as seen — hide first-visit badge
+  try { localStorage.setItem('nova_info_seen', '1'); } catch (_) {}
+  ge('login-info-badge')?.classList.add('hidden');
+}
+
+function _closeInfoSheet() {
+  ge('login-info-sheet')?.classList.remove('active');
+  ge('login-info-backdrop')?.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function _initInfoBadge() {
+  const badge = ge('login-info-badge');
+  if (!badge) return;
+  try {
+    if (localStorage.getItem('nova_info_seen')) {
+      badge.classList.add('hidden');
+      return;
+    }
+  } catch (_) {}
+  const tx = _infoTexts();
+  badge.textContent = tx.badge;
+  badge.classList.remove('hidden');
 }

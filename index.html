@@ -78,7 +78,7 @@
   <link rel="stylesheet" href="css/base.css?v=20261106">
   <link rel="stylesheet" href="css/components.css?v=20261204">
   <link rel="stylesheet" href="css/layout.css?v=20261111b">
-  <link rel="stylesheet" href="css/screens/login.css?v=20261221l">
+  <link rel="stylesheet" href="css/screens/login.css?v=20261225c">
   <link rel="stylesheet" href="css/screens/dashboard.css?v=20261223c">
   <link rel="stylesheet" href="css/screens/home.css?v=20261221c">
   <link rel="stylesheet" href="css/screens/profile.css?v=20261205b">
@@ -150,10 +150,37 @@
       <!-- Fixed top bar -->
       <header class="login-topbar">
         <div class="login-top-logo"><span class="login-top-logo__text">NOVA</span></div>
-        <button class="login-lang-btn" id="login-lang-btn" data-action="login:lang-open">
-          🌐 DE ▾
-        </button>
+        <div class="login-topbar-right">
+          <div class="login-info-wrap" id="login-info-wrap">
+            <button class="login-info-btn" id="login-info-btn" data-action="login:info-open" aria-label="Info">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="6" cy="4" r="1" fill="currentColor"/>
+                <rect x="5" y="6" width="2" height="4" rx="1" fill="currentColor"/>
+              </svg>
+            </button>
+            <div class="login-info-badge" id="login-info-badge">Neu? Hier tippen</div>
+          </div>
+          <button class="login-lang-btn" id="login-lang-btn" data-action="login:lang-open">
+            🌐 DE ▾
+          </button>
+        </div>
       </header>
+
+      <!-- Info bottom sheet -->
+      <div class="login-info-backdrop" id="login-info-backdrop"></div>
+      <div class="login-info-sheet" id="login-info-sheet" role="dialog" aria-modal="true">
+        <div class="login-info-sheet-inner">
+          <div class="login-info-sheet-header">
+            <span class="login-info-sheet-icon">✦</span>
+            <span class="login-info-sheet-title" id="login-info-title">So funktioniert der SUPPORT POOL</span>
+            <button class="login-info-sheet-close" id="login-info-close" data-action="login:info-close">×</button>
+          </div>
+          <div class="login-info-sheet-body" id="login-info-body"></div>
+          <div class="login-info-sheet-cta-wrap">
+            <button class="login-info-sheet-cta" id="login-info-cta" data-action="login:info-cta">Verstanden – Pool betreten →</button>
+          </div>
+        </div>
+      </div>
 
       <!-- Scrollable main area -->
       <div class="login-main">

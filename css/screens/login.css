@@ -106,6 +106,12 @@
   user-select: none;
 }
 
+.login-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .login-lang-btn {
   display: flex;
   align-items: center;
@@ -122,6 +128,246 @@
   font-family: inherit;
 }
 .login-lang-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+/* ── Info Button ───────────────────────────────────── */
+.login-info-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+@keyframes nova-info-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(167,139,250,.0), 0 0 8px 2px rgba(167,139,250,.18); }
+  50%  { box-shadow: 0 0 0 4px rgba(167,139,250,.12), 0 0 16px 4px rgba(212,187,255,.30); }
+  100% { box-shadow: 0 0 0 0 rgba(167,139,250,.0), 0 0 8px 2px rgba(167,139,250,.18); }
+}
+
+.login-info-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(20,16,36,.72);
+  border: 1.5px solid transparent;
+  background-clip: padding-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: rgba(212,187,255,.9);
+  box-shadow: 0 0 8px 2px rgba(167,139,250,.18);
+  transition: transform .12s, box-shadow .12s;
+  font-family: inherit;
+  animation: nova-info-pulse 3.6s ease-in-out infinite;
+}
+.login-info-btn::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 50%;
+  padding: 1.5px;
+  background: linear-gradient(135deg, #d4bbff 0%, #a78bfa 50%, #c8b46e 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.login-info-btn:active {
+  transform: scale(.93);
+  box-shadow: 0 0 20px 6px rgba(167,139,250,.45);
+  animation-play-state: paused;
+}
+
+/* First-visit badge */
+.login-info-badge {
+  position: absolute;
+  top: -5px;
+  left: 100%;
+  margin-left: 8px;
+  white-space: nowrap;
+  background: linear-gradient(135deg, #a78bfa, #c8b46e);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+  pointer-events: none;
+  animation: nova-info-pulse 2.8s ease-in-out infinite;
+  letter-spacing: .02em;
+}
+.login-info-badge.hidden { display: none; }
+
+/* ── Info Bottom Sheet ─────────────────────────────── */
+.login-info-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  z-index: 110;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.login-info-backdrop.active { display: block; }
+
+.login-info-sheet {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 111;
+  transform: translateY(100%);
+  transition: transform .32s cubic-bezier(.32,1,.55,1);
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(180deg, rgba(22,16,40,.97) 0%, rgba(10,8,20,.99) 100%);
+  border-top: 1px solid rgba(167,139,250,.22);
+  box-shadow: 0 -8px 48px rgba(0,0,0,.60);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+.login-info-sheet.active { transform: translateY(0); }
+
+.login-info-sheet-inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.login-info-sheet-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid rgba(167,139,250,.12);
+  flex-shrink: 0;
+}
+.login-info-sheet-icon {
+  font-size: 18px;
+  color: #c8b46e;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.login-info-sheet-title {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: .01em;
+}
+.login-info-sheet-close {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,.08);
+  border: none;
+  color: rgba(255,255,255,.7);
+  font-size: 20px;
+  cursor: pointer;
+  flex-shrink: 0;
+  line-height: 1;
+  font-family: inherit;
+  transition: background .15s;
+}
+.login-info-sheet-close:hover { background: rgba(255,255,255,.14); }
+
+.login-info-sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Body text */
+.lisheet-intro {
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.45;
+  margin: 0;
+}
+.lisheet-para {
+  font-size: 15px;
+  color: rgba(255,255,255,.75);
+  line-height: 1.6;
+  margin: 0;
+}
+.lisheet-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(167,139,250,.35), transparent);
+}
+.lisheet-diff-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(212,187,255,.9);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin: 0;
+}
+.lisheet-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.lisheet-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  color: rgba(255,255,255,.82);
+  line-height: 1.55;
+}
+.lisheet-check {
+  color: #c8b46e;
+  font-size: 13px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  line-height: 1.6;
+}
+.lisheet-closing {
+  font-size: 16px;
+  font-weight: 700;
+  color: #c8b46e;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.login-info-sheet-cta-wrap {
+  padding: 12px 20px 20px;
+  flex-shrink: 0;
+  border-top: 1px solid rgba(167,139,250,.10);
+}
+.login-info-sheet-cta {
+  width: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+  border: none;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: .01em;
+  transition: opacity .15s;
+  font-family: inherit;
+}
+.login-info-sheet-cta:active { opacity: .85; }
+
+/* RTL (Arabic) overrides */
+[dir="rtl"] .login-info-sheet-header { flex-direction: row-reverse; }
+[dir="rtl"] .lisheet-checklist li    { flex-direction: row-reverse; text-align: right; }
+[dir="rtl"] .lisheet-intro,
+[dir="rtl"] .lisheet-para,
+[dir="rtl"] .lisheet-diff-title,
+[dir="rtl"] .lisheet-closing         { text-align: right; }
 
 /* ── Main scroll container ───────────────────────────── */
 .login-main {
