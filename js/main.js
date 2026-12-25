@@ -120,7 +120,11 @@ function onDBUpdate(snapshot) {
   state.db.messages      = data.messages      || state.db.messages      || {};
   state.db.chat          = data.chat          || state.db.chat          || {};
   state.db.settings      = data.settings      || state.db.settings      || {};
-  state.db.adminFriends  = data.adminFriends  || state.db.adminFriends  || {};
+  state.db.adminFriends      = data.adminFriends      || state.db.adminFriends      || {};
+  state.db.teams             = data.teams             || state.db.teams             || {};
+  state.db.teamApplications  = data.teamApplications  || state.db.teamApplications  || {};
+  state.db.archivedStats     = data.archivedStats     || state.db.archivedStats     || {};
+  state.db.spotlight         = data.spotlight         || state.db.spotlight         || {};
   _applyPendingWrites(pending); // re-apply unconfirmed optimistic writes
 
   // Notify all subscribers
