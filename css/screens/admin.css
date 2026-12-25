@@ -1259,3 +1259,57 @@
 .af-history-type { color: var(--text-primary); font-weight: var(--weight-semibold); }
 .af-history-date { color: var(--text-tertiary); font-size: 11px; margin-left: auto; }
 .af-history-snip { width: 100%; font-size: 11px; color: var(--text-tertiary); font-style: italic; }
+
+/* ══════════════════════════════════════════════════════════
+   TEAM-ANTRÄGE — Tab
+   ══════════════════════════════════════════════════════════ */
+.ta-wrap { display: flex; flex-direction: column; gap: 14px; padding-bottom: 32px; }
+.ta-toprow { display: flex; align-items: center; justify-content: space-between; }
+.ta-count { font-size: 12px; color: var(--text-secondary); }
+.ta-section-title { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-secondary); padding-top: 4px; border-top: 1px solid var(--border-subtle); }
+.ta-list { display: flex; flex-direction: column; gap: 10px; }
+
+.ta-card { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px 14px; }
+.ta-card__header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.ta-card__handle { font-weight: var(--weight-bold); color: var(--text-primary); font-size: 14px; }
+.ta-card__date { font-size: 11px; color: var(--text-tertiary); margin-left: auto; }
+.ta-card__body { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+.ta-card__actions { display: flex; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
+
+.ta-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.ta-badge--ok      { background: rgba(34,197,94,.15);  color: #22c55e; }
+.ta-badge--no      { background: rgba(239,68,68,.15);  color: #ef4444; }
+.ta-badge--pending { background: rgba(234,179,8,.15);  color: #eab308; }
+
+.ta-field { display: flex; align-items: baseline; gap: 6px; }
+.ta-field--full { flex-direction: column; gap: 2px; }
+.ta-label { font-size: 11px; color: var(--text-tertiary); min-width: 120px; flex-shrink: 0; }
+.ta-val   { font-size: 13px; color: var(--text-primary); }
+.ta-val--mono { font-family: monospace; font-size: 12px; letter-spacing: .04em; }
+
+/* Team-Antrag Form (profile modal) */
+.ta-form { display: flex; flex-direction: column; gap: 14px; }
+.ta-form__field { display: flex; flex-direction: column; gap: 4px; }
+.ta-form__label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.ta-form__input { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 9px 12px; font-size: 14px; color: var(--text-primary); font-family: inherit; width: 100%; box-sizing: border-box; }
+.ta-form__input:focus { outline: none; border-color: var(--accent-primary); }
+.ta-form__textarea { resize: vertical; min-height: 60px; }
+.ta-form__hint { font-size: 11px; color: var(--text-tertiary); line-height: 1.5; margin: 0; }
+
+/* Profile hint */
+.profile-team-hint { font-size: 12px; color: var(--text-secondary); text-align: center; padding: 8px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border-subtle); }
+
+/* Mein Team Modal */
+.myteam-stats { display: flex; gap: 10px; margin-bottom: 14px; }
+.myteam-stat { flex: 1; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px; text-align: center; }
+.myteam-stat__n { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+.myteam-stat__l { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+.myteam-invite-box { display: flex; align-items: center; gap: 8px; background: rgba(139,92,246,.08); border: 1px solid rgba(139,92,246,.2); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.myteam-invite-label { font-size: 11px; color: var(--accent-primary); font-weight: 600; }
+.myteam-invite-code { font-family: monospace; font-size: 16px; letter-spacing: .1em; color: var(--text-primary); font-weight: 700; flex: 1; }
+.myteam-section-title { font-size: 12px; font-weight: 700; color: var(--text-secondary); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 6px; }
+.myteam-members { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; margin-bottom: 12px; }
+.myteam-member-row { display: flex; align-items: center; gap: 8px; padding: 6px 4px; }
+.myteam-member-handle { font-size: 13px; font-weight: 600; color: var(--accent-primary); }
+.myteam-member-name { font-size: 12px; color: var(--text-secondary); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.myteam-add-row { display: flex; gap: 8px; align-items: center; padding-top: 10px; border-top: 1px solid var(--border-subtle); }

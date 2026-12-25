@@ -241,6 +241,20 @@ export function render() {
         <button class="btn btn--primary btn--full" data-action="profile:my-team">
           👥 ${t('profileMyTeam') || 'Mein Team'}
         </button>` : ''}
+        ${u.role === 'team_admin' ? `
+        <button class="btn btn--primary btn--full" data-action="profile:my-team-new">
+          🏢 Mein Team verwalten
+        </button>` : ''}
+        ${!u.role || (u.role !== 'admin' && u.role !== 'team_admin' && u.role !== 'team-admin') ? (() => {
+          const myApp = (state.db.teamApplications || {})[cu];
+          if (myApp?.status === 'pending')
+            return `<div class="profile-team-hint">⏳ Dein Team-Antrag wird geprüft…</div>`;
+          if (myApp?.status === 'approved')
+            return '';
+          return `<button class="btn btn--ghost btn--full" data-action="profile:team-apply">
+            🏢 Eigenes Team gründen
+          </button>`;
+        })() : ''}
         <div class="profile-actions-row">
           <button class="btn btn--ghost btn--full" data-action="nav:goto" data-screen="settings" style="flex:1">
             ⚙️ ${t('settings') || 'Einstellungen'}
@@ -306,6 +320,18 @@ function _registerHandlers() {
 
   on('profile:my-team', () => {
     _openTeamAdminModal();
+  });
+
+  on('profile:my-team-new', () => {
+    _openMyTeamModal();
+  });
+
+  on('profile:team-apply', () => {
+    _openTeamApplyModal();
+  });
+
+  on('profile:team:apply:submit', () => {
+    _submitTeamApplication();
   });
 
   on('profile:team:pool-chat', () => {
@@ -576,4 +602,186 @@ function _weeklyChipText() {
   const rem   = t('remaining') || 'noch';
   const when  = t('weeklyResetWhen') || 'Fr 00:00 WIB';
   return `🔄 ${t('weeklyResetLabel') || 'Wochen-Reset'}: ${when} · ${rem} ${days}${t('abbD')||'d'} ${hours}${t('abbH')||'h'} ${mins}${t('abbM')||'m'}`;
+}
+
+// ══════════════════════════════════════════════════════════
+//  TEAM-ANTRAG MODAL
+// ══════════════════════════════════════════════════════════
+function _openTeamApplyModal() {
+  import('../components/modal.js').then(({ openModal }) => {
+    const LANG_LIST = ['de','en','id','it','es','tr','ar','zh','ja','pl'];
+    openModal({
+      id: 'team-apply-modal',
+      title: '🏢 Eigenes Team gründen',
+      body: `
+        <div class="ta-form">
+          <div class="ta-form__field">
+            <label class="ta-form__label">Teamname *</label>
+            <input class="ta-form__input" id="ta-team-name" type="text" placeholder="z.B. NOVA Berlin" maxlength="50" autocomplete="off">
+          </div>
+          <div class="ta-form__field">
+            <label class="ta-form__label">Hauptsprache</label>
+            <select class="ta-form__input" id="ta-team-lang">
+              ${LANG_LIST.map(l => `<option value="${l}"${l === (state.lang||'de') ? ' selected' : ''}>${l.toUpperCase()}</option>`).join('')}
+            </select>
+          </div>
+          <div class="ta-form__field">
+            <label class="ta-form__label">Geschätzte Mitgliederzahl</label>
+            <input class="ta-form__input" id="ta-team-est" type="number" placeholder="z.B. 15" min="1" max="1000">
+          </div>
+          <div class="ta-form__field">
+            <label class="ta-form__label">Notiz / bestehende Handles (optional)</label>
+            <textarea class="ta-form__input ta-form__textarea" id="ta-team-note" placeholder="Optionale Info oder kommagetrennte @handles" rows="3"></textarea>
+          </div>
+          <p class="ta-form__hint">Dein Antrag wird nach Absenden durch das NOVA-Team geprüft. Du wirst benachrichtigt sobald dein Team freigegeben wird.</p>
+        </div>
+      `,
+      footer: `
+        <button class="btn btn--primary btn--full" data-action="profile:team:apply:submit">Antrag absenden →</button>
+      `,
+    });
+  });
+}
+
+function _submitTeamApplication() {
+  const cu       = state.currentUser;
+  if (!cu) return;
+  const teamName = document.getElementById('ta-team-name')?.value.trim();
+  const lang     = document.getElementById('ta-team-lang')?.value || 'de';
+  const estStr   = document.getElementById('ta-team-est')?.value  || '0';
+  const note     = document.getElementById('ta-team-note')?.value.trim() || '';
+
+  if (!teamName) {
+    import('../components/toast.js').then(({ toast }) => toast('Bitte Teamname eingeben', 'error', 2000));
+    return;
+  }
+
+  const existing = (state.db.teamApplications || {})[cu];
+  if (existing?.status === 'pending') {
+    import('../components/toast.js').then(({ toast }) => toast('Du hast bereits einen ausstehenden Antrag', 'info', 2500));
+    return;
+  }
+
+  const record = {
+    handle:      cu,
+    team_name:   teamName,
+    lang,
+    est_members: parseInt(estStr) || 0,
+    note,
+    status:      'pending',
+    created_at:  Date.now(),
+    team_id:     null,
+  };
+
+  import('../firebase.js').then(({ writeDB: wDB }) => {
+    wDB(`teamApplications/${cu}`, record);
+  });
+
+  // Optimistic
+  if (!state.db.teamApplications) state.db.teamApplications = {};
+  state.db.teamApplications[cu] = record;
+
+  import('../components/modal.js').then(({ closeModal }) => closeModal('team-apply-modal'));
+  import('../components/toast.js').then(({ toast: tst }) =>
+    tst('✅ Antrag gesendet! Das NOVA-Team prüft ihn.', 'success', 3500)
+  );
+
+  import('../router.js').then(({ renderActive }) => renderActive());
+}
+
+// ══════════════════════════════════════════════════════════
+//  MEIN TEAM MODAL (team_admin — neues System)
+// ══════════════════════════════════════════════════════════
+function _openMyTeamModal() {
+  import('../components/modal.js').then(({ openModal }) => {
+    const cu     = state.currentUser;
+    if (!cu) return;
+    const u      = state.db.members?.[cu];
+    const teamId = u?.team_id;
+    if (!teamId) {
+      import('../components/toast.js').then(({ toast: tst }) => tst('Kein Team gefunden', 'warning', 2000));
+      return;
+    }
+    const team = (state.db.teams || {})[teamId];
+    if (!team) {
+      import('../components/toast.js').then(({ toast: tst }) => tst('Team-Daten werden geladen…', 'info', 2000));
+      return;
+    }
+
+    const teamMembers = Object.entries(state.db.members || {})
+      .filter(([, m]) => m.team_id === teamId && m.role !== 'admin')
+      .sort(([a], [b]) => a.localeCompare(b));
+
+    const inviteLink = `${location.origin}${location.pathname}?join=${team.invite_code}`;
+
+    import('../utils.js').then(({ esc: e, fbDec, copyToClipboard }) => {
+      openModal({
+        id: 'my-team-modal',
+        title: `🏢 ${e(team.name)}`,
+        body: `
+          <div class="myteam-stats">
+            <div class="myteam-stat"><div class="myteam-stat__n">${teamMembers.length}</div><div class="myteam-stat__l">Mitglieder</div></div>
+            <div class="myteam-stat"><div class="myteam-stat__n">${team.lang?.toUpperCase() || '–'}</div><div class="myteam-stat__l">Sprache</div></div>
+          </div>
+
+          <div class="myteam-invite-box">
+            <span class="myteam-invite-label">Einladungscode</span>
+            <code class="myteam-invite-code">${e(team.invite_code)}</code>
+            <button class="btn btn--ghost btn--sm" data-action="profile:team:copy-invite" data-code="${e(team.invite_code)}">📋 Kopieren</button>
+          </div>
+
+          <div class="myteam-section-title">Mitglieder</div>
+          <div class="myteam-members">
+            ${teamMembers.length ? teamMembers.map(([key, m]) => `
+              <div class="myteam-member-row">
+                <span class="myteam-member-handle">@${e(key)}</span>
+                <span class="myteam-member-name">${e(m.name || fbDec(key))}</span>
+                <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:remove-member" data-handle="${e(key)}" title="Entfernen">✕</button>
+              </div>`).join('') : '<div style="font-size:13px;color:var(--fg-3);padding:8px 0">Noch keine Mitglieder.</div>'}
+          </div>
+
+          <div class="myteam-add-row">
+            <input class="ta-form__input" id="myteam-add-input" type="text" placeholder="@handle hinzufügen" autocomplete="off" style="flex:1;min-width:0">
+            <button class="btn btn--primary btn--sm" data-action="profile:team:add-member">+ Hinzufügen</button>
+          </div>
+        `,
+      });
+
+      on('profile:team:copy-invite', (el) => {
+        copyToClipboard(el.dataset.code || '');
+        import('../components/toast.js').then(({ toast: tst }) => tst('📋 Code kopiert', 'info', 1500));
+      });
+
+      on('profile:team:add-member', () => {
+        const inp = document.getElementById('myteam-add-input');
+        const h   = (inp?.value || '').replace(/^@/, '').trim();
+        if (!h) return;
+        const member = state.db.members?.[h];
+        if (!member) {
+          import('../components/toast.js').then(({ toast: tst }) => tst(`@${h} nicht gefunden`, 'error', 2000));
+          return;
+        }
+        import('../firebase.js').then(({ writeDB: wDB }) => {
+          wDB(`members/${h}/team_id`, teamId);
+        });
+        if (state.db.members?.[h]) state.db.members[h].team_id = teamId;
+        if (inp) inp.value = '';
+        import('../components/toast.js').then(({ toast: tst }) => tst(`✅ @${h} zum Team hinzugefügt`, 'success', 2000));
+        import('../components/modal.js').then(({ closeModal }) => closeModal('my-team-modal'));
+        setTimeout(() => _openMyTeamModal(), 150);
+      });
+
+      on('profile:team:remove-member', (el) => {
+        const h = el.dataset.handle;
+        if (!h || h === cu) return;
+        import('../firebase.js').then(({ writeDB: wDB }) => {
+          wDB(`members/${h}/team_id`, null);
+        });
+        if (state.db.members?.[h]) state.db.members[h].team_id = null;
+        import('../components/modal.js').then(({ closeModal }) => closeModal('my-team-modal'));
+        setTimeout(() => _openMyTeamModal(), 150);
+        import('../components/toast.js').then(({ toast: tst }) => tst(`@${h} aus Team entfernt`, 'info', 2000));
+      });
+    });
+  });
 }

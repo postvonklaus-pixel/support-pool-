@@ -6,7 +6,7 @@ import { state, setState, subscribe } from './state.js';
 import { storage, loadSession, getLang, clearSession, saveSession } from './storage.js';
 import { initTheme } from './features/theme.js';
 import { ge, toast, getLastFridayWIB, fbDec } from './utils.js';
-import { initFirebase, saveDB, writeDB, getPendingPaths } from './firebase.js';
+import { initFirebase, saveDB, writeDB, getPendingPaths, writeAuthLink } from './firebase.js';
 import { initI18n, setLang } from './i18n.js?v=20261215g';
 import { initEvents } from './events.js';
 import { initRouter, goScreen } from './router.js?v=20261219b';
@@ -229,6 +229,9 @@ export async function loginAs(username, { silent = false, isNew = false } = {}) 
 
   setState('currentUser', username);
 
+  // Link anonymous Firebase UID → handle+role for RTDB security rules
+  writeAuthLink(username, u.role || 'member', u.team_id || null);
+
   // Track presence: write lastSeen + online flag, start heartbeat
   writeDB(`members/${username}/lastSeen`, Date.now());
   writeDB(`members/${username}/online`, true);
@@ -271,6 +274,9 @@ export async function loginAs(username, { silent = false, isNew = false } = {}) 
 
   // Client-side fallback for missed scheduled videos (CF is primary)
   import('./features/posting.js').then(m => m.checkPendingOnBoot());
+
+  // Handle team invite code from URL (?join=CODE)
+  _handleTeamJoin(username);
 
   // Go to dashboard
   goScreen('dashboard');
@@ -452,6 +458,32 @@ document.addEventListener('scroll', () => { window._lastScrollTime = Date.now();
 
 // Service Worker intentionally not registered — index.html nuke script
 // deregisters any existing SW so JS is always served fresh from the network.
+
+// ── Team invite code join ─────────────────────────────────
+function _handleTeamJoin(username) {
+  try {
+    const params = new URLSearchParams(location.search);
+    const code   = params.get('join');
+    if (!code) return;
+    // Remove param from URL without reload
+    const url = new URL(location.href);
+    url.searchParams.delete('join');
+    history.replaceState({}, '', url.toString());
+
+    const teams = state.db.teams || {};
+    const entry = Object.entries(teams).find(([, t]) => t.invite_code === code);
+    if (!entry) { toast('⚠️ Einladungscode nicht gefunden', 'error', 3000); return; }
+    const [teamId, team] = entry;
+
+    const u = state.db.members?.[username];
+    if (u?.team_id === teamId) { toast(`Du bist bereits in Team "${team.name}"`, 'info', 2500); return; }
+    if (u?.role === 'admin')   { toast('Super-Admins können keinem Team beitreten', 'info', 2500); return; }
+
+    writeDB(`members/${username}/team_id`, teamId);
+    if (state.db.members?.[username]) state.db.members[username].team_id = teamId;
+    toast(`✅ Team "${team.name}" beigetreten!`, 'success', 3000);
+  } catch (_) {}
+}
 
 // ── Expose globals needed by firebase callbacks ───────────
 window._nova = { loginAs, logout, state, saveDB };

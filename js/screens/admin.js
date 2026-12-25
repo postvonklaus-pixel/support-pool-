@@ -13,7 +13,7 @@ import { getTemplates, TEMPLATES } from '../features/adminTemplates.js';
 import { progressRing } from '../components/progress.js';
 import { renderFairnessMeter } from '../features/fairnessMeter.js';
 
-const TABS = ['overview', 'analytics', 'members', 'templates', 'videos', 'broadcast', 'groups', 'messages', 'friends', 'friendStats'];
+const TABS = ['overview', 'analytics', 'members', 'templates', 'videos', 'broadcast', 'groups', 'messages', 'friends', 'friendStats', 'teamApps'];
 const _ADMIN_LOCALE_MAP = { de:'de-DE', en:'en-GB', id:'id-ID', it:'it-IT', es:'es-ES', tr:'tr-TR', ar:'ar-SA', zh:'zh-CN', ja:'ja-JP', pl:'pl-PL' };
 let _tab          = 'overview';
 let _memberSearch = '';
@@ -83,6 +83,7 @@ export function render() {
       ${_tab === 'messages'   ? _renderMessages()   : ''}
       ${_tab === 'friends'     ? _renderFriends()     : ''}
       ${_tab === 'friendStats' ? _renderFriendStats() : ''}
+      ${_tab === 'teamApps'   ? _renderTeamApps()   : ''}
     </div>
   `;
 
@@ -113,6 +114,7 @@ function _tabLabel(tab) {
     messages:   t('weeklyMsgTitle') || 'Nachrichten',
     friends:     'Meine Freunde',
     friendStats: '📊 Statistik',
+    teamApps:    '🏢 Team-Anträge',
   }[tab] || tab;
 }
 
@@ -2795,3 +2797,131 @@ function _syncViewBar() {
     <button class="btn btn--sm btn--danger admin-view-bar__btn" data-action="admin:view-back">${t('adminViewBackBtn')}</button>`;
   document.body.appendChild(bar);
 }
+
+// ══════════════════════════════════════════════════════════
+//  TEAM-ANTRÄGE — Tab (super_admin only)
+// ══════════════════════════════════════════════════════════
+function _renderTeamApps() {
+  const apps   = state.db.teamApplications || {};
+  const teams  = state.db.teams            || {};
+  const all    = Object.entries(apps).sort(([, a], [, b]) => (b.created_at || 0) - (a.created_at || 0));
+  const pending  = all.filter(([, a]) => a.status === 'pending');
+  const reviewed = all.filter(([, a]) => a.status !== 'pending');
+
+  const statusBadge = s =>
+    s === 'approved' ? `<span class="ta-badge ta-badge--ok">✓ Freigegeben</span>` :
+    s === 'rejected' ? `<span class="ta-badge ta-badge--no">✗ Abgelehnt</span>`  :
+    `<span class="ta-badge ta-badge--pending">⏳ Ausstehend</span>`;
+
+  const renderApp = ([handle, a]) => `
+    <div class="ta-card" id="ta-card-${esc(handle)}">
+      <div class="ta-card__header">
+        <span class="ta-card__handle">@${esc(handle)}</span>
+        ${statusBadge(a.status)}
+        <span class="ta-card__date">${a.created_at ? new Date(a.created_at).toLocaleDateString('de-DE') : ''}</span>
+      </div>
+      <div class="ta-card__body">
+        <div class="ta-field"><span class="ta-label">Teamname</span><span class="ta-val">${esc(a.team_name || '–')}</span></div>
+        <div class="ta-field"><span class="ta-label">Sprache</span><span class="ta-val">${esc(a.lang || '–')}</span></div>
+        <div class="ta-field"><span class="ta-label">Geschätzte Mitglieder</span><span class="ta-val">${esc(String(a.est_members || '–'))}</span></div>
+        ${a.note ? `<div class="ta-field ta-field--full"><span class="ta-label">Notiz</span><span class="ta-val">${esc(a.note)}</span></div>` : ''}
+        ${a.handles_list ? `<div class="ta-field ta-field--full"><span class="ta-label">Handles</span><span class="ta-val ta-val--mono">${esc(a.handles_list)}</span></div>` : ''}
+        ${a.status === 'approved' && a.team_id ? `<div class="ta-field"><span class="ta-label">Team-ID</span><span class="ta-val ta-val--mono">${esc(a.team_id)}</span></div>` : ''}
+        ${a.status === 'approved' && a.team_id && teams[a.team_id]?.invite_code ?
+          `<div class="ta-field"><span class="ta-label">Einladungscode</span><span class="ta-val ta-val--mono">${esc(teams[a.team_id].invite_code)}</span></div>` : ''}
+      </div>
+      ${a.status === 'pending' ? `
+      <div class="ta-card__actions">
+        <button class="btn btn--primary btn--sm" data-action="admin:team:approve" data-handle="${esc(handle)}">✓ Freigeben</button>
+        <button class="btn btn--danger  btn--sm" data-action="admin:team:reject"  data-handle="${esc(handle)}">✗ Ablehnen</button>
+      </div>` : ''}
+    </div>
+  `;
+
+  return `
+    <div class="ta-wrap">
+      <div class="ta-toprow">
+        <span class="ta-count">${pending.length} ausstehend · ${reviewed.length} bearbeitet</span>
+      </div>
+
+      ${pending.length ? `
+        <div class="ta-section-title">⏳ Ausstehende Anträge</div>
+        <div class="ta-list">${pending.map(renderApp).join('')}</div>` :
+        `<div class="af-empty">Keine ausstehenden Anträge.</div>`}
+
+      ${reviewed.length ? `
+        <div class="ta-section-title" style="margin-top:16px">📋 Bearbeitete Anträge</div>
+        <div class="ta-list">${reviewed.map(renderApp).join('')}</div>` : ''}
+    </div>
+  `;
+}
+
+// ── Team approval / reject handlers ──────────────────────
+function _genInviteCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
+on('admin:team:approve', (el) => {
+  const handle = el.dataset.handle;
+  if (!handle) return;
+  const app = (state.db.teamApplications || {})[handle];
+  if (!app || app.status !== 'pending') return;
+
+  const teamId     = 'team_' + Date.now();
+  const inviteCode = _genInviteCode();
+  const now        = Date.now();
+
+  // 1. Create team record
+  const teamRecord = {
+    name: app.team_name || handle + 's Team',
+    admin_uid: handle,
+    lang: app.lang || 'de',
+    est_members: app.est_members || 0,
+    note: app.note || '',
+    created_at: now,
+    invite_code: inviteCode,
+  };
+  writeDB(`teams/${teamId}`, teamRecord);
+
+  // 2. Promote member to team_admin
+  writeDB(`members/${handle}/role`,    'team_admin');
+  writeDB(`members/${handle}/team_id`, teamId);
+
+  // 3. Update application status
+  writeDB(`teamApplications/${handle}/status`,  'approved');
+  writeDB(`teamApplications/${handle}/team_id`, teamId);
+  writeDB(`teamApplications/${handle}/reviewed_at`, now);
+
+  // Optimistic local update
+  if (state.db.teamApplications?.[handle]) {
+    state.db.teamApplications[handle].status    = 'approved';
+    state.db.teamApplications[handle].team_id   = teamId;
+    state.db.teamApplications[handle].reviewed_at = now;
+  }
+  if (!state.db.teams) state.db.teams = {};
+  state.db.teams[teamId] = teamRecord;
+  if (state.db.members?.[handle]) {
+    state.db.members[handle].role    = 'team_admin';
+    state.db.members[handle].team_id = teamId;
+  }
+
+  if (_tab === 'teamApps') render();
+  toast(`✅ Team für @${handle} freigegeben · Code: ${inviteCode}`, 'success', 4000);
+});
+
+on('admin:team:reject', (el) => {
+  const handle = el.dataset.handle;
+  if (!handle) return;
+  const now = Date.now();
+  writeDB(`teamApplications/${handle}/status`,      'rejected');
+  writeDB(`teamApplications/${handle}/reviewed_at`, now);
+  if (state.db.teamApplications?.[handle]) {
+    state.db.teamApplications[handle].status      = 'rejected';
+    state.db.teamApplications[handle].reviewed_at = now;
+  }
+  if (_tab === 'teamApps') render();
+  toast(`❌ Antrag von @${handle} abgelehnt`, 'info', 2500);
+});

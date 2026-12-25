@@ -15,7 +15,7 @@ const FIREBASE_CONFIG = {
   appId:             "1:620989491854:web:ab99c2cb7864e63a98f7df"
 };
 
-const DB_PATHS = ['members', 'videos', 'messages', 'settings', 'groups', 'chat', 'archivedStats', 'spotlight', 'adminFriends'];
+const DB_PATHS = ['members', 'videos', 'messages', 'settings', 'groups', 'chat', 'archivedStats', 'spotlight', 'adminFriends', 'teams', 'teamApplications'];
 
 // Set at runtime: 'sp6' if data lives under /sp6/, '' for database root
 let _base = 'sp6';
@@ -205,6 +205,14 @@ export async function readOnce(path) {
 // ── Accessors for sub-modules ─────────────────────────────
 export function getDB()      { return _db; }
 export function getDBBase()  { return _base; }
+
+// ── AuthLink: map anonymous Firebase UID → handle+role ───
+// Called on every successful login so RTDB rules can verify identity.
+export function writeAuthLink(handle, role, teamId) {
+  if (!_db || !_authUser?.uid || !handle) return;
+  const data = { handle, role: role || 'member', team_id: teamId || null, updated_at: Date.now() };
+  _db.ref('authLinks/' + _authUser.uid).set(data).catch(() => {});
+}
 
 // ── Presence ──────────────────────────────────────────────
 export function setPresence(username, online) {
