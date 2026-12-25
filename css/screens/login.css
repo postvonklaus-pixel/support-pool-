@@ -87,6 +87,7 @@
   align-items: center;
   justify-content: space-between;
   z-index: 9999;
+  overflow: visible;
 }
 
 .login-top-logo {
@@ -134,6 +135,7 @@
   position: relative;
   display: flex;
   align-items: center;
+  overflow: visible;
 }
 
 @keyframes nova-info-pulse {
@@ -178,22 +180,34 @@
   animation-play-state: paused;
 }
 
-/* First-visit badge */
+/* First-visit badge — below the button, never overlapping header */
 .login-info-badge {
   position: absolute;
-  top: -5px;
-  left: 100%;
-  margin-left: 8px;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
   white-space: nowrap;
-  background: linear-gradient(135deg, #a78bfa, #c8b46e);
+  background: linear-gradient(135deg, #a78bfa, #7c3aed);
   color: #fff;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  padding: 3px 8px;
+  padding: 4px 10px;
   border-radius: 20px;
   pointer-events: none;
   animation: nova-info-pulse 2.8s ease-in-out infinite;
   letter-spacing: .02em;
+  z-index: 200;
+}
+/* Upward arrow */
+.login-info-badge::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-bottom-color: #a78bfa;
+  margin-bottom: -1px;
 }
 .login-info-badge.hidden { display: none; }
 

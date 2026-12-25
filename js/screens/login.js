@@ -52,7 +52,7 @@ const _YOU_LABEL = {
 
 const _INFO_TEXTS = {
   de: {
-    badge: 'Neu? Hier tippen',
+    badge: 'Neu? ↑',
     title: 'So funktioniert der SUPPORT POOL',
     intro: 'Schluss mit Chaos in Support-Gruppen – es gibt einen besseren Weg!',
     problem: 'Kennt ihr das Problem? In WhatsApp-, Telegram- oder TikTok-Gruppen läuft alles im Blindflug: Keiner sieht, wer wirklich supportet, neue Mitglieder blicken nichts, Admins haben keine Kontrolle und am Ende ziehen einige wenige das ganze Team runter. Dafür gibt es NOVA – den SUPPORT POOL. Kostenlos, offen für alle und vollautomatisch.',
@@ -70,7 +70,7 @@ const _INFO_TEXTS = {
     cta: 'Verstanden – Pool betreten →',
   },
   en: {
-    badge: 'New? Tap here',
+    badge: 'New? ↑',
     title: 'How the SUPPORT POOL works',
     intro: 'No more chaos in support groups – there\'s a better way!',
     problem: 'Sound familiar? In WhatsApp, Telegram or TikTok groups everything runs blind: Nobody sees who\'s really supporting, new members are lost, admins have no control and in the end a few drag the whole team down. That\'s why NOVA – the SUPPORT POOL exists. Free, open to all and fully automatic.',
@@ -88,7 +88,7 @@ const _INFO_TEXTS = {
     cta: 'Got it – Enter Pool →',
   },
   id: {
-    badge: 'Baru? Ketuk di sini',
+    badge: 'Baru? ↑',
     title: 'Cara kerja SUPPORT POOL',
     intro: 'Tidak ada lagi kekacauan di grup support – ada cara yang lebih baik!',
     problem: 'Kenal masalah ini? Di grup WhatsApp, Telegram, atau TikTok semuanya berjalan buta: Tidak ada yang melihat siapa yang benar-benar support, anggota baru bingung, admin tidak punya kendali, dan akhirnya beberapa orang menarik seluruh tim ke bawah. Untuk itulah NOVA – SUPPORT POOL hadir. Gratis, terbuka untuk semua, dan sepenuhnya otomatis.',
@@ -106,7 +106,7 @@ const _INFO_TEXTS = {
     cta: 'Mengerti – Masuk Pool →',
   },
   it: {
-    badge: 'Nuovo? Tocca qui',
+    badge: 'Nuovo? ↑',
     title: 'Come funziona il SUPPORT POOL',
     intro: 'Basta caos nei gruppi di supporto – c\'è un modo migliore!',
     problem: 'Vi suona familiare? Nei gruppi WhatsApp, Telegram o TikTok tutto va alla cieca: nessuno vede chi supporta davvero, i nuovi membri non capiscono nulla, gli admin non hanno controllo e alla fine pochi trascinano giù l\'intero team. Per questo esiste NOVA – il SUPPORT POOL. Gratuito, aperto a tutti e completamente automatico.',
@@ -124,7 +124,7 @@ const _INFO_TEXTS = {
     cta: 'Capito – Entra nel Pool →',
   },
   es: {
-    badge: '¿Nuevo? Toca aquí',
+    badge: '¿Nuevo? ↑',
     title: 'Cómo funciona el SUPPORT POOL',
     intro: '¡Se acabó el caos en los grupos de apoyo – hay una forma mejor!',
     problem: '¿Te suena? En los grupos de WhatsApp, Telegram o TikTok todo va a ciegas: nadie ve quién apoya de verdad, los nuevos miembros no entienden nada, los admins no tienen control y al final unos pocos arrastran a todo el equipo hacia abajo. Para eso existe NOVA – el SUPPORT POOL. Gratis, abierto a todos y completamente automático.',
@@ -142,7 +142,7 @@ const _INFO_TEXTS = {
     cta: 'Entendido – Entrar al Pool →',
   },
   tr: {
-    badge: 'Yeni misin? Buraya dokun',
+    badge: 'Yeni? ↑',
     title: 'SUPPORT POOL nasıl çalışır',
     intro: 'Destek gruplarındaki kaos sona erdi – daha iyi bir yol var!',
     problem: 'Bu problemi biliyor musunuz? WhatsApp, Telegram veya TikTok gruplarında her şey kör uçuş gibi ilerler: Kim gerçekten destek veriyor kimse görmez, yeni üyeler hiçbir şey anlamaz, adminlerin kontrolü yoktur ve sonunda birkaç kişi tüm takımı sürükler. İşte bunun için NOVA – SUPPORT POOL var. Ücretsiz, herkese açık ve tamamen otomatik.',
@@ -160,7 +160,7 @@ const _INFO_TEXTS = {
     cta: 'Anladım – Pool\'a Gir →',
   },
   ar: {
-    badge: 'جديد؟ اضغط هنا',
+    badge: 'جديد؟ ↑',
     title: 'كيف يعمل SUPPORT POOL',
     intro: 'انتهى الفوضى في مجموعات الدعم – هناك طريقة أفضل!',
     problem: 'هل تعرف هذه المشكلة؟ في مجموعات واتساب وتيليغرام وتيك توك كل شيء يسير في عمى: لا أحد يرى من يدعم فعلاً، الأعضاء الجدد لا يفهمون شيئاً، المشرفون لا يملكون سيطرة وفي النهاية يسحب القليلون الفريق كله للأسفل. لهذا يوجد NOVA – SUPPORT POOL. مجاني، مفتوح للجميع وتلقائي بالكامل.',
@@ -178,7 +178,7 @@ const _INFO_TEXTS = {
     cta: 'فهمت – أدخل Pool →',
   },
   zh: {
-    badge: '新来的？点击这里',
+    badge: '新来？↑',
     title: '支持池如何运作',
     intro: '告别支持群的混乱——有更好的方式！',
     problem: '你是否有过这样的烦恼？在WhatsApp、Telegram或TikTok群组里，一切都是盲目进行的：没人看得见谁真正在支持，新成员一头雾水，管理员无法掌控，最终少数人拖累整个团队。这就是NOVA——支持池存在的原因。免费、对所有人开放、完全自动化。',
@@ -196,7 +196,7 @@ const _INFO_TEXTS = {
     cta: '明白了——进入池子 →',
   },
   ja: {
-    badge: '初めての方はここをタップ',
+    badge: '初めて？↑',
     title: 'サポートプールの使い方',
     intro: 'サポートグループの混乱とはお別れ — より良い方法があります！',
     problem: 'こんな問題、ありませんか？WhatsApp・Telegram・TikTokのグループでは、すべてが見えない状態で進みます。誰が本当にサポートしているか誰もわからず、新メンバーは困惑し、管理者はコントロールできず、最終的には少数の人がチーム全体を引き下げてしまいます。そのためにNOVA — サポートプールが誕生しました。無料、全員に開放、完全自動。',
@@ -214,7 +214,7 @@ const _INFO_TEXTS = {
     cta: '了解 — プールに入る →',
   },
   pl: {
-    badge: 'Nowy? Dotknij tutaj',
+    badge: 'Nowy? ↑',
     title: 'Jak działa SUPPORT POOL',
     intro: 'Koniec z chaosem w grupach wsparcia – jest lepszy sposób!',
     problem: 'Znacie ten problem? W grupach WhatsApp, Telegram lub TikTok wszystko dzieje się w ciemno: nikt nie widzi, kto naprawdę wspiera, nowi członkowie są zdezorientowani, admini nie mają kontroli, a w końcu kilka osób ciągnie cały zespół w dół. Dlatego istnieje NOVA – SUPPORT POOL. Bezpłatny, otwarty dla wszystkich i w pełni automatyczny.',
