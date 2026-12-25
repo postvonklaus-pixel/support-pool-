@@ -24,6 +24,8 @@ let _friendFilter    = 'all';
 let _friendInput     = '';    // back-support paste text
 let _friendRecvId    = null;  // id set by +1 Zurück button — bypass text matching
 let _editingAliasId  = null;  // card currently in alias-edit mode
+let _parkedNames     = [];    // display names parked for later alias assignment
+let _parkCountOnCreate = false; // flag: count +1 Zurück after creating friend via park flow
 
 // ── Admin auth guard ───────────────────────────────────────
 function _isAdmin(cu) {
@@ -1970,6 +1972,13 @@ function _renderFriends() {
 
       <div class="af-recv-section">
         <div class="af-recv-title">📋 Support erfassen</div>
+        ${_parkedNames.length > 0 ? `
+        <div class="af-parked-row">
+          ${_parkedNames.map((n, i) => `
+            <span class="af-parked-chip">📌 ${esc(n)}
+              <button class="af-parked-x" data-action="af:park-remove" data-idx="${i}">×</button>
+            </span>`).join('')}
+        </div>` : ''}
         <textarea class="af-recv-input" id="af-input" data-action="af:input"
           placeholder="TikTok-Kommentar oder @handle einfügen …" rows="2">${esc(_friendInput)}</textarea>
         ${_afMatchResult(matches)}
@@ -2081,14 +2090,25 @@ function _afExtractHandle(text) {
 
 function _afMatchResult(matches) {
   if (!_friendInput.trim()) return '';
+
   if (!matches.length) {
     const suggested = _afExtractHandle(_friendInput);
+    // If parked names exist + unknown handle → offer "create with alias"
+    const parkCreateBtn = (_parkedNames.length > 0 && suggested)
+      ? `<button class="btn btn--sm af-btn-park-new" data-action="af:park-create"
+           data-handle="${esc(suggested)}">+ @${esc(suggested)} mit Alias anlegen</button>`
+      : '';
+    const addBtn = suggested && !_parkedNames.length
+      ? `<button class="btn btn--sm af-btn-add-quick" data-action="af:add-from-input"
+           data-handle="${esc(suggested)}">+ @${esc(suggested)} hinzufügen</button>`
+      : '';
+    const parkBtn = suggested
+      ? `<button class="btn btn--sm af-btn-park" data-action="af:park-name"
+           data-name="${esc(suggested)}">📌 Parken</button>`
+      : '';
     return `<div class="af-match af-match--none">
       <span>Kein Freund erkannt</span>
-      ${suggested
-        ? `<button class="btn btn--sm af-btn-add-quick" data-action="af:add-from-input"
-             data-handle="${esc(suggested)}">+ @${esc(suggested)} hinzufügen</button>`
-        : ''}
+      ${addBtn}${parkBtn}${parkCreateBtn}
       — oder manuell wählen:
       <select class="af-manual-sel" id="af-manual-sel">
         <option value="">Freund auswählen …</option>
@@ -2098,10 +2118,15 @@ function _afMatchResult(matches) {
       </select>
     </div>`;
   }
+
   if (matches.length === 1) {
     const [, f] = matches[0];
-    return `<div class="af-match af-match--ok">✅ Erkannt: <strong>${esc(f.handle || f.name)}</strong></div>`;
+    const mergeHint = _parkedNames.length > 0
+      ? `<div class="af-park-merge-hint">📌 ${_parkedNames.map(n => esc(n)).join(' · ')} → wird als Alias bei <strong>${esc(f.handle || f.name)}</strong> gespeichert</div>`
+      : '';
+    return `<div class="af-match af-match--ok">✅ Erkannt: <strong>${esc(f.handle || f.name)}</strong>${mergeHint}</div>`;
   }
+
   return `<div class="af-match af-match--multi">
     Mehrere Treffer:
     <select class="af-manual-sel" id="af-manual-sel">
@@ -2205,7 +2230,7 @@ function _registerFriendHandlers() {
     return false; // let href open TikTok in new tab
   });
 
-  function _openAddFriendModal(prefillHandle = '') {
+  function _openAddFriendModal(prefillHandle = '', prefillAlias = '') {
     const modalId = 'af-add-modal';
     openModal({
       id: modalId,
@@ -2222,7 +2247,8 @@ function _registerFriendHandlers() {
         </div>
         <div>
           <label class="af-modal-label">Kommentar-Name / Alias (optional)</label>
-          <input id="af-add-alias" class="input" type="text" placeholder="z.B. Keith (Name im Kommentar)" autocomplete="off">
+          <input id="af-add-alias" class="input" type="text" placeholder="z.B. Keith (Name im Kommentar)" autocomplete="off"
+            value="${esc(prefillAlias)}">
         </div>
         <div>
           <label class="af-modal-label">Notiz (optional)</label>
@@ -2234,10 +2260,10 @@ function _registerFriendHandlers() {
       </div>`,
       actions: []
     });
-    if (prefillHandle) {
-      // Move cursor to Name field so handle is confirmed and user can proceed
-      setTimeout(() => document.getElementById('af-add-name')?.focus(), 80);
-    }
+    setTimeout(() => {
+      if (prefillHandle) document.getElementById('af-add-name')?.focus();
+      else document.getElementById('af-add-handle')?.focus();
+    }, 80);
   }
 
   on('af:add', () => _openAddFriendModal());
@@ -2245,6 +2271,31 @@ function _registerFriendHandlers() {
   on('af:add-from-input', (el) => {
     const handle = el.dataset.handle || _afExtractHandle(_friendInput);
     _openAddFriendModal(handle);
+  });
+
+  // Park a name for later alias assignment
+  on('af:park-name', (el) => {
+    const name = (el.dataset.name || _afExtractHandle(_friendInput)).trim();
+    if (name && !_parkedNames.includes(name)) _parkedNames.push(name);
+    _clearInputNow();
+    if (_tab === 'friends') render();
+    toast(`📌 "${name}" geparkt`, 'info', 1800);
+  });
+
+  // Remove one parked name
+  on('af:park-remove', (el) => {
+    const idx = parseInt(el.dataset.idx, 10);
+    _parkedNames.splice(idx, 1);
+    if (_tab === 'friends') render();
+  });
+
+  // Open add modal with handle + parked names as alias pre-filled
+  on('af:park-create', (el) => {
+    const handle = el.dataset.handle;
+    const alias  = _parkedNames.join(', ');
+    _parkCountOnCreate = true;
+    _clearInputNow();
+    _openAddFriendModal(handle, alias);
   });
 
   on('af:add:confirm', (el) => {
@@ -2278,7 +2329,19 @@ function _registerFriendHandlers() {
     _friendInput   = '';
     _friendRecvId  = null;
     closeModal(modalId);
-    toast(`✅ ${handle} hinzugefügt`, 'success');
+    // If created via park-flow: count +1 Zurück automatically and clear parked names
+    if (_parkCountOnCreate) {
+      _parkCountOnCreate = false;
+      _parkedNames = [];
+      const now = Date.now();
+      const recv = 1;
+      state.db.adminFriends[id] = { ...record, received_back: recv, last_received_at: now };
+      writeDB(`adminFriends/${id}`, { ...record, received_back: recv, last_received_at: now,
+        history: [{ type: 'zurueck', at: now }] });
+      toast(`✅ ${handle} angelegt · Alias gespeichert · +1 Zurück gezählt`, 'success', 3000);
+    } else {
+      toast(`✅ ${handle} hinzugefügt`, 'success');
+    }
     if (_tab === 'friends') render();
   });
 
@@ -2375,7 +2438,17 @@ function _registerFriendHandlers() {
     });
     _friendInput = '';
     _friendRecvId = null;
-    toast(`+1 Ich für ${f.handle || id}`, 'success', 2000);
+    // Merge any parked names as aliases
+    if (_parkedNames.length > 0) {
+      const existing = (f.alias || '').split(',').map(s => s.trim()).filter(Boolean);
+      const merged   = [...new Set([...existing, ..._parkedNames])].join(', ');
+      state.db.adminFriends[id] = { ...state.db.adminFriends[id], alias: merged };
+      writeDB(`adminFriends/${id}/alias`, merged);
+      toast(`+1 Ich · 📌 Alias gespeichert: ${_parkedNames.join(', ')}`, 'success', 3000);
+      _parkedNames = [];
+    } else {
+      toast(`+1 Ich für ${f.handle || id}`, 'success', 2000);
+    }
     render();
   });
 
@@ -2414,7 +2487,17 @@ function _registerFriendHandlers() {
     writeDB(`adminFriends/${targetId}/history/${_afId()}`, {
       timestamp: Date.now(), type: 'received', snippet,
     });
-    toast(`✅ Back-Support von ${f.handle || targetId} gezählt`, 'success');
+    // Merge any parked names as aliases
+    if (_parkedNames.length > 0) {
+      const existing = (f.alias || '').split(',').map(s => s.trim()).filter(Boolean);
+      const merged   = [...new Set([...existing, ..._parkedNames])].join(', ');
+      state.db.adminFriends[targetId].alias = merged;
+      writeDB(`adminFriends/${targetId}/alias`, merged);
+      toast(`✅ Back-Support · 📌 Alias gespeichert: ${_parkedNames.join(', ')}`, 'success', 3000);
+      _parkedNames = [];
+    } else {
+      toast(`✅ Back-Support von ${f.handle || targetId} gezählt`, 'success');
+    }
     _friendInput = '';
     if (_tab === 'friends') render();
   });

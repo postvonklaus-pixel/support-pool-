@@ -1156,6 +1156,16 @@
 .af-btn-input-give { background: rgba(34,197,94,0.12); color: #22c55e; border: 1px solid rgba(34,197,94,0.3); flex: 1; }
 .af-btn-input-give:hover { background: rgba(34,197,94,0.22); }
 .af-btn-search { flex: none; padding: 0 10px; }
+/* Park slot */
+.af-parked-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.af-parked-chip { display: inline-flex; align-items: center; gap: 4px; background: rgba(139,92,246,0.14); border: 1px solid rgba(139,92,246,0.3); border-radius: 20px; padding: 3px 8px 3px 10px; font-size: 12px; color: var(--accent-primary); }
+.af-parked-x { background: none; border: none; cursor: pointer; color: var(--text-secondary); font-size: 14px; line-height: 1; padding: 0 2px; }
+.af-parked-x:hover { color: var(--accent-danger); }
+.af-park-merge-hint { font-size: 11px; color: var(--accent-primary); opacity: 0.8; margin-top: 2px; }
+.af-btn-park { background: rgba(139,92,246,0.10); color: var(--accent-primary); border: 1px solid rgba(139,92,246,0.25); }
+.af-btn-park:hover { background: rgba(139,92,246,0.20); }
+.af-btn-park-new { background: rgba(34,197,94,0.10); color: #22c55e; border: 1px solid rgba(34,197,94,0.25); }
+.af-btn-park-new:hover { background: rgba(34,197,94,0.20); }
 @keyframes af-highlight { 0%,100%{box-shadow:none} 20%{box-shadow:0 0 0 3px var(--accent-primary),0 4px 24px rgba(139,92,246,.45)} 80%{box-shadow:0 0 0 3px var(--accent-primary),0 4px 24px rgba(139,92,246,.45)} }
 .af-card--highlight { animation: af-highlight 1.6s ease both; }
 .af-btn-input-recv { flex: 1.4; }
