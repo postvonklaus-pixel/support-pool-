@@ -732,7 +732,7 @@ function _openMyTeamModal() {
           <div class="myteam-members">
             ${teamMembers.length ? teamMembers.map(([key, m]) => `
               <div class="myteam-member-row">
-                <span class="myteam-member-handle">@${e(key)}</span>
+                <span class="myteam-member-handle">@${e(fbDec(key))}</span>
                 <span class="myteam-member-name">${e(m.name || fbDec(key))}</span>
                 <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:remove-member" data-handle="${e(key)}" title="Entfernen">✕</button>
               </div>`).join('') : '<div style="font-size:13px;color:var(--fg-3);padding:8px 0">Noch keine Mitglieder.</div>'}
