@@ -634,10 +634,8 @@ function _openTeamApplyModal() {
             <textarea class="ta-form__input ta-form__textarea" id="ta-team-note" placeholder="Optionale Info oder kommagetrennte @handles" rows="3"></textarea>
           </div>
           <p class="ta-form__hint">Dein Antrag wird nach Absenden durch das NOVA-Team geprüft. Du wirst benachrichtigt sobald dein Team freigegeben wird.</p>
+          <button class="btn btn--primary btn--full" data-action="profile:team:apply:submit" style="margin-top:4px">Antrag absenden →</button>
         </div>
-      `,
-      footer: `
-        <button class="btn btn--primary btn--full" data-action="profile:team:apply:submit">Antrag absenden →</button>
       `,
     });
   });
