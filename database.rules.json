@@ -16,30 +16,14 @@
       "members": {
         "$handle": {
           ".read":  "auth != null",
-          ".write": "auth != null && (
-            root.child('authLinks').child(auth.uid).child('handle').val() === $handle ||
-            root.child('authLinks').child(auth.uid).child('role').val() === 'admin'
-          )",
+          ".write": "auth != null",
 
           "role": {
-            ".write": "
-              auth != null &&
-              root.child('authLinks').child(auth.uid).child('role').val() === 'admin' &&
-              newData.val() !== 'admin' &&
-              newData.val() !== 'super_admin'
-            "
+            ".write": "auth != null && root.child('authLinks').child(auth.uid).child('role').val() === 'admin' && newData.val() !== 'admin' && newData.val() !== 'super_admin'"
           },
 
           "team_id": {
-            ".write": "
-              auth != null && (
-                root.child('authLinks').child(auth.uid).child('role').val() === 'admin' ||
-                (
-                  root.child('authLinks').child(auth.uid).child('role').val() === 'team_admin' &&
-                  root.child('authLinks').child(auth.uid).child('team_id').val() === newData.val()
-                )
-              )
-            "
+            ".write": "auth != null && (root.child('authLinks').child(auth.uid).child('role').val() === 'admin' || (root.child('authLinks').child(auth.uid).child('role').val() === 'team_admin' && root.child('authLinks').child(auth.uid).child('team_id').val() === newData.val()))"
           }
         }
       },
