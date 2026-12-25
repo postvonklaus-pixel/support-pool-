@@ -1313,3 +1313,13 @@
 .myteam-member-handle { font-size: 13px; font-weight: 600; color: var(--accent-primary); }
 .myteam-member-name { font-size: 12px; color: var(--text-secondary); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .myteam-add-row { display: flex; gap: 8px; align-items: center; padding-top: 10px; border-top: 1px solid var(--border-subtle); }
+
+/* Invite box updates */
+.myteam-invite-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.myteam-invite-link-row { background: rgba(0,0,0,.04); border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; overflow-x: auto; }
+.myteam-invite-link { font-size: 11px; font-family: monospace; color: var(--text-secondary); white-space: nowrap; word-break: break-all; white-space: normal; }
+.myteam-invite-hint { font-size: 11px; color: var(--text-tertiary); line-height: 1.5; }
+
+/* Profile join code row */
+.profile-team-join-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.profile-team-join-input { flex: 1; min-width: 0; font-family: monospace; letter-spacing: .08em; text-transform: uppercase; }

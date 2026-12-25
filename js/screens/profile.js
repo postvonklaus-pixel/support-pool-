@@ -251,9 +251,16 @@ export function render() {
             return `<div class="profile-team-hint">${t('teamPendingHint') || '⏳ Dein Team-Antrag wird geprüft…'}</div>`;
           if (myApp?.status === 'approved')
             return '';
-          return `<button class="btn btn--ghost btn--full" data-action="profile:team-apply">
-            ${t('teamApplyBtn') || '🏢 Eigenes Team gründen'}
-          </button>`;
+          return `
+            <button class="btn btn--ghost btn--full" data-action="profile:team-apply">
+              ${t('teamApplyBtn') || '🏢 Eigenes Team gründen'}
+            </button>
+            <div class="profile-team-join-row">
+              <input class="ta-form__input profile-team-join-input" id="profile-join-code" type="text"
+                placeholder="${t('teamJoinCodePh') || 'Einladungscode eingeben'}"
+                maxlength="8" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0;text-transform:uppercase">
+              <button class="btn btn--primary btn--sm" data-action="profile:team:join-code">${t('teamJoinCodeBtn') || 'Beitreten'}</button>
+            </div>`;
         })() : ''}
         <div class="profile-actions-row">
           <button class="btn btn--ghost btn--full" data-action="nav:goto" data-screen="settings" style="flex:1">
@@ -332,6 +339,30 @@ function _registerHandlers() {
 
   on('profile:team:apply:submit', () => {
     _submitTeamApplication();
+  });
+
+  on('profile:team:join-code', () => {
+    const inp  = document.getElementById('profile-join-code');
+    const code = (inp?.value || '').trim().toUpperCase();
+    if (!code) return;
+    const cu = state.currentUser;
+    if (!cu) return;
+    const teams = state.db.teams || {};
+    const entry = Object.entries(teams).find(([, tm]) => tm.invite_code === code);
+    if (!entry) {
+      import('../components/toast.js').then(({ toast: tst }) => tst('⚠️ Einladungscode nicht gefunden', 'error', 2500));
+      return;
+    }
+    const [teamId, team] = entry;
+    const u = state.db.members?.[cu];
+    if (u?.team_id === teamId) {
+      import('../components/toast.js').then(({ toast: tst }) => tst(`Du bist bereits in Team "${team.name}"`, 'info', 2500));
+      return;
+    }
+    import('../firebase.js').then(({ writeDB: wDB }) => wDB(`members/${cu}/team_id`, teamId));
+    if (state.db.members?.[cu]) state.db.members[cu].team_id = teamId;
+    import('../components/toast.js').then(({ toast: tst }) => tst(`✅ Team "${team.name}" beigetreten!`, 'success', 3000));
+    import('../router.js').then(({ renderActive }) => renderActive());
   });
 
   on('profile:team:pool-chat', () => {
@@ -723,9 +754,15 @@ function _openMyTeamModal() {
           </div>
 
           <div class="myteam-invite-box">
-            <span class="myteam-invite-label">${t('teamModalInviteLabel')||'Einladungscode'}</span>
-            <code class="myteam-invite-code">${e(team.invite_code)}</code>
-            <button class="btn btn--ghost btn--sm" data-action="profile:team:copy-invite" data-code="${e(team.invite_code)}">${t('teamModalCopyBtn')||'📋 Kopieren'}</button>
+            <div class="myteam-invite-top">
+              <span class="myteam-invite-label">${t('teamModalInviteLabel')||'Einladungscode'}</span>
+              <code class="myteam-invite-code">${e(team.invite_code)}</code>
+            </div>
+            <div class="myteam-invite-link-row">
+              <span class="myteam-invite-link" id="myteam-invite-link-text">${location.origin}${location.pathname}?join=${e(team.invite_code)}</span>
+            </div>
+            <div class="myteam-invite-hint">${t('teamModalInviteHint')||'Teile diesen Link mit deinen Mitgliedern. Sie werden nach dem Login automatisch deinem Team hinzugefügt.'}</div>
+            <button class="btn btn--primary btn--sm" data-action="profile:team:copy-invite" data-code="${e(team.invite_code)}" style="margin-top:6px;width:100%">${t('teamModalCopyLinkBtn')||'🔗 Einladungslink kopieren'}</button>
           </div>
 
           <div class="myteam-section-title">${t('teamModalMembersSection')||'MITGLIEDER'}</div>
@@ -746,8 +783,9 @@ function _openMyTeamModal() {
       });
 
       on('profile:team:copy-invite', (el) => {
-        copyToClipboard(el.dataset.code || '');
-        import('../components/toast.js').then(({ toast: tst }) => tst('📋 Code kopiert', 'info', 1500));
+        const link = `${location.origin}${location.pathname}?join=${el.dataset.code || ''}`;
+        copyToClipboard(link);
+        import('../components/toast.js').then(({ toast: tst }) => tst('🔗 Link kopiert!', 'success', 2000));
       });
 
       on('profile:team:add-member', () => {
