@@ -13,7 +13,7 @@ import { getTemplates, TEMPLATES } from '../features/adminTemplates.js';
 import { progressRing } from '../components/progress.js';
 import { renderFairnessMeter } from '../features/fairnessMeter.js';
 
-const TABS = ['overview', 'analytics', 'members', 'templates', 'videos', 'broadcast', 'groups', 'messages', 'friends'];
+const TABS = ['overview', 'analytics', 'members', 'templates', 'videos', 'broadcast', 'groups', 'messages', 'friends', 'friendStats'];
 const _ADMIN_LOCALE_MAP = { de:'de-DE', en:'en-GB', id:'id-ID', it:'it-IT', es:'es-ES', tr:'tr-TR', ar:'ar-SA', zh:'zh-CN', ja:'ja-JP', pl:'pl-PL' };
 let _tab          = 'overview';
 let _memberSearch = '';
@@ -81,7 +81,8 @@ export function render() {
       ${_tab === 'broadcast'  ? _renderBroadcast()  : ''}
       ${_tab === 'groups'     ? _renderGroups()     : ''}
       ${_tab === 'messages'   ? _renderMessages()   : ''}
-      ${_tab === 'friends'    ? _renderFriends()    : ''}
+      ${_tab === 'friends'     ? _renderFriends()     : ''}
+      ${_tab === 'friendStats' ? _renderFriendStats() : ''}
     </div>
   `;
 
@@ -110,7 +111,8 @@ function _tabLabel(tab) {
     broadcast:  t('adminTabBroadcast'),
     groups:     t('adminTabGroups'),
     messages:   t('weeklyMsgTitle') || 'Nachrichten',
-    friends:    'Meine Freunde',
+    friends:     'Meine Freunde',
+    friendStats: '📊 Statistik',
   }[tab] || tab;
 }
 
@@ -2005,6 +2007,150 @@ function _renderFriends() {
 }
 
 const _AF_TIMER_MS = 43200000; // 12h support window
+
+// ── Friend Stats Tab ────────────────────────────────────────
+function _renderFriendStats() {
+  const all  = Object.entries(state.db.adminFriends || {});
+  if (!all.length) return `<div class="af-wrap"><div class="af-empty">Noch keine Freunde vorhanden.</div></div>`;
+
+  const now    = Date.now();
+  const DAY_MS = 86400000;
+
+  // ── Totals ──
+  const totalGiven    = all.reduce((s, [, f]) => s + (f.given_by_me    || 0), 0);
+  const totalReceived = all.reduce((s, [, f]) => s + (f.received_back  || 0), 0);
+  const netBalance    = totalGiven - totalReceived;
+  const returnRate    = totalGiven > 0 ? Math.round(totalReceived / totalGiven * 100) : 0;
+
+  // ── Ampel ──
+  const green  = all.filter(([, f]) => _afLight(f) === 'green').length;
+  const yellow = all.filter(([, f]) => _afLight(f) === 'yellow').length;
+  const red    = all.filter(([, f]) => _afLight(f) === 'red').length;
+
+  // ── Activity buckets by last_given_at ──
+  const bucket = ts => {
+    if (!ts) return 'nie';
+    const d = now - ts;
+    if (d < DAY_MS)        return 'heute';
+    if (d < 2 * DAY_MS)    return 'gestern';
+    if (d < 7 * DAY_MS)    return 'diese Woche';
+    if (d < 30 * DAY_MS)   return 'diesen Monat';
+    return 'älter';
+  };
+  const buckets = { 'heute': 0, 'gestern': 0, 'diese Woche': 0, 'diesen Monat': 0, 'älter': 0, 'nie': 0 };
+  all.forEach(([, f]) => { buckets[bucket(f.last_given_at)]++; });
+
+  // ── Last 14 days bar chart data ──
+  const days = Array.from({ length: 14 }, (_, i) => {
+    const dayStart = new Date(now - (13 - i) * DAY_MS);
+    dayStart.setHours(0, 0, 0, 0);
+    const dayEnd = dayStart.getTime() + DAY_MS;
+    const count = all.filter(([, f]) =>
+      f.last_given_at && f.last_given_at >= dayStart.getTime() && f.last_given_at < dayEnd
+    ).length;
+    return { label: dayStart.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }), count };
+  });
+  const maxDay = Math.max(...days.map(d => d.count), 1);
+
+  // ── Top 10: highest received_back ──
+  const topReceived = [...all]
+    .filter(([, f]) => (f.received_back || 0) > 0)
+    .sort(([, a], [, b]) => (b.received_back || 0) - (a.received_back || 0))
+    .slice(0, 10);
+
+  // ── Flop 10: highest gap (given - received) ──
+  const topGap = [...all]
+    .filter(([, f]) => _afDiff(f) > 0)
+    .sort(([, a], [, b]) => _afDiff(b) - _afDiff(a))
+    .slice(0, 10);
+
+  // ── Never supported ──
+  const neverCount = all.filter(([, f]) => !f.last_given_at).length;
+
+  const statCard = (label, value, sub = '', accent = '') =>
+    `<div class="afs-card${accent ? ` afs-card--${accent}` : ''}">
+      <div class="afs-card__val">${value}</div>
+      <div class="afs-card__label">${label}</div>
+      ${sub ? `<div class="afs-card__sub">${sub}</div>` : ''}
+    </div>`;
+
+  return `
+    <div class="afs-wrap">
+
+      <div class="afs-section-title">📊 Gesamt-Bilanz</div>
+      <div class="afs-grid afs-grid--4">
+        ${statCard('Freunde gesamt', all.length)}
+        ${statCard('Ich gegeben', totalGiven, 'Support-Aktionen')}
+        ${statCard('Zurück erhalten', totalReceived, 'von Freunden')}
+        ${statCard('Rückgabe-Rate', `${returnRate}%`, netBalance === 0 ? 'ausgeglichen' : netBalance > 0 ? `${netBalance} offen` : `${Math.abs(netBalance)} mehr zurück`, netBalance >= 20 ? 'red' : netBalance >= 10 ? 'yellow' : 'green')}
+      </div>
+
+      <div class="afs-section-title">🚦 Ampel-Verteilung</div>
+      <div class="afs-grid afs-grid--3">
+        ${statCard('🟢 Grün', green, 'Differenz ≤ 4', 'green')}
+        ${statCard('🟡 Gelb', yellow, 'Differenz 5–9', 'yellow')}
+        ${statCard('🔴 Rot', red, 'Differenz ≥ 10', 'red')}
+      </div>
+
+      <div class="afs-section-title">📅 Letzte 14 Tage (Support Ich gegeben)</div>
+      <div class="afs-chart">
+        ${days.map(d => `
+          <div class="afs-bar-col">
+            <div class="afs-bar-wrap">
+              <div class="afs-bar" style="height:${d.count > 0 ? Math.max(4, Math.round(d.count / maxDay * 56)) : 0}px"
+                title="${d.label}: ${d.count}">
+                ${d.count > 0 ? `<span class="afs-bar__n">${d.count}</span>` : ''}
+              </div>
+            </div>
+            <div class="afs-bar-label">${d.label.split('.').slice(0,2).join('.')}</div>
+          </div>`).join('')}
+      </div>
+
+      <div class="afs-section-title">⏱ Aktivitäts-Buckets</div>
+      <div class="afs-bucket-row">
+        ${Object.entries(buckets).filter(([, v]) => v > 0).map(([k, v]) => `
+          <div class="afs-bucket">
+            <div class="afs-bucket__n">${v}</div>
+            <div class="afs-bucket__label">${k}</div>
+          </div>`).join('')}
+        ${neverCount > 0 ? '' : ''}
+      </div>
+
+      <div class="afs-section-title">🏆 Top 10 — meiste Rückgaben</div>
+      ${topReceived.length ? `
+      <div class="afs-list">
+        ${topReceived.map(([, f], i) => `
+          <div class="afs-row">
+            <span class="afs-rank">#${i + 1}</span>
+            <span class="afs-name">${esc(f.handle || f.name || '?')}</span>
+            ${f.alias ? `<span class="afs-alias">💬 ${esc(f.alias)}</span>` : ''}
+            <span class="afs-bar-inline" style="flex:1"></span>
+            <span class="afs-val afs-val--green">↩ ${f.received_back}</span>
+            <span class="afs-val afs-val--muted">↑ ${f.given_by_me || 0}</span>
+          </div>`).join('')}
+      </div>` : `<div class="af-empty">Noch keine Rückgaben.</div>`}
+
+      <div class="afs-section-title">⚠️ Flop 10 — größte offene Differenz</div>
+      ${topGap.length ? `
+      <div class="afs-list">
+        ${topGap.map(([, f], i) => {
+          const diff  = _afDiff(f);
+          const light = _afLight(f);
+          return `
+          <div class="afs-row">
+            <span class="afs-rank">#${i + 1}</span>
+            <span class="afs-name">${esc(f.handle || f.name || '?')}</span>
+            ${f.alias ? `<span class="afs-alias">💬 ${esc(f.alias)}</span>` : ''}
+            <span class="afs-bar-inline" style="flex:1"></span>
+            <span class="afs-val afs-val--${light}">+${diff}</span>
+            <span class="afs-val afs-val--muted">↑ ${f.given_by_me || 0} ↩ ${f.received_back || 0}</span>
+          </div>`;
+        }).join('')}
+      </div>` : `<div class="af-empty">Keine offene Differenz — ausgeglichen 🎉</div>`}
+
+    </div>
+  `;
+}
 
 function _afAgo(ts) {
   if (!ts) return null;

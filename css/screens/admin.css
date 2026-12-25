@@ -985,6 +985,49 @@
 
 .af-wrap { display: flex; flex-direction: column; gap: 14px; padding-bottom: 32px; }
 
+/* ── FRIEND STATS TAB ──────────────────────────────────────── */
+.afs-wrap { display: flex; flex-direction: column; gap: 18px; padding-bottom: 32px; }
+.afs-section-title { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-secondary); padding-top: 4px; border-top: 1px solid var(--border-subtle); }
+
+/* Stat cards grid */
+.afs-grid { display: grid; gap: 8px; }
+.afs-grid--4 { grid-template-columns: repeat(2, 1fr); }
+.afs-grid--3 { grid-template-columns: repeat(3, 1fr); }
+.afs-card { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px 12px; }
+.afs-card--green  { border-left: 3px solid #22c55e; }
+.afs-card--yellow { border-left: 3px solid #eab308; }
+.afs-card--red    { border-left: 3px solid #ef4444; }
+.afs-card__val    { font-size: 22px; font-weight: var(--weight-bold); line-height: 1.1; color: var(--text-primary); }
+.afs-card__label  { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+.afs-card__sub    { font-size: 10px; color: var(--text-tertiary); margin-top: 1px; }
+
+/* Bar chart */
+.afs-chart { display: flex; align-items: flex-end; gap: 3px; padding: 4px 0; overflow-x: auto; }
+.afs-bar-col { display: flex; flex-direction: column; align-items: center; min-width: 0; flex: 1; }
+.afs-bar-wrap { height: 60px; display: flex; align-items: flex-end; }
+.afs-bar { background: var(--accent-primary); border-radius: 3px 3px 0 0; min-width: 10px; position: relative; opacity: 0.85; transition: opacity .15s; }
+.afs-bar:hover { opacity: 1; }
+.afs-bar__n { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 9px; color: var(--text-secondary); white-space: nowrap; }
+.afs-bar-label { font-size: 8px; color: var(--text-tertiary); margin-top: 3px; white-space: nowrap; transform: rotate(-40deg); transform-origin: top left; height: 18px; }
+
+/* Activity buckets */
+.afs-bucket-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.afs-bucket { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px 12px; min-width: 70px; text-align: center; }
+.afs-bucket__n { font-size: 18px; font-weight: var(--weight-bold); color: var(--text-primary); }
+.afs-bucket__label { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
+
+/* Top/Flop lists */
+.afs-list { display: flex; flex-direction: column; gap: 4px; }
+.afs-row { display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border-subtle); font-size: 12px; }
+.afs-rank { color: var(--text-tertiary); font-size: 11px; min-width: 22px; }
+.afs-name { font-weight: var(--weight-semibold); color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; }
+.afs-alias { font-size: 10px; color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70px; }
+.afs-val { font-size: 11px; white-space: nowrap; }
+.afs-val--green  { color: #22c55e; }
+.afs-val--yellow { color: #eab308; }
+.afs-val--red    { color: #ef4444; }
+.afs-val--muted  { color: var(--text-tertiary); }
+
 /* Top row */
 .af-toprow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .af-stats { display: flex; flex-direction: column; gap: 2px; }
