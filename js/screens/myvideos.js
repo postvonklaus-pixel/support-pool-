@@ -347,7 +347,7 @@ function _registerHandlers() {
   on('myvid:notif:clearall', async () => {
     const cu = state.currentUser;
     if (!cu) return;
-    const ok = await confirm('Alle Aktivitäten löschen?', 'Die Aktivitätsliste wird geleert. Deine Video-Statistiken bleiben erhalten.');
+    const ok = await confirm(t('confirmDeleteActivities') || 'Alle Aktivitäten löschen?', t('confirmDeleteActivitiesSub') || 'Die Aktivitätsliste wird geleert. Deine Video-Statistiken bleiben erhalten.');
     if (!ok) return;
     const msgs = state.db.messages || {};
     Object.entries(msgs).forEach(([id, m]) => {

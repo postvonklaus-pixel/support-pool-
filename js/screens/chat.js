@@ -923,7 +923,7 @@ function _registerHandlers(cu) {
     const roomKey = el.dataset.roomKey || '';
     if (!msgId) return;
     const { confirm } = await import('../components/modal.js');
-    const ok = await confirm('Nachricht löschen?', 'Diese Aktion ist nicht rückgängig zu machen.');
+    const ok = await confirm(t('confirmDeleteMsg') || 'Nachricht löschen?', t('confirmDeleteMsgSub') || 'Diese Aktion ist nicht rückgängig zu machen.');
     if (!ok) return;
     _activeBubbleId = null;
     const path = roomKey

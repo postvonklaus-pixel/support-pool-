@@ -57,9 +57,10 @@ export function render() {
         <!-- Hook -->
         <label class="input-label">${t('capHook') || 'Hook-Stil'}</label>
         <div class="chip-row" style="margin-bottom:16px">
-          ${HOOKS.map(h => `
-            <button class="chip ${_hook===h.val?'chip--active':''}" data-action="cap:hook" data-val="${h.val}" data-label="${h.label}">${h.label}</button>
-          `).join('')}
+          ${HOOKS.map(h => {
+            const lbl = t('capHook' + h.val) || h.label;
+            return `<button class="chip ${_hook===h.val?'chip--active':''}" data-action="cap:hook" data-val="${h.val}" data-label="${lbl}">${lbl}</button>`;
+          }).join('')}
         </div>
 
         <!-- Topic (required by Cloud Function) -->
