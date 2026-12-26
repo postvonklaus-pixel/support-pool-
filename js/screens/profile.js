@@ -366,7 +366,10 @@ function _registerHandlers() {
   });
 
   on('profile:team:pool-chat', () => {
-    import('../components/modal.js').then(({ closeModal }) => closeModal('team-admin-modal'));
+    import('../components/modal.js').then(({ closeModal }) => {
+      closeModal('team-admin-modal');
+      closeModal('my-team-modal');
+    });
     import('../router.js').then(({ goScreen }) => goScreen('chat'));
   });
 

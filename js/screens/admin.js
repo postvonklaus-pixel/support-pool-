@@ -676,6 +676,10 @@ function _adminMemberRow(key, m) {
     ? `<span class="badge badge--danger" style="margin-left:4px;font-size:10px">🚫 gesperrt</span>`
     : '';
 
+  const teamBadge = m.team_id
+    ? (() => { const tn = (state.db.teams || {})[m.team_id]?.name || m.team_id; return `<span class="badge" style="margin-left:4px;font-size:10px;background:var(--accent-10,#ede9fe);color:var(--accent-primary,#7c3aed)">🏢 ${esc(tn)}</span>`; })()
+    : '';
+
   const restoreTitle = ghosted ? 'Wiederherstellen' : banned ? 'Entsperren' : 'Reaktivieren';
 
   return `<div class="admin-member-row${dimmed ? ' admin-member-row--inactive' : ''}">
@@ -686,7 +690,7 @@ function _adminMemberRow(key, m) {
       </div>
       <div class="admin-member-row__body">
         <div class="admin-member-row__name">
-          ${esc(fbDec(m.name || key).replace(/^@/, ''))}${m.role==='admin'?' 👑':''}${statusBadge}
+          ${esc(fbDec(m.name || key).replace(/^@/, ''))}${m.role==='admin'?' 👑':''}${statusBadge}${teamBadge}
         </div>
         <div class="admin-member-row__meta">G:${m.stats?.given||0} · R:${m.stats?.received||0} · W:${m.weeklyGiven||0}</div>
         ${vidBadges ? `<div style="display:flex;gap:4px;margin-top:3px">${vidBadges}</div>` : ''}
