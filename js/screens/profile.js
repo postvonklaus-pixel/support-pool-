@@ -741,16 +741,20 @@ function _openMyTeamModal() {
       .filter(([, m]) => m.team_id === teamId && m.role !== 'admin')
       .sort(([a], [b]) => a.localeCompare(b));
 
-    const inviteLink = `${location.origin}${location.pathname}?join=${team.invite_code}`;
+    // Team-Statistiken berechnen
+    const openVideos   = Object.values(state.db.videos || {}).filter(v => v.status === 'open' && teamMembers.some(([k]) => k === v.owner)).length;
+    const teamBalance  = teamMembers.reduce((sum, [, m]) => sum + (m.balance || 0), 0);
+    const balanceColor = teamBalance >= 0 ? 'var(--color-success, #22c55e)' : '#ef4444';
 
-    import('../utils.js').then(({ esc: e, fbDec, copyToClipboard }) => {
+    import('../utils.js').then(({ esc: e, fbDec, copyToClipboard, avatarGradient }) => {
       openModal({
         id: 'my-team-modal',
         title: `🏢 ${e(team.name)}`,
         body: `
           <div class="myteam-stats">
             <div class="myteam-stat"><div class="myteam-stat__n">${teamMembers.length}</div><div class="myteam-stat__l">${t('teamModalMembersLabel')||'Mitglieder'}</div></div>
-            <div class="myteam-stat"><div class="myteam-stat__n">${team.lang?.toUpperCase() || '–'}</div><div class="myteam-stat__l">${t('teamModalLangLabel')||'Sprache'}</div></div>
+            <div class="myteam-stat"><div class="myteam-stat__n">${openVideos}</div><div class="myteam-stat__l">Offene Videos</div></div>
+            <div class="myteam-stat"><div class="myteam-stat__n" style="color:${balanceColor}">${teamBalance >= 0 ? '+' : ''}${teamBalance}</div><div class="myteam-stat__l">Team-Balance</div></div>
           </div>
 
           <div class="myteam-invite-box">
@@ -759,26 +763,40 @@ function _openMyTeamModal() {
               <code class="myteam-invite-code">${e(team.invite_code)}</code>
             </div>
             <div class="myteam-invite-link-row">
-              <span class="myteam-invite-link" id="myteam-invite-link-text">${location.origin}${location.pathname}?join=${e(team.invite_code)}</span>
+              <span class="myteam-invite-link">${location.origin}${location.pathname}?join=${e(team.invite_code)}</span>
             </div>
-            <div class="myteam-invite-hint">${t('teamModalInviteHint')||'Teile diesen Link mit deinen Mitgliedern. Sie werden nach dem Login automatisch deinem Team hinzugefügt.'}</div>
+            <div class="myteam-invite-hint">${t('teamModalInviteHint')||'Teile diesen Link mit deinen Mitgliedern.'}</div>
             <button class="btn btn--primary btn--sm" data-action="profile:team:copy-invite" data-code="${e(team.invite_code)}" style="margin-top:6px;width:100%">${t('teamModalCopyLinkBtn')||'🔗 Einladungslink kopieren'}</button>
           </div>
 
           <div class="myteam-section-title">${t('teamModalMembersSection')||'MITGLIEDER'}</div>
           <div class="myteam-members">
-            ${teamMembers.length ? teamMembers.map(([key, m]) => `
-              <div class="myteam-member-row">
-                <span class="myteam-member-handle">@${e(fbDec(key))}</span>
-                <span class="myteam-member-name">${e(m.name || fbDec(key))}</span>
+            ${teamMembers.length ? teamMembers.map(([key, m]) => {
+              const bal     = m.balance || 0;
+              const bColor  = bal >= 0 ? 'var(--color-success,#22c55e)' : '#ef4444';
+              const given   = m.stats?.given   || 0;
+              const recv    = m.stats?.received || 0;
+              const initials = fbDec(key).slice(0,2).toUpperCase();
+              const grad    = avatarGradient ? avatarGradient(key) : 'linear-gradient(135deg,#8b5cf6,#06b6d4)';
+              return `
+              <div class="myteam-member-row2">
+                <div class="myteam-member-avatar" style="background:${grad}">${initials}</div>
+                <div class="myteam-member-info">
+                  <span class="myteam-member-handle2">@${e(fbDec(key))}</span>
+                  <span class="myteam-member-sub">G:${given} · R:${recv}</span>
+                </div>
+                <span class="myteam-member-bal" style="color:${bColor}">${bal >= 0 ? '+' : ''}${bal}</span>
+                <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:dm" data-handle="${e(key)}" title="DM">💬</button>
                 <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:remove-member" data-handle="${e(key)}" title="Entfernen">✕</button>
-              </div>`).join('') : '<div style="font-size:13px;color:var(--fg-3);padding:8px 0">–</div>'}
+              </div>`;
+            }).join('') : '<div style="font-size:13px;color:var(--fg-3);padding:8px 0">–</div>'}
           </div>
 
           <div class="myteam-add-row">
             <input class="ta-form__input" id="myteam-add-input" type="text" placeholder="${t('teamModalAddPh')||'@handle hinzufügen'}" autocomplete="off" style="flex:1;min-width:0">
             <button class="btn btn--primary btn--sm" data-action="profile:team:add-member">${t('teamModalAddBtn')||'+ Hinzufügen'}</button>
           </div>
+          <button class="btn btn--primary btn--full" data-action="profile:team:pool-chat" style="margin-top:8px">💬 Pool-Chat öffnen</button>
         `,
       });
 
@@ -805,6 +823,13 @@ function _openMyTeamModal() {
         import('../components/toast.js').then(({ toast: tst }) => tst(`✅ @${h} zum Team hinzugefügt`, 'success', 2000));
         import('../components/modal.js').then(({ closeModal }) => closeModal('my-team-modal'));
         setTimeout(() => _openMyTeamModal(), 150);
+      });
+
+      on('profile:team:dm', (el) => {
+        const h = el.dataset.handle;
+        if (!h) return;
+        import('../components/modal.js').then(({ closeModal }) => closeModal('my-team-modal'));
+        import('../router.js').then(({ goScreen }) => goScreen('chat', { dm: fbDec(h) }));
       });
 
       on('profile:team:remove-member', (el) => {

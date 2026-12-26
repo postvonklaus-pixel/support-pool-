@@ -1323,3 +1323,14 @@
 /* Profile join code row */
 .profile-team-join-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 .profile-team-join-input { flex: 1; min-width: 0; font-family: monospace; letter-spacing: .08em; text-transform: uppercase; }
+
+/* myteam-member-row2 — rich member row with avatar + stats */
+.myteam-member-row2 { display: flex; align-items: center; gap: 8px; padding: 7px 2px; border-bottom: 1px solid var(--border-subtle); }
+.myteam-member-row2:last-child { border-bottom: none; }
+.myteam-member-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.myteam-member-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.myteam-member-handle2 { font-size: 13px; font-weight: 600; color: var(--accent-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.myteam-member-sub { font-size: 11px; color: var(--text-tertiary); }
+.myteam-member-bal { font-size: 13px; font-weight: 700; min-width: 36px; text-align: right; flex-shrink: 0; }
+/* 3-stat row */
+.myteam-stats { display: flex; gap: 8px; margin-bottom: 14px; }
