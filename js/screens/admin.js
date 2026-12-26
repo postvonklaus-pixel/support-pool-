@@ -1099,10 +1099,9 @@ function _registerHandlers() {
 
     openModal({
       id: modalId,
-      title: `@${key} – Team zuweisen`,
+      title: `@${fbDec(key)} – Team zuweisen`,
       body: `
-        ${teams.length ? `
-          <div style="font-size:11px;font-weight:700;color:var(--fg-3);letter-spacing:.05em;margin-bottom:6px">🏢 NEUES TEAM-SYSTEM</div>
+        <div style="font-size:11px;font-weight:700;color:var(--fg-3);letter-spacing:.05em;margin-bottom:6px">🏢 NEUES TEAM-SYSTEM</div>
           <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
             ${teams.map(([tid, team]) => `
               <button class="btn btn--ghost btn--full" style="justify-content:space-between${tid===currentTeamId?';border-color:var(--accent)':''}"
@@ -1114,7 +1113,11 @@ function _registerHandlers() {
               data-action="admin:member:set-team" data-key="${esc(key)}" data-tid="" data-modal="${modalId}">
               Kein neues Team
             </button>` : ''}
-          </div>` : ''}
+            <button class="btn btn--primary btn--full" style="margin-top:4px"
+              data-action="admin:team:create-direct" data-key="${esc(key)}" data-modal="${modalId}">
+              ➕ Neues Team erstellen & zuweisen
+            </button>
+          </div>
         <div style="font-size:11px;font-weight:700;color:var(--fg-3);letter-spacing:.05em;margin-bottom:6px">📁 POOL-GRUPPE (Chat)</div>
         <div style="display:flex;flex-direction:column;gap:6px">
           ${groups.map(g => `
@@ -2898,6 +2901,80 @@ function _genInviteCode() {
   for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
   return code;
 }
+
+on('admin:team:create-direct', (el) => {
+  const key     = el.dataset.key;
+  const modalId = el.dataset.modal;
+  if (!key) return;
+
+  closeModal(modalId);
+  openModal({
+    id: 'admin-team-create-modal',
+    title: '🏢 Neues Team erstellen',
+    body: `
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--fg-2);display:block;margin-bottom:4px">Team-Name *</label>
+          <input id="atc-name" class="ta-form__input" type="text" placeholder="z.B. NOVA JAKARTA" autocomplete="off">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--fg-2);display:block;margin-bottom:4px">Admin-Handle (team_admin)</label>
+          <input id="atc-admin" class="ta-form__input" type="text" value="${esc(fbDec(key))}" autocomplete="off">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--fg-2);display:block;margin-bottom:4px">Sprache</label>
+          <select id="atc-lang" class="ta-form__input">
+            <option value="de">🇩🇪 Deutsch</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="id" selected>🇮🇩 Bahasa Indonesia</option>
+            <option value="it">🇮🇹 Italiano</option>
+            <option value="es">🇪🇸 Español</option>
+            <option value="tr">🇹🇷 Türkçe</option>
+            <option value="ar">🇸🇦 عربي</option>
+            <option value="zh">🇨🇳 中文</option>
+            <option value="ja">🇯🇵 日本語</option>
+            <option value="pl">🇵🇱 Polski</option>
+          </select>
+        </div>
+        <button class="btn btn--primary btn--full" data-action="admin:team:create-direct-submit" data-key="${esc(key)}">
+          ✅ Team erstellen & @${esc(fbDec(key))} zuweisen
+        </button>
+      </div>`,
+    actions: []
+  });
+});
+
+on('admin:team:create-direct-submit', (el) => {
+  const key  = el.dataset.key;
+  const name = document.getElementById('atc-name')?.value?.trim();
+  const adminHandle = document.getElementById('atc-admin')?.value?.trim() || fbDec(key);
+  const lang = document.getElementById('atc-lang')?.value || 'de';
+  if (!name) { toast('Bitte Team-Name eingeben', 'error'); return; }
+
+  const teamId     = 'team_' + Date.now();
+  const inviteCode = _genInviteCode();
+  const now        = Date.now();
+
+  const teamRecord = { name, admin_uid: adminHandle, lang, created_at: now, invite_code: inviteCode };
+  writeDB(`teams/${teamId}`, teamRecord);
+
+  // Assign team_id + promote to team_admin
+  const realKey = Object.keys(state.db.members || {}).find(k => fbDec(k) === adminHandle) || key;
+  writeDB(`members/${realKey}/team_id`, teamId);
+  writeDB(`members/${realKey}/role`,    'team_admin');
+
+  // Optimistic update
+  if (!state.db.teams) state.db.teams = {};
+  state.db.teams[teamId] = teamRecord;
+  if (state.db.members?.[realKey]) {
+    state.db.members[realKey].team_id = teamId;
+    state.db.members[realKey].role    = 'team_admin';
+  }
+
+  closeModal('admin-team-create-modal');
+  toast(`✅ Team "${name}" erstellt · Code: ${inviteCode}`, 'success', 4000);
+  setTimeout(render, 300);
+});
 
 on('admin:team:approve', (el) => {
   const handle = el.dataset.handle;
