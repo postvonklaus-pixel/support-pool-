@@ -1089,28 +1089,59 @@ function _registerHandlers() {
     if (!key) return;
     const groups = Object.values(state.db.groups || {})
       .sort((a, b) => (a.number||0) - (b.number||0));
+    const teams  = Object.entries(state.db.teams || {})
+      .sort(([, a], [, b]) => (a.name||'').localeCompare(b.name||''));
     const modalId = 'assign-group-modal';
 
-    const currentGid = Object.entries(state.db.groups || {})
+    const currentGid   = Object.entries(state.db.groups || {})
       .find(([, g]) => (g.members || []).includes(key))?.[0] || null;
+    const currentTeamId = state.db.members?.[key]?.team_id || null;
 
     openModal({
       id: modalId,
-      title: `@${key} – Gruppe zuweisen`,
-      body: `<div style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;padding:2px">
-        ${groups.map(g => `
-          <button class="btn btn--ghost btn--full" style="justify-content:space-between${g.id===currentGid?';border-color:var(--accent)':''}"
-            data-action="admin:member:set-group" data-key="${esc(key)}" data-gid="${esc(g.id)}" data-modal="${modalId}">
-            ${esc(g.name)} ${g.id===currentGid?'✓':''}
-            <span class="badge badge--primary">${(g.members||[]).length}</span>
-          </button>`).join('')}
-        ${currentGid ? `<button class="btn btn--ghost btn--full" style="color:var(--fg-3);margin-top:4px"
-          data-action="admin:member:set-group" data-key="${esc(key)}" data-gid="" data-modal="${modalId}">
-          Keine Gruppe
-        </button>` : ''}
-      </div>`,
+      title: `@${key} – Team zuweisen`,
+      body: `
+        ${teams.length ? `
+          <div style="font-size:11px;font-weight:700;color:var(--fg-3);letter-spacing:.05em;margin-bottom:6px">🏢 NEUES TEAM-SYSTEM</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
+            ${teams.map(([tid, team]) => `
+              <button class="btn btn--ghost btn--full" style="justify-content:space-between${tid===currentTeamId?';border-color:var(--accent)':''}"
+                data-action="admin:member:set-team" data-key="${esc(key)}" data-tid="${esc(tid)}" data-modal="${modalId}">
+                🏢 ${esc(team.name)} ${tid===currentTeamId?'✓':''}
+                <span class="badge badge--primary" style="background:var(--accent-10,#ede9fe);color:var(--accent-primary,#7c3aed)">${Object.values(state.db.members||{}).filter(m=>m.team_id===tid).length}</span>
+              </button>`).join('')}
+            ${currentTeamId ? `<button class="btn btn--ghost btn--full" style="color:var(--fg-3)"
+              data-action="admin:member:set-team" data-key="${esc(key)}" data-tid="" data-modal="${modalId}">
+              Kein neues Team
+            </button>` : ''}
+          </div>` : ''}
+        <div style="font-size:11px;font-weight:700;color:var(--fg-3);letter-spacing:.05em;margin-bottom:6px">📁 POOL-GRUPPE (Chat)</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          ${groups.map(g => `
+            <button class="btn btn--ghost btn--full" style="justify-content:space-between${g.id===currentGid?';border-color:var(--accent)':''}"
+              data-action="admin:member:set-group" data-key="${esc(key)}" data-gid="${esc(g.id)}" data-modal="${modalId}">
+              ${esc(g.name)} ${g.id===currentGid?'✓':''}
+              <span class="badge badge--primary">${(g.members||[]).length}</span>
+            </button>`).join('')}
+          ${currentGid ? `<button class="btn btn--ghost btn--full" style="color:var(--fg-3)"
+            data-action="admin:member:set-group" data-key="${esc(key)}" data-gid="" data-modal="${modalId}">
+            Keine Gruppe
+          </button>` : ''}
+        </div>`,
       actions: []
     });
+  });
+
+  on('admin:member:set-team', (el) => {
+    const key     = el.dataset.key;
+    const newTid  = el.dataset.tid;
+    const modalId = el.dataset.modal;
+    if (!key) return;
+    writeDB(`members/${key}/team_id`, newTid || null);
+    if (state.db.members?.[key]) state.db.members[key].team_id = newTid || null;
+    closeModal(modalId);
+    toast(`@${key} → ${newTid ? '🏢 ' + (state.db.teams?.[newTid]?.name || newTid) : 'kein neues Team'}`, 'success');
+    setTimeout(render, 300);
   });
 
   on('admin:member:set-group', (el) => {
