@@ -1130,6 +1130,10 @@ function _registerHandlers() {
             data-action="admin:member:set-group" data-key="${esc(key)}" data-gid="" data-modal="${modalId}">
             Keine Gruppe
           </button>` : ''}
+          <button class="btn btn--ghost btn--full" style="margin-top:4px;border-style:dashed"
+            data-action="admin:group:create-and-assign" data-key="${esc(key)}" data-modal="${modalId}">
+            ➕ Neue Pool-Gruppe erstellen & zuweisen
+          </button>
         </div>`,
       actions: []
     });
@@ -2901,6 +2905,61 @@ function _genInviteCode() {
   for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
   return code;
 }
+
+on('admin:group:create-and-assign', (el) => {
+  const key     = el.dataset.key;
+  const modalId = el.dataset.modal;
+  if (!key) return;
+
+  closeModal(modalId);
+  const innerModal = 'group-create-assign-modal';
+  openModal({
+    id: innerModal,
+    title: '📁 Neue Pool-Gruppe erstellen',
+    body: `
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--fg-2);display:block;margin-bottom:4px">Gruppen-Name *</label>
+          <input id="gca-name" class="ta-form__input" type="text" placeholder="z.B. TEAM NOVA JAKARTA" maxlength="40" autocomplete="off">
+        </div>
+        <button class="btn btn--primary btn--full" data-action="admin:group:create-assign-submit" data-key="${esc(key)}" data-modal="${innerModal}">
+          ✅ Gruppe erstellen & @${esc(fbDec(key))} zuweisen
+        </button>
+      </div>`,
+    actions: []
+  });
+  setTimeout(() => document.getElementById('gca-name')?.focus(), 100);
+});
+
+on('admin:group:create-assign-submit', (el) => {
+  const key     = el.dataset.key;
+  const modalId = el.dataset.modal;
+  const name    = document.getElementById('gca-name')?.value?.trim();
+  if (!name) { toast('Bitte Gruppen-Name eingeben', 'error'); return; }
+
+  const existingGroups = Object.values(state.db.groups || {});
+  const maxNum = existingGroups.reduce((m, g) => Math.max(m, g.number || 0), 0);
+  const newNum = maxNum + 1;
+  const newId  = name.toLowerCase().replace(/[^a-z0-9]/g, '') + newNum;
+
+  // Create group
+  const groupRecord = { id: newId, name, number: newNum, members: [key] };
+  writeDB(`groups/${newId}`, groupRecord);
+
+  // Remove from old group
+  existingGroups.forEach(g => {
+    const arr = g.members || [];
+    if (arr.includes(key)) writeDB(`groups/${g.id}/members`, arr.filter(m => m !== key));
+  });
+
+  // Optimistic update
+  if (!state.db.groups) state.db.groups = {};
+  state.db.groups[newId] = groupRecord;
+
+  closeModal(modalId);
+  toast(`✅ Gruppe "${name}" erstellt · @${fbDec(key)} zugewiesen`, 'success', 3000);
+  setTimeout(render, 300);
+});
 
 on('admin:team:create-direct', (el) => {
   const key     = el.dataset.key;
