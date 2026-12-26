@@ -555,7 +555,7 @@ function _openTeamAdminModal() {
     );
     if (!myGroup) {
       import('../components/toast.js').then(({ toast }) =>
-        toast('Kein Team gefunden', 'warning')
+        toast(t('teamModalNoTeam') || 'Kein Team gefunden', 'warning')
       );
       return;
     }
@@ -582,18 +582,18 @@ function _openTeamAdminModal() {
           <div style="display:flex;gap:12px;margin-bottom:16px">
             <div class="profile-stat-card" style="flex:1;text-align:center;padding:10px 6px">
               <div style="font-size:22px;font-weight:700;color:var(--accent)">${activeMembers.length}</div>
-              <div style="font-size:11px;color:var(--fg-3)">Mitglieder</div>
+              <div style="font-size:11px;color:var(--fg-3)">${t('teamModalMembersTitle')||'Mitglieder'}</div>
             </div>
             <div class="profile-stat-card" style="flex:1;text-align:center;padding:10px 6px">
               <div style="font-size:22px;font-weight:700;color:var(--accent)">${openVids}</div>
-              <div style="font-size:11px;color:var(--fg-3)">Offene Videos</div>
+              <div style="font-size:11px;color:var(--fg-3)">${t('teamModalOpenVideos')||'Offene Videos'}</div>
             </div>
             <div class="profile-stat-card" style="flex:1;text-align:center;padding:10px 6px">
               <div style="font-size:22px;font-weight:700;color:${teamBalance>=0?'#22c55e':'#ef4444'}">${teamBalance>=0?'+':''}${teamBalance}</div>
-              <div style="font-size:11px;color:var(--fg-3)">Team-Balance</div>
+              <div style="font-size:11px;color:var(--fg-3)">${t('teamModalTeamBalance')||'Team-Balance'}</div>
             </div>
           </div>
-          <div style="font-size:13px;font-weight:600;color:var(--fg-2);margin-bottom:8px">Mitglieder</div>
+          <div style="font-size:13px;font-weight:600;color:var(--fg-2);margin-bottom:8px">${t('teamModalMembersTitle')||'Mitglieder'}</div>
           <div style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
             ${members.map(({ key, m }) => {
               const grad = avatarGradient(key);
@@ -613,10 +613,10 @@ function _openTeamAdminModal() {
           </div>
           <div style="display:flex;gap:8px;margin-top:16px">
             <button class="btn btn--primary btn--full" data-action="profile:team:pool-chat">
-              💬 Pool-Chat öffnen
+              ${t('teamModalPoolChat')||'💬 Pool-Chat öffnen'}
             </button>
             <button class="btn btn--ghost" data-action="modal:close" data-modal="team-admin-modal">
-              Schließen
+              ${t('teamModalClose')||'Schließen'}
             </button>
           </div>`,
         actions: []
@@ -728,12 +728,12 @@ function _openMyTeamModal() {
     const u      = state.db.members?.[cu];
     const teamId = u?.team_id;
     if (!teamId) {
-      import('../components/toast.js').then(({ toast: tst }) => tst('Kein Team gefunden', 'warning', 2000));
+      import('../components/toast.js').then(({ toast: tst }) => tst(t('teamModalNoTeam') || 'Kein Team gefunden', 'warning', 2000));
       return;
     }
     const team = (state.db.teams || {})[teamId];
     if (!team) {
-      import('../components/toast.js').then(({ toast: tst }) => tst('Team-Daten werden geladen…', 'info', 2000));
+      import('../components/toast.js').then(({ toast: tst }) => tst(t('teamModalNoTeam') || 'Team-Daten werden geladen…', 'info', 2000));
       return;
     }
 
@@ -753,8 +753,8 @@ function _openMyTeamModal() {
         body: `
           <div class="myteam-stats">
             <div class="myteam-stat"><div class="myteam-stat__n">${teamMembers.length}</div><div class="myteam-stat__l">${t('teamModalMembersLabel')||'Mitglieder'}</div></div>
-            <div class="myteam-stat"><div class="myteam-stat__n">${openVideos}</div><div class="myteam-stat__l">Offene Videos</div></div>
-            <div class="myteam-stat"><div class="myteam-stat__n" style="color:${balanceColor}">${teamBalance >= 0 ? '+' : ''}${teamBalance}</div><div class="myteam-stat__l">Team-Balance</div></div>
+            <div class="myteam-stat"><div class="myteam-stat__n">${openVideos}</div><div class="myteam-stat__l">${t('teamModalOpenVideos')||'Offene Videos'}</div></div>
+            <div class="myteam-stat"><div class="myteam-stat__n" style="color:${balanceColor}">${teamBalance >= 0 ? '+' : ''}${teamBalance}</div><div class="myteam-stat__l">${t('teamModalTeamBalance')||'Team-Balance'}</div></div>
           </div>
 
           <div class="myteam-invite-box">
@@ -796,7 +796,7 @@ function _openMyTeamModal() {
             <input class="ta-form__input" id="myteam-add-input" type="text" placeholder="${t('teamModalAddPh')||'@handle hinzufügen'}" autocomplete="off" style="flex:1;min-width:0">
             <button class="btn btn--primary btn--sm" data-action="profile:team:add-member">${t('teamModalAddBtn')||'+ Hinzufügen'}</button>
           </div>
-          <button class="btn btn--primary btn--full" data-action="profile:team:pool-chat" style="margin-top:8px">💬 Pool-Chat öffnen</button>
+          <button class="btn btn--primary btn--full" data-action="profile:team:pool-chat" style="margin-top:8px">${t('teamModalPoolChat')||'💬 Pool-Chat öffnen'}</button>
         `,
       });
 
