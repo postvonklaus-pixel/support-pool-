@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state, subscribe }   from '../state.js';
-import { t, setLang }         from '../i18n.js?v=20261215g';
+import { t, setLang }         from '../i18n.js?v=20261226b';
 import { on }                 from '../events.js';
 import { ge, haptic, fbEnc, fbDec, copyToClipboard } from '../utils.js';
 import { toast }              from '../components/toast.js';
@@ -722,7 +722,7 @@ function _setupHandlers() {
     const lang = el.dataset.lang;
     if (!lang) return;
     setLang(lang);
-    import('../i18n.js?v=20261215g').then(m => m.setLang && m.setLang(lang)).catch(() => {});
+    import('../i18n.js?v=20261226b').then(m => m.setLang && m.setLang(lang)).catch(() => {});
     import('../state.js').then(({ setState }) => setState('userSelectedLang', lang));
     _toggleLangModal(false);
     _updateLangBtn();

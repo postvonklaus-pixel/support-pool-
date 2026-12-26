@@ -7,7 +7,7 @@ import { storage, loadSession, getLang, clearSession, saveSession } from './stor
 import { initTheme } from './features/theme.js';
 import { ge, toast, getLastFridayWIB, fbDec } from './utils.js';
 import { initFirebase, saveDB, writeDB, getPendingPaths, writeAuthLink } from './firebase.js';
-import { initI18n, setLang } from './i18n.js?v=20261215g';
+import { initI18n, setLang } from './i18n.js?v=20261226b';
 import { initEvents } from './events.js';
 import { initRouter, goScreen } from './router.js?v=20261219b';
 import { initOffline } from './features/offline.js';
@@ -212,21 +212,21 @@ export async function loginAs(username, { silent = false, isNew = false } = {}) 
   if (resolvedKey && resolvedKey !== username) username = resolvedKey;
   if (!u) {
     if (!silent) {
-      import('./i18n.js?v=20261215g').then(({ t }) => toast(t('loginNotFound') || 'Nutzer nicht gefunden', 'error'));
+      import('./i18n.js?v=20261226b').then(({ t }) => toast(t('loginNotFound') || 'Nutzer nicht gefunden', 'error'));
     }
     return false;
   }
 
   if (u.status === 'banned') {
     if (!silent) {
-      import('./i18n.js?v=20261215g').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
+      import('./i18n.js?v=20261226b').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
     }
     return false;
   }
 
   if (u.ghost === true) {
     if (!silent) {
-      import('./i18n.js?v=20261215g').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
+      import('./i18n.js?v=20261226b').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
     }
     return false;
   }
