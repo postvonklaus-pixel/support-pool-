@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }    from '../state.js';
-import { t }        from '../i18n.js?v=20261226b';
+import { t }        from '../i18n.js?v=20261226c';
 import { esc }      from '../utils.js';
 import { on }       from '../events.js';
 import { callFn }   from '../firebase.js';

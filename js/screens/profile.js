@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }      from '../state.js';
-import { t }          from '../i18n.js?v=20261226b';
+import { t }          from '../i18n.js?v=20261226c';
 import { esc, avatarGradient, avatarHtml, getNextFridayWIB, todayWIB, getNextMidnightWIB, fmtCountdown, fbDec, compressImage } from '../utils.js';
 import { on }         from '../events.js';
 import { progressRing, streakFlames } from '../components/progress.js';
@@ -11,6 +11,43 @@ import { renderAchievements, ACHIEVEMENTS } from '../features/achievements.js';
 import { isVerified, VERIFIED_BADGE } from '../features/verification.js';
 import { writeDB }    from '../firebase.js';
 import { toast }      from '../components/toast.js';
+
+function _genInviteCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
+// ── Team Trust-Level ──────────────────────────────────────
+// 0 = banned/ghost, 1 = new/inactive, 2 = active, 3 = verified team_admin
+function _trustLevel(member) {
+  if (!member) return 0;
+  if (member.ghost || member.status === 'banned' || member.status === 'kicked') return 0;
+  const given    = member.stats?.given || 0;
+  const daysInPool = member.joined_at
+    ? Math.floor((Date.now() - member.joined_at) / 86400000)
+    : 999; // no joined_at → assume established member
+  if (member.role === 'team_admin') return 3;
+  if (given >= 10 && daysInPool >= 7) return 2;
+  return 1;
+}
+
+function _teamRateLimit(handle) {
+  const myTeams = Object.values(state.db.teams || {}).filter(t => t.admin_uid === handle);
+  if (myTeams.length >= 3) return { ok: false, reason: 'max3' };
+  const lastCreated = myTeams.reduce((m, t) => Math.max(m, t.created_at || 0), 0);
+  if (lastCreated && Date.now() - lastCreated < 7 * 86400000) return { ok: false, reason: 'rateLimit' };
+  return { ok: true };
+}
+
+function _isValidTeamName(name) {
+  if (!name || name.length < 2 || name.length > 50) return false;
+  if (/[<>{}\\|;=@#$%^*\[\]]/.test(name)) return false;
+  const existing = Object.values(state.db.teams || {}).map(t => (t.name || '').toLowerCase().trim());
+  if (existing.includes(name.toLowerCase().trim())) return false;
+  return true;
+}
 
 function _ranks() {
   return [
@@ -246,21 +283,52 @@ export function render() {
           ${t('teamManageBtn') || '🏢 Mein Team verwalten'}
         </button>` : ''}
         ${!u.role || (u.role !== 'admin' && u.role !== 'team_admin' && u.role !== 'team-admin') ? (() => {
-          const myApp = (state.db.teamApplications || {})[cu];
+          const myApp   = (state.db.teamApplications || {})[cu];
+          const tLevel  = _trustLevel(u);
+          const rateLim = _teamRateLimit(cu);
+
           if (myApp?.status === 'pending')
             return `<div class="profile-team-hint">${t('teamPendingHint') || '⏳ Dein Team-Antrag wird geprüft…'}</div>`;
           if (myApp?.status === 'approved')
             return '';
-          return `
-            <button class="btn btn--ghost btn--full" data-action="profile:team-apply">
-              ${t('teamApplyBtn') || '🏢 Eigenes Team gründen'}
-            </button>
+
+          const joinRow = `
             <div class="profile-team-join-row">
               <input class="ta-form__input profile-team-join-input" id="profile-join-code" type="text"
                 placeholder="${t('teamJoinCodePh') || 'Einladungscode eingeben'}"
                 maxlength="8" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0;text-transform:uppercase">
               <button class="btn btn--primary btn--sm" data-action="profile:team:join-code">${t('teamJoinCodeBtn') || 'Beitreten'}</button>
             </div>`;
+
+          if (tLevel <= 1) {
+            const given = u.stats?.given || 0;
+            const daysInPool = u.joined_at ? Math.floor((Date.now() - u.joined_at) / 86400000) : 0;
+            const needG = Math.max(0, 10 - given);
+            const needD = Math.max(0, 7 - daysInPool);
+            const hint  = needD > 0
+              ? (t('teamTrustHintDays') || `Noch ${needD} Tag(e) aktiv sein, um ein Team zu gründen.`).replace('{n}', needD)
+              : (t('teamTrustHintGiven') || `Noch ${needG} Support(s) geben, um ein Team zu gründen.`).replace('{n}', needG);
+            return `
+              <div class="profile-team-hint" style="opacity:.7;font-size:12px;text-align:center;padding:8px;border:1px dashed var(--fg-4);border-radius:8px">
+                🔒 ${hint}
+              </div>
+              ${joinRow}`;
+          }
+
+          if (!rateLim.ok) {
+            const hint = rateLim.reason === 'max3'
+              ? (t('teamRateLimitMax') || 'Maximale Anzahl Teams (3) erreicht.')
+              : (t('teamRateLimitWait') || 'Du kannst erst in 7 Tagen ein weiteres Team gründen.');
+            return `
+              <div class="profile-team-hint" style="opacity:.7;font-size:12px;text-align:center;padding:8px">⏳ ${hint}</div>
+              ${joinRow}`;
+          }
+
+          return `
+            <button class="btn btn--ghost btn--full" data-action="profile:team-apply">
+              ${t('teamApplyBtn') || '🏢 Eigenes Team gründen'}
+            </button>
+            ${joinRow}`;
         })() : ''}
         <div class="profile-actions-row">
           <button class="btn btn--ghost btn--full" data-action="nav:goto" data-screen="settings" style="flex:1">
@@ -337,8 +405,8 @@ function _registerHandlers() {
     _openTeamApplyModal();
   });
 
-  on('profile:team:apply:submit', () => {
-    _submitTeamApplication();
+  on('profile:team:apply:submit', (el) => {
+    _submitTeamApplication(el);
   });
 
   on('profile:team:join-code', () => {
@@ -644,11 +712,20 @@ function _weeklyChipText() {
 function _openTeamApplyModal() {
   import('../components/modal.js').then(({ openModal }) => {
     const LANG_LIST = ['de','en','id','it','es','tr','ar','zh','ja','pl'];
+    const cu     = state.currentUser;
+    const member = (state.db.members || {})[cu] || {};
+    const tLevel = _trustLevel(member);
+    const isAuto = tLevel >= 2;
+
     openModal({
       id: 'team-apply-modal',
       title: t('teamApplyTitle') || '🏢 Eigenes Team gründen',
       body: `
         <div class="ta-form">
+          ${isAuto ? `
+          <div style="background:var(--accent-10,#ede9fe);border:1px solid var(--accent-primary,#7c3aed);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--accent-primary,#7c3aed)">
+            ⚡ ${t('teamAutoApproveHint') || 'Dein Team wird sofort automatisch erstellt — keine Wartezeit!'}
+          </div>` : ''}
           <div class="ta-form__field">
             <label class="ta-form__label">${t('teamApplyNameLabel') || 'Teamname *'}</label>
             <input class="ta-form__input" id="ta-team-name" type="text" placeholder="${t('teamApplyNamePh') || 'z.B. NOVA Berlin'}" maxlength="50" autocomplete="off">
@@ -659,6 +736,7 @@ function _openTeamApplyModal() {
               ${LANG_LIST.map(l => `<option value="${l}"${l === (state.lang||'de') ? ' selected' : ''}>${l.toUpperCase()}</option>`).join('')}
             </select>
           </div>
+          ${!isAuto ? `
           <div class="ta-form__field">
             <label class="ta-form__label">${t('teamApplyEstLabel') || 'Geschätzte Mitgliederzahl'}</label>
             <input class="ta-form__input" id="ta-team-est" type="number" placeholder="${t('teamApplyEstPh') || 'z.B. 15'}" min="1" max="1000">
@@ -668,56 +746,80 @@ function _openTeamApplyModal() {
             <textarea class="ta-form__input ta-form__textarea" id="ta-team-note" placeholder="${t('teamApplyNotePh') || 'Optionale Info oder kommagetrennte @handles'}" rows="3"></textarea>
           </div>
           <p class="ta-form__hint">${t('teamApplyHint') || 'Dein Antrag wird nach Absenden durch das NOVA-Team geprüft.'}</p>
-          <button class="btn btn--primary btn--full" data-action="profile:team:apply:submit" style="margin-top:4px">${t('teamApplySubmitBtn') || 'Antrag absenden →'}</button>
+          ` : `
+          <p class="ta-form__hint" style="font-size:11px;opacity:.7">${t('teamProvisionalHint') || 'Dein Team startet im Beobachtungsmodus. Nach 5 Mitgliedern + 20 Supports wird es automatisch verifiziert.'}</p>
+          `}
+          <button class="btn btn--primary btn--full" data-action="profile:team:apply:submit" data-autoapprove="${isAuto ? '1' : '0'}" style="margin-top:4px">
+            ${isAuto ? (t('teamAutoCreateBtn') || '⚡ Team jetzt erstellen →') : (t('teamApplySubmitBtn') || 'Antrag absenden →')}
+          </button>
         </div>
       `,
     });
   });
 }
 
-function _submitTeamApplication() {
+function _submitTeamApplication(el) {
   const cu       = state.currentUser;
   if (!cu) return;
-  const teamName = document.getElementById('ta-team-name')?.value.trim();
-  const lang     = document.getElementById('ta-team-lang')?.value || 'de';
-  const estStr   = document.getElementById('ta-team-est')?.value  || '0';
-  const note     = document.getElementById('ta-team-note')?.value.trim() || '';
+  const teamName   = document.getElementById('ta-team-name')?.value.trim();
+  const lang       = document.getElementById('ta-team-lang')?.value || 'de';
+  const estStr     = document.getElementById('ta-team-est')?.value  || '0';
+  const note       = document.getElementById('ta-team-note')?.value.trim() || '';
+  const isAutoMode = el?.dataset?.autoapprove === '1';
 
-  if (!teamName) {
-    import('../components/toast.js').then(({ toast }) => toast('Bitte Teamname eingeben', 'error', 2000));
-    return;
-  }
+  if (!teamName) { toast('Bitte Teamname eingeben', 'error', 2000); return; }
 
   const existing = (state.db.teamApplications || {})[cu];
-  if (existing?.status === 'pending') {
-    import('../components/toast.js').then(({ toast }) => toast('Du hast bereits einen ausstehenden Antrag', 'info', 2500));
+  if (existing?.status === 'pending') { toast('Du hast bereits einen ausstehenden Antrag', 'info', 2500); return; }
+
+  // ── Auto-Approve path (trust level >= 2) ──
+  if (isAutoMode) {
+    const member = (state.db.members || {})[cu] || {};
+    const tLevel = _trustLevel(member);
+    const rateOk = _teamRateLimit(cu);
+    const bal    = (member.stats?.given || 0) - (member.stats?.received || 0);
+
+    if (tLevel < 2) { toast('Mindestaktivität noch nicht erreicht', 'error', 2500); return; }
+    if (!rateOk.ok) {
+      const msg = rateOk.reason === 'max3' ? 'Maximale Anzahl Teams (3) erreicht.' : 'Bitte 7 Tage warten bis zum nächsten Team.';
+      toast(msg, 'error', 3000); return;
+    }
+    if (bal < 0) { toast('Deine Balance muss >= 0 sein, um ein Team zu gründen.', 'error', 3000); return; }
+    if (!_isValidTeamName(teamName)) { toast('Ungültiger Teamname oder bereits vergeben.', 'error', 3000); return; }
+
+    const teamId     = 'team_' + Date.now();
+    const inviteCode = _genInviteCode();
+    const now        = Date.now();
+
+    const teamRecord = { name: teamName, admin_uid: cu, lang, created_at: now, invite_code: inviteCode, status: 'provisional' };
+    writeDB(`teams/${teamId}`, teamRecord);
+    writeDB(`members/${cu}/team_id`, teamId);
+    writeDB(`members/${cu}/role`,    'team_admin');
+
+    if (!state.db.teams) state.db.teams = {};
+    state.db.teams[teamId] = teamRecord;
+    const memCur = state.db.members?.[cu];
+    if (memCur) { memCur.team_id = teamId; memCur.role = 'team_admin'; }
+
+    import('../components/modal.js').then(({ closeModal }) => closeModal('team-apply-modal'));
+    toast(`⚡ Team "${teamName}" erstellt! Code: ${inviteCode}`, 'success', 5000);
+    import('../router.js').then(({ renderActive }) => renderActive());
     return;
   }
 
+  // ── Manual-review fallback path ──
   const record = {
-    handle:      cu,
-    team_name:   teamName,
-    lang,
-    est_members: parseInt(estStr) || 0,
-    note,
-    status:      'pending',
-    created_at:  Date.now(),
-    team_id:     null,
+    handle: cu, team_name: teamName, lang,
+    est_members: parseInt(estStr) || 0, note,
+    status: 'pending', created_at: Date.now(), team_id: null,
   };
 
-  import('../firebase.js').then(({ writeDB: wDB }) => {
-    wDB(`teamApplications/${cu}`, record);
-  });
-
-  // Optimistic
+  writeDB(`teamApplications/${cu}`, record);
   if (!state.db.teamApplications) state.db.teamApplications = {};
   state.db.teamApplications[cu] = record;
 
   import('../components/modal.js').then(({ closeModal }) => closeModal('team-apply-modal'));
-  import('../components/toast.js').then(({ toast: tst }) =>
-    tst('✅ Antrag gesendet! Das NOVA-Team prüft ihn.', 'success', 3500)
-  );
-
+  toast('✅ Antrag gesendet! Das NOVA-Team prüft ihn.', 'success', 3500);
   import('../router.js').then(({ renderActive }) => renderActive());
 }
 

@@ -4,7 +4,7 @@
    unlocked achievement, one at a time, with confetti.
    ═══════════════════════════════════════════════════════ */
 
-import { t } from '../i18n.js?v=20261226b';
+import { t } from '../i18n.js?v=20261226c';
 
 const _queue  = [];
 let _showing  = false;

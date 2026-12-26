@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }   from '../state.js';
-import { t }       from '../i18n.js?v=20261226b';
+import { t }       from '../i18n.js?v=20261226c';
 import { esc, avatarGradient, timeAgo, fbDec } from '../utils.js';
 import { on }      from '../events.js';
 import { writeDB } from '../firebase.js';
@@ -2850,6 +2850,11 @@ function _renderTeamApps() {
   const pending  = all.filter(([, a]) => a.status === 'pending');
   const reviewed = all.filter(([, a]) => a.status !== 'pending');
 
+  // Provisional (auto-created) teams — shadow review
+  const provisional = Object.entries(teams)
+    .filter(([, t]) => t.status === 'provisional')
+    .sort(([, a], [, b]) => (b.created_at || 0) - (a.created_at || 0));
+
   const statusBadge = s =>
     s === 'approved' ? `<span class="ta-badge ta-badge--ok">✓ Freigegeben</span>` :
     s === 'rejected' ? `<span class="ta-badge ta-badge--no">✗ Abgelehnt</span>`  :
@@ -2880,16 +2885,49 @@ function _renderTeamApps() {
     </div>
   `;
 
+  const renderProvisional = ([tid, team]) => {
+    const memberCount = Object.values(state.db.members || {}).filter(m => m.team_id === tid).length;
+    const teamSupports = Object.values(state.db.members || {})
+      .filter(m => m.team_id === tid)
+      .reduce((s, m) => s + (m.stats?.given || 0), 0);
+    const qualMet = memberCount >= 5 && teamSupports >= 20;
+    return `
+    <div class="ta-card" style="border-left:3px solid var(--accent-primary,#7c3aed)">
+      <div class="ta-card__header">
+        <span class="ta-card__handle">🏢 ${esc(team.name)}</span>
+        <span class="ta-badge ta-badge--pending">👁 Provisional</span>
+        <span class="ta-card__date">${team.created_at ? new Date(team.created_at).toLocaleDateString('de-DE') : ''}</span>
+      </div>
+      <div class="ta-card__body">
+        <div class="ta-field"><span class="ta-label">Admin</span><span class="ta-val">@${esc(team.admin_uid || '–')}</span></div>
+        <div class="ta-field"><span class="ta-label">Mitglieder</span><span class="ta-val">${memberCount}</span></div>
+        <div class="ta-field"><span class="ta-label">Team-Supports</span><span class="ta-val">${teamSupports} / 20</span></div>
+        <div class="ta-field"><span class="ta-label">Code</span><span class="ta-val ta-val--mono">${esc(team.invite_code || '–')}</span></div>
+        ${qualMet ? `<div class="ta-field ta-field--full"><span style="color:var(--accent-primary);font-size:11px">✅ Qualitätsschwelle erreicht – bereit zur Verifizierung</span></div>` : ''}
+      </div>
+      <div class="ta-card__actions">
+        <button class="btn btn--primary btn--sm" data-action="admin:team:verify" data-tid="${esc(tid)}">✓ Verifizieren</button>
+        <button class="btn btn--ghost   btn--sm" data-action="admin:team:rename-provisional" data-tid="${esc(tid)}" data-name="${esc(team.name)}">✏️ Umbenennen</button>
+        <button class="btn btn--danger  btn--sm" data-action="admin:team:lock"   data-tid="${esc(tid)}">🚫 Sperren</button>
+        <button class="btn btn--danger  btn--sm" data-action="admin:team:delete-provisional" data-tid="${esc(tid)}">🗑️ Löschen</button>
+      </div>
+    </div>`;
+  };
+
   return `
     <div class="ta-wrap">
       <div class="ta-toprow">
-        <span class="ta-count">${pending.length} ausstehend · ${reviewed.length} bearbeitet</span>
+        <span class="ta-count">${provisional.length} im Beobachtungsmodus · ${pending.length} ausstehend · ${reviewed.length} bearbeitet</span>
       </div>
 
+      ${provisional.length ? `
+        <div class="ta-section-title">👁 Auto-erstellte Teams (Beobachtung) <span style="font-size:11px;font-weight:400;opacity:.6">— kein Eingriff nötig</span></div>
+        <div class="ta-list">${provisional.map(renderProvisional).join('')}</div>` : ''}
+
       ${pending.length ? `
-        <div class="ta-section-title">⏳ Ausstehende Anträge</div>
+        <div class="ta-section-title" style="margin-top:16px">⏳ Ausstehende Anträge</div>
         <div class="ta-list">${pending.map(renderApp).join('')}</div>` :
-        `<div class="af-empty">Keine ausstehenden Anträge.</div>`}
+        (!provisional.length ? `<div class="af-empty">Keine ausstehenden Anträge.</div>` : '')}
 
       ${reviewed.length ? `
         <div class="ta-section-title" style="margin-top:16px">📋 Bearbeitete Anträge</div>
@@ -3032,6 +3070,79 @@ on('admin:team:create-direct-submit', (el) => {
 
   closeModal('admin-team-create-modal');
   toast(`✅ Team "${name}" erstellt · Code: ${inviteCode}`, 'success', 4000);
+  setTimeout(render, 300);
+});
+
+// ── Shadow-Review Handlers ────────────────────────────────
+on('admin:team:verify', (el) => {
+  const tid = el.dataset.tid;
+  if (!tid) return;
+  writeDB(`teams/${tid}/status`, 'verified');
+  if (state.db.teams?.[tid]) state.db.teams[tid].status = 'verified';
+  toast('✅ Team verifiziert', 'success', 2500);
+  setTimeout(render, 300);
+});
+
+on('admin:team:lock', (el) => {
+  const tid = el.dataset.tid;
+  if (!tid) return;
+  writeDB(`teams/${tid}/status`, 'locked');
+  if (state.db.teams?.[tid]) state.db.teams[tid].status = 'locked';
+  // Remove team_id from all members in this team
+  Object.entries(state.db.members || {}).forEach(([key, m]) => {
+    if (m.team_id === tid) {
+      writeDB(`members/${key}/team_id`, null);
+      writeDB(`members/${key}/role`, 'member');
+    }
+  });
+  toast('🚫 Team gesperrt und Mitglieder entfernt', 'warning', 3000);
+  setTimeout(render, 300);
+});
+
+on('admin:team:delete-provisional', (el) => {
+  const tid = el.dataset.tid;
+  if (!tid) return;
+  const tname = state.db.teams?.[tid]?.name || tid;
+  Object.entries(state.db.members || {}).forEach(([key, m]) => {
+    if (m.team_id === tid) {
+      writeDB(`members/${key}/team_id`, null);
+      writeDB(`members/${key}/role`, 'member');
+    }
+  });
+  writeDB(`teams/${tid}`, null);
+  if (state.db.teams) delete state.db.teams[tid];
+  toast(`🗑️ Team "${tname}" gelöscht`, 'success', 2500);
+  setTimeout(render, 300);
+});
+
+on('admin:team:rename-provisional', (el) => {
+  const tid  = el.dataset.tid;
+  const name = el.dataset.name;
+  const modalId = 'rename-provisional-modal';
+  openModal({
+    id: modalId,
+    title: '✏️ Team umbenennen',
+    body: `
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <input id="rename-prov-input" class="ta-form__input" type="text" value="${esc(name)}" maxlength="50" autocomplete="off">
+        <button class="btn btn--primary btn--full" data-action="admin:team:rename-provisional-confirm" data-tid="${esc(tid)}" data-modal="${modalId}">
+          ✅ Speichern
+        </button>
+      </div>`,
+    actions: []
+  });
+  setTimeout(() => { const i = document.getElementById('rename-prov-input'); if (i) { i.focus(); i.select(); } }, 100);
+});
+
+on('admin:team:rename-provisional-confirm', (el) => {
+  const tid     = el.dataset.tid;
+  const modalId = el.dataset.modal;
+  const name    = document.getElementById('rename-prov-input')?.value?.trim();
+  if (!name) { toast('Bitte Namen eingeben', 'error'); return; }
+  writeDB(`teams/${tid}/name`, name);
+  if (state.db.teams?.[tid]) state.db.teams[tid].name = name;
+  closeModal(modalId);
+  toast(`✅ Umbenannt zu "${name}"`, 'success', 2500);
   setTimeout(render, 300);
 });
 

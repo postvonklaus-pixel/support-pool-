@@ -7,7 +7,7 @@ import { storage, loadSession, getLang, clearSession, saveSession } from './stor
 import { initTheme } from './features/theme.js';
 import { ge, toast, getLastFridayWIB, fbDec } from './utils.js';
 import { initFirebase, saveDB, writeDB, getPendingPaths, writeAuthLink } from './firebase.js';
-import { initI18n, setLang } from './i18n.js?v=20261226b';
+import { initI18n, setLang } from './i18n.js?v=20261226c';
 import { initEvents } from './events.js';
 import { initRouter, goScreen } from './router.js?v=20261219b';
 import { initOffline } from './features/offline.js';
@@ -127,6 +127,17 @@ function onDBUpdate(snapshot) {
   state.db.spotlight         = data.spotlight         || state.db.spotlight         || {};
   _applyPendingWrites(pending); // re-apply unconfirmed optimistic writes
 
+  // Auto-verify provisional teams that reached quality threshold (5 members + 20 supports)
+  Object.entries(state.db.teams || {}).forEach(([tid, team]) => {
+    if (team.status !== 'provisional') return;
+    const members  = Object.values(state.db.members || {}).filter(m => m.team_id === tid);
+    const supports = members.reduce((s, m) => s + (m.stats?.given || 0), 0);
+    if (members.length >= 5 && supports >= 20) {
+      writeDB(`teams/${tid}/status`, 'verified');
+      team.status = 'verified';
+    }
+  });
+
   // Notify all subscribers
   setState('db', state.db);
 
@@ -212,21 +223,21 @@ export async function loginAs(username, { silent = false, isNew = false } = {}) 
   if (resolvedKey && resolvedKey !== username) username = resolvedKey;
   if (!u) {
     if (!silent) {
-      import('./i18n.js?v=20261226b').then(({ t }) => toast(t('loginNotFound') || 'Nutzer nicht gefunden', 'error'));
+      import('./i18n.js?v=20261226c').then(({ t }) => toast(t('loginNotFound') || 'Nutzer nicht gefunden', 'error'));
     }
     return false;
   }
 
   if (u.status === 'banned') {
     if (!silent) {
-      import('./i18n.js?v=20261226b').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
+      import('./i18n.js?v=20261226c').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
     }
     return false;
   }
 
   if (u.ghost === true) {
     if (!silent) {
-      import('./i18n.js?v=20261226b').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
+      import('./i18n.js?v=20261226c').then(({ t }) => toast(t('loginBanned') || 'Dein Konto wurde gesperrt.', 'error', 5000));
     }
     return false;
   }
@@ -313,6 +324,9 @@ export async function loginAs(username, { silent = false, isNew = false } = {}) 
 function _setupNewMember(key, u) {
   import('./firebase.js').then(({ writeDB: wDB }) => {
     import('./features/notifications.js').then(({ addNotif }) => {
+      // Record join timestamp for trust-level calculation
+      if (!u.joined_at) wDB(`members/${key}/joined_at`, Date.now());
+
       // Group assignment
       const groups = state.db.groups || {};
       const groupEntries = Object.entries(groups);
