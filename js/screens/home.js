@@ -194,6 +194,11 @@ function _videoCard(v, locked = false) {
   const trust     = trustBadge(owner);
   const ownerUser = state.db.members?.[owner] || state.db.members?.[owner.toLowerCase()];
   const verBadge  = ownerUser && isVerified(ownerUser) ? VERIFIED_BADGE : '';
+  const ownerTeamId   = ownerUser?.team_id;
+  const ownerTeamName = ownerTeamId ? (state.db.teams || {})[ownerTeamId]?.name : null;
+  const teamPill      = ownerTeamName
+    ? `<span class="vc-team-pill">🏢 ${esc(ownerTeamName)}</span>`
+    : '';
 
   const cardClass = [
     'feed-card',
@@ -247,7 +252,10 @@ function _videoCard(v, locked = false) {
             <div class="feed-card__avatar feed-card__avatar--sm" style="background:${ownerUser?.avatar ? 'transparent' : gradient}" aria-hidden="true">
               ${ownerUser?.avatar ? `<img src="${esc(ownerUser.avatar)}" alt="${owner.slice(0,2).toUpperCase()}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : owner.slice(0, 2).toUpperCase()}
             </div>
-            <span class="vc-owner-name">${trust}${verBadge} @${esc(owner)}</span>
+            <div class="vc-owner-info">
+              <span class="vc-owner-name">${trust}${verBadge} @${esc(owner)}</span>
+              ${teamPill}
+            </div>
           </div>
           ${vidTitle
             ? `<div class="vc-caption" data-expanded="false">
