@@ -507,7 +507,7 @@ function _renderLeaderboardTab(cu) {
         ${podiumOrder.map((m, i) => {
           const orig = top3.indexOf(m);
           const grad = avatarGradient(m.key);
-          const badge = isVerified(state.db.members?.[m.key]) ? VERIFIED_BADGE : '';
+          const badge = isVerified(m) ? VERIFIED_BADGE : '';
           const s = _streak(m);
           return `<div class="lb-podium__place lb-podium__place--${orig + 1}">
             <div class="lb-podium__avatar" style="background:${state.db.members?.[m.key]?.avatar ? 'transparent' : grad}">${state.db.members?.[m.key]?.avatar ? `<img src="${esc(state.db.members[m.key].avatar)}" alt="${(m.name || fbDec(m.key) || '?').slice(0,2).toUpperCase()}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : (m.name || fbDec(m.key) || '?').slice(0,2).toUpperCase()}</div>
@@ -525,7 +525,7 @@ function _renderLeaderboardTab(cu) {
         ${rest.map((m, i) => {
           const grad = avatarGradient(m.key);
           const isMe = m.key === cu;
-          const badge = isVerified(state.db.members?.[m.key]) ? VERIFIED_BADGE : '';
+          const badge = isVerified(m) ? VERIFIED_BADGE : '';
           const s = _streak(m);
           return `<div class="lb-row${isMe ? ' lb-row--me' : ''}">
             <div class="lb-row__rank">${i + 4}</div>
