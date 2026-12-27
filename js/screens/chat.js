@@ -180,19 +180,20 @@ export function render() {
   }
 
   if (_dmPartner) {
-    // DM input focused → patch messages only, don't replace entire DOM
-    if (dmFocused && el.classList.contains('active')) {
-      if (msgsBox) {
-        const roomKey = [cu, _dmPartner].sort().join('__');
-        const dMsgs   = _dmMessages(cu, _dmPartner);
-        msgsBox.innerHTML = dMsgs.length === 0
-          ? emptyState('✉️', `@${esc(_dmPartner)}`, t('chatDMEmpty'), { size: 'sm' })
-          : dMsgs.map(m => _poolBubble(m, cu, { roomKey })).join('');
-        if (atBottom) _scrollToBottom();
-        else if (savedScrollTop) msgsBox.scrollTop = savedScrollTop;
-      }
+    // If the DM thread is already rendered (msgsBox exists), always patch
+    // messages in-place — never rebuild the entire DOM, so focus/scroll stay intact.
+    if (msgsBox && el.classList.contains('active')) {
+      const roomKey = [cu, _dmPartner].sort().join('__');
+      const dMsgs   = _dmMessages(cu, _dmPartner);
+      msgsBox.innerHTML = dMsgs.length === 0
+        ? emptyState('✉️', `@${esc(_dmPartner)}`, t('chatDMEmpty'), { size: 'sm' })
+        : dMsgs.map(m => _poolBubble(m, cu, { roomKey })).join('');
+      if (atBottom) _scrollToBottom();
+      else msgsBox.scrollTop = savedScrollTop;
+      _patchTypingIndicator(cu);
       return;
     }
+    // First render of this DM thread — full build
     _renderDMThread(el, cu, _dmPartner, { atBottom, savedScrollTop });
     return;
   }
