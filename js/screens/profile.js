@@ -872,7 +872,55 @@ function _openMyTeamModal() {
     const teamBalance  = teamMembers.reduce((sum, [, m]) => sum + (m.balance || 0), 0);
     const balanceColor = teamBalance >= 0 ? 'var(--color-success, #22c55e)' : '#ef4444';
 
-    import('../utils.js').then(({ esc: e, fbDec, copyToClipboard, avatarGradient }) => {
+    import('../utils.js').then(({ esc: e, fbDec, copyToClipboard, avatarHtml }) => {
+      const videos = state.db.videos || {};
+
+      const memberRow = (key, m, isBoss) => {
+        const bal    = m.balance || 0;
+        const bColor = bal >= 0 ? 'var(--color-success,#22c55e)' : '#ef4444';
+        const given  = m.stats?.given   || 0;
+        const recv   = m.stats?.received || 0;
+        const memberVideos = Object.values(videos).filter(v => v.owner === key && v.status === 'open');
+        const vidBadge = memberVideos.length
+          ? `<span class="myteam-vid-badge">🎬 ${memberVideos.length}</span>`
+          : `<span class="myteam-vid-badge myteam-vid-badge--none">—</span>`;
+        const avHtml = avatarHtml(key, m, { size: 40 });
+
+        if (isBoss) return `
+          <div class="myteam-boss-row">
+            <div class="myteam-boss-av-wrap">
+              ${avHtml}
+              <span class="myteam-boss-av-crown">👑</span>
+            </div>
+            <div class="myteam-boss-info">
+              <div class="myteam-boss-top-row">
+                <span class="myteam-boss-handle">@${e(fbDec(key))}</span>
+                <span class="myteam-boss-badge">Team Boss</span>
+              </div>
+              <span class="myteam-boss-sub">G:${given} · R:${recv} &nbsp;${vidBadge}</span>
+            </div>
+            <span class="myteam-boss-bal" style="color:${bColor}">${bal >= 0 ? '+' : ''}${bal}</span>
+            <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:dm" data-handle="${e(key)}" title="DM">💬</button>
+          </div>`;
+
+        return `
+          <div class="myteam-member-row2">
+            ${avHtml}
+            <div class="myteam-member-info">
+              <span class="myteam-member-handle2">@${e(fbDec(key))}</span>
+              <span class="myteam-member-sub">G:${given} · R:${recv} &nbsp;${vidBadge}</span>
+            </div>
+            <span class="myteam-member-bal" style="color:${bColor}">${bal >= 0 ? '+' : ''}${bal}</span>
+            <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:dm" data-handle="${e(key)}" title="DM">💬</button>
+            <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:remove-member" data-handle="${e(key)}" title="Entfernen">✕</button>
+          </div>`;
+      };
+
+      const [bossEntries, restEntries] = [
+        teamMembers.filter(([k]) => k === team.admin_uid),
+        teamMembers.filter(([k]) => k !== team.admin_uid),
+      ];
+
       openModal({
         id: 'my-team-modal',
         title: `🏢 ${e(team.name)}`,
@@ -891,52 +939,27 @@ function _openMyTeamModal() {
             <div class="myteam-invite-link-row">
               <span class="myteam-invite-link">${location.origin}${location.pathname}?join=${e(team.invite_code)}</span>
             </div>
-            <div class="myteam-invite-hint">${t('teamModalInviteHint')||'Teile diesen Link mit deinen Mitgliedern.'}</div>
+            <div class="myteam-invite-hint">${t('teamModalInviteHint')||'Teile diesen Link mit deinen Mitgliedern. Sie werden nach dem Login automatisch deinem Team hinzugefügt.'}</div>
             <button class="btn btn--primary btn--sm" data-action="profile:team:copy-invite" data-code="${e(team.invite_code)}" style="margin-top:6px;width:100%">${t('teamModalCopyLinkBtn')||'🔗 Einladungslink kopieren'}</button>
           </div>
 
-          <div class="myteam-section-title">${t('teamModalMembersSection')||'MITGLIEDER'}</div>
-          <div class="myteam-members">
-            ${teamMembers.length ? teamMembers.map(([key, m], idx) => {
-              const isBoss  = key === team.admin_uid;
-              const bal     = m.balance || 0;
-              const bColor  = bal >= 0 ? 'var(--color-success,#22c55e)' : '#ef4444';
-              const given   = m.stats?.given   || 0;
-              const recv    = m.stats?.received || 0;
-              const initials = fbDec(key).slice(0,2).toUpperCase();
-              const grad    = avatarGradient ? avatarGradient(key) : 'linear-gradient(135deg,#8b5cf6,#06b6d4)';
-              if (isBoss) return `
-              <div class="myteam-boss-row">
-                <div class="myteam-boss-crown">👑</div>
-                <div class="myteam-boss-avatar" style="background:${grad}">${initials}</div>
-                <div class="myteam-boss-info">
-                  <span class="myteam-boss-handle">@${e(fbDec(key))}</span>
-                  <span class="myteam-boss-badge">👑 Team Boss</span>
-                  <span class="myteam-boss-sub">G:${given} · R:${recv}</span>
-                </div>
-                <span class="myteam-boss-bal" style="color:${bColor}">${bal >= 0 ? '+' : ''}${bal}</span>
-                <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:dm" data-handle="${e(key)}" title="DM">💬</button>
-              </div>
-              ${teamMembers.length > 1 ? `<div class="myteam-boss-divider">Mitglieder</div>` : ''}`;
-              return `
-              <div class="myteam-member-row2">
-                <div class="myteam-member-avatar" style="background:${grad}">${initials}</div>
-                <div class="myteam-member-info">
-                  <span class="myteam-member-handle2">@${e(fbDec(key))}</span>
-                  <span class="myteam-member-sub">G:${given} · R:${recv}</span>
-                </div>
-                <span class="myteam-member-bal" style="color:${bColor}">${bal >= 0 ? '+' : ''}${bal}</span>
-                <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:dm" data-handle="${e(key)}" title="DM">💬</button>
-                <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:remove-member" data-handle="${e(key)}" title="Entfernen">✕</button>
-              </div>`;
-            }).join('') : '<div style="font-size:13px;color:var(--fg-3);padding:8px 0">–</div>'}
-          </div>
+          ${bossEntries.length ? `
+            <div class="myteam-section-label">👑 Team Boss</div>
+            ${bossEntries.map(([k, m]) => memberRow(k, m, true)).join('')}
+          ` : ''}
+
+          ${restEntries.length ? `
+            <div class="myteam-section-label" style="margin-top:10px">Mitglieder</div>
+            ${restEntries.map(([k, m]) => memberRow(k, m, false)).join('')}
+          ` : ''}
+
+          ${!bossEntries.length && !restEntries.length ? `<div style="font-size:13px;color:var(--fg-3);padding:8px 0">–</div>` : ''}
 
           <div class="myteam-add-row">
             <input class="ta-form__input" id="myteam-add-input" type="text" placeholder="${t('teamModalAddPh')||'@handle hinzufügen'}" autocomplete="off" style="flex:1;min-width:0">
             <button class="btn btn--primary btn--sm" data-action="profile:team:add-member">${t('teamModalAddBtn')||'+ Hinzufügen'}</button>
           </div>
-          <button class="btn btn--primary btn--full" data-action="profile:team:pool-chat" style="margin-top:8px">${t('teamModalPoolChat')||'💬 Pool-Chat öffnen'}</button>
+          <button class="btn btn--primary btn--full" data-action="profile:team:pool-chat" style="margin-top:8px;margin-bottom:8px">${t('teamModalPoolChat')||'💬 Pool-Chat öffnen'}</button>
         `,
       });
 
