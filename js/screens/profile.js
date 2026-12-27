@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }      from '../state.js';
-import { t }          from '../i18n.js?v=20261226c';
+import { t }          from '../i18n.js?v=20261227a';
 import { esc, avatarGradient, avatarHtml, getNextFridayWIB, todayWIB, getNextMidnightWIB, fmtCountdown, fbDec, compressImage } from '../utils.js';
 import { on }         from '../events.js';
 import { progressRing, streakFlames } from '../components/progress.js';
@@ -869,20 +869,21 @@ function _openMyTeamModal() {
 
     // Team-Statistiken berechnen
     const openVideos   = Object.values(state.db.videos || {}).filter(v => v.status === 'open' && teamMembers.some(([k]) => k === v.owner)).length;
-    const teamBalance  = teamMembers.reduce((sum, [, m]) => sum + (m.balance || 0), 0);
+    // balance is not a stored field — compute from stats
+    const teamBalance  = teamMembers.reduce((sum, [, m]) => sum + ((m.stats?.given || 0) - (m.stats?.received || 0)), 0);
     const balanceColor = teamBalance >= 0 ? 'var(--color-success, #22c55e)' : '#ef4444';
 
     import('../utils.js').then(({ esc: e, fbDec, copyToClipboard, avatarHtml }) => {
       const videos = state.db.videos || {};
 
       const memberRow = (key, m, isBoss) => {
-        const bal    = m.balance || 0;
+        const bal    = (m.stats?.given || 0) - (m.stats?.received || 0);
         const bColor = bal >= 0 ? 'var(--color-success,#22c55e)' : '#ef4444';
         const given  = m.stats?.given   || 0;
         const recv   = m.stats?.received || 0;
         const memberVideos = Object.values(videos).filter(v => v.owner === key && v.status === 'open');
         const vidBadge = memberVideos.length
-          ? `<span class="myteam-vid-badge">🎬 ${memberVideos.length}</span>`
+          ? `<span class="myteam-vid-badge">${(t('teamVideoBadge')||'🎬 {n}').replace('{n}', memberVideos.length)}</span>`
           : `<span class="myteam-vid-badge myteam-vid-badge--none">—</span>`;
         const avHtml = avatarHtml(key, m, { size: 40 });
 
@@ -944,12 +945,12 @@ function _openMyTeamModal() {
           </div>
 
           ${bossEntries.length ? `
-            <div class="myteam-section-label">👑 Team Boss</div>
+            <div class="myteam-section-label">${t('teamBossLabel')||'👑 Team Boss'}</div>
             ${bossEntries.map(([k, m]) => memberRow(k, m, true)).join('')}
           ` : ''}
 
           ${restEntries.length ? `
-            <div class="myteam-section-label" style="margin-top:10px">Mitglieder</div>
+            <div class="myteam-section-label" style="margin-top:10px">${t('teamMembersLabel2')||'Mitglieder'}</div>
             ${restEntries.map(([k, m]) => memberRow(k, m, false)).join('')}
           ` : ''}
 
