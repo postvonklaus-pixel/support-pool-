@@ -4,7 +4,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }    from '../state.js';
-import { t }        from '../i18n.js?v=20261226c';
+import { t }        from '../i18n.js?v=20261227a';
 import { esc, timeAgo, avatarGradient, fbDec } from '../utils.js';
 import { on }       from '../events.js';
 import { writeDB }  from '../firebase.js';

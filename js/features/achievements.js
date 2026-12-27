@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }   from '../state.js';
-import { t }       from '../i18n.js?v=20261226c';
+import { t }       from '../i18n.js?v=20261227a';
 import { writeDB } from '../firebase.js';
 import { isVerified } from './verification.js';
 import { showAchievement } from '../components/achievementModal.js';

@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }      from '../state.js';
-import { t }          from '../i18n.js?v=20261226c';
+import { t }          from '../i18n.js?v=20261227a';
 import { writeDB }    from '../firebase.js';
 import { toast, toastDeadlock } from '../components/toast.js';
 import { openModal, closeModal } from '../components/modal.js';
