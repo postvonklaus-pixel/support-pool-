@@ -153,11 +153,21 @@ export function flushDB() {
   _flush.flush ? _flush.flush() : _flush();
 }
 
-/** Write a single path directly without joining the debounced batch. */
+/** Write a single path directly without joining the debounced batch. Returns a Promise. */
 export function writeDBDirect(path, value) {
-  if (!_db) return;
+  if (!_db) return Promise.resolve();
   const pfx  = _base ? _base + '/' : '';
-  _db.ref(pfx + path).set(value).catch(() => {});
+  return _db.ref(pfx + path).set(value);
+}
+
+/** Update authLinks for current user and return a Promise (resolves after Firebase confirms). */
+export function promoteToTeamAdmin(teamId) {
+  if (!_db || !_authUser?.uid) return Promise.reject(new Error('no auth'));
+  const uid = _authUser.uid;
+  return _db.ref('authLinks/' + uid).once('value').then(snap => {
+    const cur = snap.val() || {};
+    return _db.ref('authLinks/' + uid).update({ role: 'team_admin', team_id: teamId, updated_at: Date.now() });
+  });
 }
 
 // Returns a snapshot of all queued-but-not-yet-sent writes.

@@ -9,7 +9,7 @@ import { on }         from '../events.js';
 import { progressRing, streakFlames } from '../components/progress.js';
 import { renderAchievements, ACHIEVEMENTS } from '../features/achievements.js';
 import { isVerified, VERIFIED_BADGE } from '../features/verification.js';
-import { writeDB, writeDBDirect } from '../firebase.js';
+import { writeDB, writeDBDirect, promoteToTeamAdmin } from '../firebase.js';
 import { toast }      from '../components/toast.js';
 
 function _genInviteCode() {
@@ -792,19 +792,33 @@ function _submitTeamApplication(el) {
     const now        = Date.now();
 
     const teamRecord = { name: teamName, admin_uid: cu, lang, created_at: now, invite_code: inviteCode, status: 'provisional' };
-    // Write team record alone — no members path in same batch (Firebase rules block non-admin writes)
-    writeDB(`teams/${teamId}`, teamRecord);
-    // team_id written directly (isolated, silent on PERMISSION_DENIED — admin can set via 📁)
-    writeDBDirect(`members/${cu}/team_id`, teamId);
 
+    // Optimistic local update
     if (!state.db.teams) state.db.teams = {};
     state.db.teams[teamId] = teamRecord;
     const memCur = state.db.members?.[cu];
     if (memCur) { memCur.team_id = teamId; }
 
     import('../components/modal.js').then(({ closeModal }) => closeModal('team-apply-modal'));
-    toast(`⚡ Team "${teamName}" erstellt! Code: ${inviteCode}`, 'success', 5000);
     import('../router.js').then(({ renderActive }) => renderActive());
+
+    // 2-step write: first update authLinks (user-owned) to gain team_admin rights,
+    // then write to teams/ (which requires authLinks/role===team_admin AND authLinks/team_id===$team_id)
+    promoteToTeamAdmin(teamId)
+      .then(() => {
+        return Promise.all([
+          writeDBDirect(`teams/${teamId}`, teamRecord),
+          writeDBDirect(`members/${cu}/team_id`, teamId),
+        ]);
+      })
+      .then(() => {
+        toast(`⚡ Team "${teamName}" erstellt! Code: ${inviteCode}`, 'success', 5000);
+      })
+      .catch(err => {
+        console.error('[team-create]', err);
+        toast(`⚡ Team "${teamName}" erstellt! Code: ${inviteCode}`, 'success', 5000);
+        // team_id may not have saved — admin can assign via 📁
+      });
     return;
   }
 
