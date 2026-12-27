@@ -27,6 +27,7 @@ let _novaPrefillContext = '';     // pre-filled context when admin replies via Z
 let _novaPendingReply   = null;   // reply-to set by Zauberstab flow
 let _novaListenersAdded = false;
 let _kbHandlingAdded = false;
+let _dmFocusHandle   = null;    // handle to highlight/scroll-to in DM list
 
 const REACT_EMOJIS = ['👍','❤️','😂','😮','🔥','👏'];
 
@@ -192,7 +193,7 @@ export function render() {
       }
       return;
     }
-    _renderDMThread(el, cu, _dmPartner);
+    _renderDMThread(el, cu, _dmPartner, { atBottom, savedScrollTop });
     return;
   }
 
@@ -242,6 +243,11 @@ export function render() {
     }
     _setupScrollButton();
     if (el.classList.contains('active')) markPoolChatSeen();
+  } else if (_chatTab === 'dm' && !_dmPartner && _dmFocusHandle) {
+    // Scroll focused contact into view
+    requestAnimationFrame(() => {
+      document.querySelector('.dm-row--focused')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
   }
 }
 
@@ -253,6 +259,20 @@ export function markPoolChatSeen() {
   if (maxTs) state.ui.chatLastSeenTs = maxTs;
   const pip = document.getElementById('nav-chat-pip');
   if (pip) { pip.textContent = ''; pip.classList.add('hidden'); pip.classList.remove('notif-pip--bell'); }
+}
+
+// Called from outside (e.g. team modal DM button) to focus a contact in the DM list
+// or jump directly into an existing thread.
+export function openDMWith(handle) {
+  const cu = state.currentUser;
+  if (!cu || !handle) return;
+  _chatTab = 'dm';
+  _replyTo = null;
+  _activeBubbleId = null;
+  _dmFocusHandle = handle;
+  const roomKey = [cu, handle].sort().join('__');
+  const hasHistory = Object.keys(state.db.chat?.dm?.[roomKey]?.messages || {}).length > 0;
+  _dmPartner = hasHistory ? handle : null;
 }
 
 // ── Pool Chat ──────────────────────────────────────────────
@@ -485,7 +505,8 @@ function _renderDMList(cu, threads) {
         const unread   = thread?.unread   || 0;
         const online   = m.online === true;
 
-        return `<button class="dm-row" data-action="chat:dm:open" data-partner="${esc(key)}">
+        const isFocused = key === _dmFocusHandle;
+        return `<button class="dm-row${isFocused ? ' dm-row--focused' : ''}" data-action="chat:dm:open" data-partner="${esc(key)}">
           <div class="dm-row__avatar-wrap">
             <div class="dm-row__avatar" style="background:${m.avatar ? 'transparent' : grad}">${m.avatar ? `<img src="${esc(m.avatar)}" alt="${initials}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : initials}</div>
             ${online ? '<span class="dm-row__online"></span>' : ''}
@@ -508,7 +529,7 @@ function _renderDMList(cu, threads) {
 }
 
 // ── DM Thread ──────────────────────────────────────────────
-function _renderDMThread(el, cu, partner) {
+function _renderDMThread(el, cu, partner, { atBottom = true, savedScrollTop = 0 } = {}) {
   const u       = state.db.members?.[partner] || {};
   const name    = u.name || fbDec(partner);
   const grad    = avatarGradient(partner);
@@ -559,7 +580,14 @@ function _renderDMThread(el, cu, partner) {
 
   _registerHandlers(cu);
   if (_replyTo) _showReplyBar();
-  _scrollToBottom();
+  if (atBottom) {
+    _scrollToBottom();
+  } else {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const box = document.getElementById('pool-messages');
+      if (box && savedScrollTop) box.scrollTop = savedScrollTop;
+    }));
+  }
   document.getElementById('chat-dm-input')?.focus();
 }
 
@@ -780,9 +808,10 @@ function _registerHandlers(cu) {
 
   on('chat:tab', (el) => {
     _clearTyping();
-    _chatTab   = el.dataset.tab || 'pool';
-    _dmPartner = null;
-    _replyTo   = null;
+    _chatTab      = el.dataset.tab || 'pool';
+    _dmPartner    = null;
+    _dmFocusHandle = null;
+    _replyTo      = null;
     _activeBubbleId = null;
     render();
   });
@@ -800,8 +829,9 @@ function _registerHandlers(cu) {
   });
 
   on('chat:dm:open', (el) => {
-    _dmPartner = el.dataset.partner;
-    _replyTo   = null;
+    _dmPartner     = el.dataset.partner;
+    _dmFocusHandle = null;
+    _replyTo       = null;
     _activeBubbleId = null;
     render();
   });

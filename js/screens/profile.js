@@ -442,20 +442,14 @@ function _registerHandlers() {
   });
 
   on('profile:team:dm', (el) => {
-    const partner = el.dataset.partner;
+    const partner = el.dataset.partner || el.dataset.handle;
     if (!partner) return;
     import('../components/modal.js').then(({ closeModal }) => closeModal('team-admin-modal'));
-    import('../router.js').then(({ goScreen }) => goScreen('chat')).then(() => {
-      setTimeout(() => {
-        const btn = document.createElement('button');
-        btn.dataset.action = 'chat:dm:open';
-        btn.dataset.partner = partner;
-        btn.style.display = 'none';
-        document.body.appendChild(btn);
-        btn.click();
-        btn.remove();
-      }, 300);
-    });
+    Promise.all([import('../screens/chat.js'), import('../router.js')])
+      .then(([{ openDMWith }, { goScreen }]) => {
+        openDMWith(fbDec(partner));
+        goScreen('chat');
+      });
   });
 
   on('profile:avatar:pick',   _pickAvatar);
@@ -993,7 +987,11 @@ function _openMyTeamModal() {
         const h = el.dataset.handle;
         if (!h) return;
         import('../components/modal.js').then(({ closeModal }) => closeModal('my-team-modal'));
-        import('../router.js').then(({ goScreen }) => goScreen('chat', { dm: fbDec(h) }));
+        Promise.all([import('../screens/chat.js'), import('../router.js')])
+          .then(([{ openDMWith }, { goScreen }]) => {
+            openDMWith(fbDec(h));
+            goScreen('chat');
+          });
       });
 
       on('profile:team:remove-member', (el) => {
