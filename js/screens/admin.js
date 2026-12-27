@@ -2886,27 +2886,53 @@ function _renderTeamApps() {
   `;
 
   const renderProvisional = ([tid, team]) => {
-    const memberCount = Object.values(state.db.members || {}).filter(m => m.team_id === tid).length;
-    const teamSupports = Object.values(state.db.members || {})
-      .filter(m => m.team_id === tid)
-      .reduce((s, m) => s + (m.stats?.given || 0), 0);
-    const qualMet = memberCount >= 5 && teamSupports >= 20;
+    const memberCount = Object.values(state.db.members || {}).filter(m => m.team_id === tid || (state.db.teams?.[tid]?.admin_uid && Object.entries(state.db.members||{}).find(([k]) => k === state.db.teams[tid].admin_uid))).length;
+    const memberCountReal = Object.values(state.db.members || {}).filter(m => m.team_id === tid).length
+      + (state.db.members?.[team.admin_uid] ? 1 : 0);
+    const memberCountClean = [...new Set([
+      ...Object.entries(state.db.members || {}).filter(([,m]) => m.team_id === tid).map(([k]) => k),
+      team.admin_uid,
+    ])].filter(Boolean).length;
+    const teamSupports = Object.entries(state.db.members || {})
+      .filter(([k, m]) => m.team_id === tid || k === team.admin_uid)
+      .reduce((s, [, m]) => s + (m.stats?.given || 0), 0);
+    const qualMet = memberCountClean >= 5 && teamSupports >= 20;
+    const supPct  = Math.min(100, Math.round(teamSupports / 20 * 100));
+    const memPct  = Math.min(100, Math.round(memberCountClean / 5 * 100));
+    const statusClass = team.status === 'verified' ? 'ta-card--verified' : team.status === 'locked' ? 'ta-card--locked' : 'ta-card--provisional';
+    const statusBadgeHtml = team.status === 'verified'
+      ? `<span class="ta-badge ta-badge--verified">✅ Verifiziert</span>`
+      : team.status === 'locked'
+      ? `<span class="ta-badge ta-badge--locked">🚫 Gesperrt</span>`
+      : `<span class="ta-badge ta-badge--pending">👁 Provisional</span>`;
     return `
-    <div class="ta-card" style="border-left:3px solid var(--accent-primary,#7c3aed)">
+    <div class="ta-card ${statusClass}">
       <div class="ta-card__header">
         <span class="ta-card__handle">🏢 ${esc(team.name)}</span>
-        <span class="ta-badge ta-badge--pending">👁 Provisional</span>
+        ${statusBadgeHtml}
         <span class="ta-card__date">${team.created_at ? new Date(team.created_at).toLocaleDateString('de-DE') : ''}</span>
       </div>
       <div class="ta-card__body">
-        <div class="ta-field"><span class="ta-label">Admin</span><span class="ta-val">@${esc(team.admin_uid || '–')}</span></div>
-        <div class="ta-field"><span class="ta-label">Mitglieder</span><span class="ta-val">${memberCount}</span></div>
-        <div class="ta-field"><span class="ta-label">Team-Supports</span><span class="ta-val">${teamSupports} / 20</span></div>
+        <div class="ta-field"><span class="ta-label">Admin</span><span class="ta-val" style="font-weight:600">👑 @${esc(team.admin_uid || '–')}</span></div>
+        <div class="ta-field">
+          <span class="ta-label">Mitglieder</span>
+          <span class="ta-val">${memberCountClean} / 5</span>
+        </div>
+        <div style="padding-left:120px;margin-top:-2px;margin-bottom:4px">
+          <div class="ta-progress"><div class="ta-progress__fill${memPct >= 100 ? ' ta-progress__fill--done' : ''}" style="width:${memPct}%"></div></div>
+        </div>
+        <div class="ta-field">
+          <span class="ta-label">Team-Supports</span>
+          <span class="ta-val">${teamSupports} / 20</span>
+        </div>
+        <div style="padding-left:120px;margin-top:-2px;margin-bottom:4px">
+          <div class="ta-progress"><div class="ta-progress__fill${supPct >= 100 ? ' ta-progress__fill--done' : ''}" style="width:${supPct}%"></div></div>
+        </div>
         <div class="ta-field"><span class="ta-label">Code</span><span class="ta-val ta-val--mono">${esc(team.invite_code || '–')}</span></div>
-        ${qualMet ? `<div class="ta-field ta-field--full"><span style="color:var(--accent-primary);font-size:11px">✅ Qualitätsschwelle erreicht – bereit zur Verifizierung</span></div>` : ''}
+        ${qualMet ? `<div class="ta-field ta-field--full" style="margin-top:2px"><span style="color:#16a34a;font-size:11px;font-weight:600">✅ Qualitätsschwelle erreicht – bereit zur Verifizierung</span></div>` : ''}
       </div>
       <div class="ta-card__actions">
-        <button class="btn btn--primary btn--sm" data-action="admin:team:verify" data-tid="${esc(tid)}">✓ Verifizieren</button>
+        <button class="btn btn--primary btn--sm" data-action="admin:team:verify" data-tid="${esc(tid)}">✅ Verifizieren</button>
         <button class="btn btn--ghost   btn--sm" data-action="admin:team:rename-provisional" data-tid="${esc(tid)}" data-name="${esc(team.name)}">✏️ Umbenennen</button>
         <button class="btn btn--danger  btn--sm" data-action="admin:team:lock"   data-tid="${esc(tid)}">🚫 Sperren</button>
         <button class="btn btn--danger  btn--sm" data-action="admin:team:delete-provisional" data-tid="${esc(tid)}">🗑️ Löschen</button>

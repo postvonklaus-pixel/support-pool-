@@ -1334,3 +1334,63 @@
 .myteam-member-bal { font-size: 13px; font-weight: 700; min-width: 36px; text-align: right; flex-shrink: 0; }
 /* 3-stat row */
 .myteam-stats { display: flex; gap: 8px; margin-bottom: 14px; }
+
+/* ── Boss row (team admin pinned at top) ──────────────────── */
+.myteam-boss-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 10px;
+  border-radius: 10px;
+  background: linear-gradient(120deg, rgba(234,179,8,.13) 0%, rgba(249,115,22,.08) 100%);
+  border: 1.5px solid rgba(234,179,8,.35);
+  margin-bottom: 2px;
+  position: relative;
+}
+.myteam-boss-crown {
+  position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+  font-size: 18px; line-height: 1;
+}
+.myteam-boss-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+  box-shadow: 0 0 0 2.5px #eab308, 0 2px 8px rgba(234,179,8,.35);
+}
+.myteam-boss-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.myteam-boss-handle { font-size: 13px; font-weight: 700; color: #d97706; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.myteam-boss-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  background: rgba(234,179,8,.18); color: #92400e;
+  font-size: 10px; font-weight: 700; letter-spacing: .04em;
+  border-radius: 999px; padding: 1px 7px;
+  border: 1px solid rgba(234,179,8,.4);
+  align-self: flex-start;
+}
+.myteam-boss-sub { font-size: 11px; color: var(--text-tertiary); }
+.myteam-boss-bal { font-size: 13px; font-weight: 700; min-width: 36px; text-align: right; flex-shrink: 0; }
+.myteam-boss-divider {
+  font-size: 11px; font-weight: 600; color: var(--text-tertiary);
+  letter-spacing: .06em; text-transform: uppercase;
+  padding: 6px 0 2px; border-top: 1px dashed var(--border-subtle);
+  margin-top: 4px;
+}
+
+/* ── Admin area: improved team card header ─────────────────── */
+.ta-card--provisional {
+  border-left: 3px solid #eab308;
+  background: linear-gradient(to right, rgba(234,179,8,.04), transparent 60%);
+}
+.ta-card--verified {
+  border-left: 3px solid #22c55e;
+  background: linear-gradient(to right, rgba(34,197,94,.04), transparent 60%);
+}
+.ta-card--locked {
+  border-left: 3px solid #ef4444;
+  opacity: .75;
+}
+.ta-badge--verified { background: rgba(34,197,94,.15); color: #16a34a; }
+.ta-badge--locked   { background: rgba(239,68,68,.15);  color: #dc2626; }
+
+/* progress bar for team quality */
+.ta-progress { height: 4px; border-radius: 2px; background: var(--border-subtle); overflow: hidden; margin-top: 4px; }
+.ta-progress__fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg,#8b5cf6,#06b6d4); transition: width .3s; }
+.ta-progress__fill--done { background: linear-gradient(90deg,#22c55e,#16a34a); }

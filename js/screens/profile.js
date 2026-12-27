@@ -859,9 +859,13 @@ function _openMyTeamModal() {
       return;
     }
 
-    const teamMembers = Object.entries(state.db.members || {})
-      .filter(([k, m]) => (m.team_id === teamId || k === team.admin_uid) && m.role !== 'admin')
-      .sort(([a], [b]) => a.localeCompare(b));
+    const allTeamMembers = Object.entries(state.db.members || {})
+      .filter(([k, m]) => (m.team_id === teamId || k === team.admin_uid) && m.role !== 'admin');
+    // Boss first, then alphabetical
+    const teamMembers = [
+      ...allTeamMembers.filter(([k]) => k === team.admin_uid),
+      ...allTeamMembers.filter(([k]) => k !== team.admin_uid).sort(([a], [b]) => a.localeCompare(b)),
+    ];
 
     // Team-Statistiken berechnen
     const openVideos   = Object.values(state.db.videos || {}).filter(v => v.status === 'open' && teamMembers.some(([k]) => k === v.owner)).length;
@@ -893,13 +897,27 @@ function _openMyTeamModal() {
 
           <div class="myteam-section-title">${t('teamModalMembersSection')||'MITGLIEDER'}</div>
           <div class="myteam-members">
-            ${teamMembers.length ? teamMembers.map(([key, m]) => {
+            ${teamMembers.length ? teamMembers.map(([key, m], idx) => {
+              const isBoss  = key === team.admin_uid;
               const bal     = m.balance || 0;
               const bColor  = bal >= 0 ? 'var(--color-success,#22c55e)' : '#ef4444';
               const given   = m.stats?.given   || 0;
               const recv    = m.stats?.received || 0;
               const initials = fbDec(key).slice(0,2).toUpperCase();
               const grad    = avatarGradient ? avatarGradient(key) : 'linear-gradient(135deg,#8b5cf6,#06b6d4)';
+              if (isBoss) return `
+              <div class="myteam-boss-row">
+                <div class="myteam-boss-crown">👑</div>
+                <div class="myteam-boss-avatar" style="background:${grad}">${initials}</div>
+                <div class="myteam-boss-info">
+                  <span class="myteam-boss-handle">@${e(fbDec(key))}</span>
+                  <span class="myteam-boss-badge">👑 Team Boss</span>
+                  <span class="myteam-boss-sub">G:${given} · R:${recv}</span>
+                </div>
+                <span class="myteam-boss-bal" style="color:${bColor}">${bal >= 0 ? '+' : ''}${bal}</span>
+                <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:dm" data-handle="${e(key)}" title="DM">💬</button>
+              </div>
+              ${teamMembers.length > 1 ? `<div class="myteam-boss-divider">Mitglieder</div>` : ''}`;
               return `
               <div class="myteam-member-row2">
                 <div class="myteam-member-avatar" style="background:${grad}">${initials}</div>
