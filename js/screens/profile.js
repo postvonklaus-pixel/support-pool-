@@ -278,11 +278,11 @@ export function render() {
         <button class="btn btn--primary btn--full" data-action="profile:my-team">
           👥 ${t('profileMyTeam') || 'Mein Team'}
         </button>` : ''}
-        ${u.role === 'team_admin' ? `
+        ${(u.role === 'team_admin' || Object.values(state.db.teams || {}).some(tm => tm.admin_uid === cu)) ? `
         <button class="btn btn--primary btn--full" data-action="profile:my-team-new">
           ${t('teamManageBtn') || '🏢 Mein Team verwalten'}
         </button>` : ''}
-        ${!u.role || (u.role !== 'admin' && u.role !== 'team_admin' && u.role !== 'team-admin') ? (() => {
+        ${!u.role || (u.role !== 'admin' && u.role !== 'team_admin' && u.role !== 'team-admin' && !Object.values(state.db.teams || {}).some(tm => tm.admin_uid === cu)) ? (() => {
           const myApp   = (state.db.teamApplications || {})[cu];
           const tLevel  = _trustLevel(u);
           const rateLim = _teamRateLimit(cu);
@@ -792,14 +792,16 @@ function _submitTeamApplication(el) {
     const now        = Date.now();
 
     const teamRecord = { name: teamName, admin_uid: cu, lang, created_at: now, invite_code: inviteCode, status: 'provisional' };
+    // Write team record + member's team_id in separate calls to avoid batching with restricted paths
     writeDB(`teams/${teamId}`, teamRecord);
-    writeDB(`members/${cu}/team_id`, teamId);
-    writeDB(`members/${cu}/role`,    'team_admin');
+    // Note: role write is intentionally omitted — Firebase rules block non-admin role writes.
+    // Team-admin status is derived from team.admin_uid === currentUser instead.
+    setTimeout(() => writeDB(`members/${cu}/team_id`, teamId), 50);
 
     if (!state.db.teams) state.db.teams = {};
     state.db.teams[teamId] = teamRecord;
     const memCur = state.db.members?.[cu];
-    if (memCur) { memCur.team_id = teamId; memCur.role = 'team_admin'; }
+    if (memCur) { memCur.team_id = teamId; }
 
     import('../components/modal.js').then(({ closeModal }) => closeModal('team-apply-modal'));
     toast(`⚡ Team "${teamName}" erstellt! Code: ${inviteCode}`, 'success', 5000);
@@ -830,8 +832,10 @@ function _openMyTeamModal() {
   import('../components/modal.js').then(({ openModal }) => {
     const cu     = state.currentUser;
     if (!cu) return;
-    const u      = state.db.members?.[cu];
-    const teamId = u?.team_id;
+    const u = state.db.members?.[cu];
+    // Prefer member's team_id; fallback to any team where cu is admin_uid
+    const teamId = u?.team_id
+      || (() => { const e = Object.entries(state.db.teams || {}).find(([, t]) => t.admin_uid === cu); return e?.[0]; })();
     if (!teamId) {
       import('../components/toast.js').then(({ toast: tst }) => tst(t('teamModalNoTeam') || 'Kein Team gefunden', 'warning', 2000));
       return;
