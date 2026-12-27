@@ -1412,3 +1412,83 @@
 .ta-progress { height: 4px; border-radius: 2px; background: var(--border-subtle); overflow: hidden; margin-top: 4px; }
 .ta-progress__fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg,#8b5cf6,#06b6d4); transition: width .3s; }
 .ta-progress__fill--done { background: linear-gradient(90deg,#22c55e,#16a34a); }
+
+/* ── Team-Übersicht Accordion (tu-) ──────────────────────── */
+.tu-subtabs {
+  display: flex; gap: 0; border-bottom: 1px solid var(--border-subtle); margin-bottom: 14px;
+}
+.tu-subtab {
+  flex-shrink: 0; padding: 8px 14px; background: none; border: none;
+  border-bottom: 2px solid transparent; color: var(--text-secondary);
+  font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  transition: color .15s, border-color .15s;
+}
+.tu-subtab--active { color: var(--accent-primary); border-bottom-color: var(--accent-primary); }
+
+.tu-list { display: flex; flex-direction: column; gap: 8px; }
+
+.tu-card {
+  border-radius: var(--radius-lg); border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated); overflow: hidden;
+}
+.tu-card--verified   { border-left: 3px solid #22c55e; }
+.tu-card--provisional{ border-left: 3px solid #eab308; }
+.tu-card--locked     { border-left: 3px solid #ef4444; opacity: .82; }
+
+.tu-card__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; padding: 10px 12px; background: none; border: none;
+  cursor: pointer; text-align: start; transition: background .15s;
+}
+.tu-card__head:active { background: var(--bg-glass); }
+.tu-card__head-left  { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+.tu-chevron { font-size: 11px; color: var(--text-tertiary); flex-shrink: 0; }
+.tu-card__name { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tu-health { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.tu-health__lbl { font-size: 10px; color: var(--text-tertiary); }
+
+.tu-card__meta {
+  padding: 0 12px 10px; display: flex; flex-direction: column; gap: 5px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.tu-boss-row { display: flex; align-items: center; gap: 7px; }
+.tu-boss-handle { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+.tu-code {
+  margin-left: auto; font-size: 11px; font-family: monospace; letter-spacing: .05em;
+  background: var(--bg-glass); padding: 2px 8px; border-radius: 999px;
+  color: var(--text-secondary); cursor: pointer; flex-shrink: 0; border: none;
+}
+.tu-code:active { opacity: .6; }
+.tu-stats-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.tu-stat { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+
+.tu-card__body { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+.tu-members-title {
+  font-size: 10px; font-weight: 700; color: var(--text-tertiary);
+  text-transform: uppercase; letter-spacing: .07em;
+}
+.tu-members { display: flex; flex-direction: column; gap: 4px; }
+.tu-member-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 8px; border-radius: var(--radius-md);
+  background: var(--bg-base); border: 1px solid var(--border-subtle);
+}
+.tu-member-av  { flex-shrink: 0; }
+.tu-member-info { flex: 1; min-width: 0; }
+.tu-member-handle { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tu-member-alias  { font-size: 11px; color: var(--text-tertiary); font-weight: 400; }
+.tu-member-stats  { font-size: 10px; color: var(--text-tertiary); margin-top: 1px; }
+.tu-member-actions { display: flex; gap: 3px; flex-shrink: 0; }
+.tu-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: var(--radius-sm);
+  background: var(--bg-glass); border: 1px solid var(--border-subtle);
+  font-size: 12px; cursor: pointer; padding: 0; transition: background .15s;
+}
+.tu-btn:active    { background: var(--border-subtle); }
+.tu-btn--danger   { color: #dc2626; }
+.tu-btn--locked   { background: rgba(239,68,68,.12); }
+.tu-team-actions {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  padding-top: 8px; border-top: 1px solid var(--border-subtle);
+}

@@ -22,6 +22,8 @@ let _balAdjKey    = null;  // key of member being balance-adjusted
 let _adminViewAs  = null;  // original admin key during impersonation
 let _friendFilter    = 'all';
 let _friendInput     = '';    // back-support paste text
+let _teamSubTab      = 'apps';          // 'apps' | 'overview'
+let _expandedTeams   = new Set();       // TIDs currently expanded in accordion
 let _friendRecvId    = null;  // id set by +1 Zurück button — bypass text matching
 let _editingAliasId  = null;  // card currently in alias-edit mode
 let _parkedNames     = [];    // display names parked for later alias assignment
@@ -2844,6 +2846,18 @@ function _syncViewBar() {
 //  TEAM-ANTRÄGE — Tab (super_admin only)
 // ══════════════════════════════════════════════════════════
 function _renderTeamApps() {
+  return `
+    <div class="ta-wrap">
+      <div class="tu-subtabs">
+        <button class="tu-subtab ${_teamSubTab==='apps'?'tu-subtab--active':''}" data-action="admin:tu:subtab" data-sub="apps">📥 Anträge</button>
+        <button class="tu-subtab ${_teamSubTab==='overview'?'tu-subtab--active':''}" data-action="admin:tu:subtab" data-sub="overview">🏢 Übersicht</button>
+      </div>
+      ${_teamSubTab === 'overview' ? _renderTeamOverview() : _renderTeamApplications()}
+    </div>
+  `;
+}
+
+function _renderTeamApplications() {
   const apps   = state.db.teamApplications || {};
   const teams  = state.db.teams            || {};
   const all    = Object.entries(apps).sort(([, a], [, b]) => (b.created_at || 0) - (a.created_at || 0));
@@ -2941,7 +2955,6 @@ function _renderTeamApps() {
   };
 
   return `
-    <div class="ta-wrap">
       <div class="ta-toprow">
         <span class="ta-count">${provisional.length} im Beobachtungsmodus · ${pending.length} ausstehend · ${reviewed.length} bearbeitet</span>
       </div>
@@ -2958,8 +2971,121 @@ function _renderTeamApps() {
       ${reviewed.length ? `
         <div class="ta-section-title" style="margin-top:16px">📋 Bearbeitete Anträge</div>
         <div class="ta-list">${reviewed.map(renderApp).join('')}</div>` : ''}
-    </div>
   `;
+}
+
+// ── Team Übersicht (Accordion) ─────────────────────────────
+function _renderTeamOverview() {
+  const mems  = state.db.members || {};
+  const vids  = state.db.videos  || {};
+  const teams = state.db.teams   || {};
+  const now   = Date.now();
+  const DAY   = 86400000;
+
+  const allTeams = Object.entries(teams)
+    .sort(([, a], [, b]) => (a.name || '').localeCompare(b.name || ''));
+
+  if (!allTeams.length) return `<div class="af-empty" style="margin-top:16px">Keine Teams vorhanden.</div>`;
+
+  const e = esc;
+
+  return `<div class="tu-list">${allTeams.map(([tid, team]) => {
+    const memberKeys = [...new Set([
+      ...Object.entries(mems).filter(([, m]) => m.team_id === tid).map(([k]) => k),
+      ...(team.admin_uid ? [team.admin_uid] : []),
+    ])].filter(k => mems[k]);
+
+    const boss         = mems[team.admin_uid] || {};
+    const memberCount  = memberKeys.length;
+    const openVids     = Object.values(vids).filter(v => memberKeys.includes(v.owner) && v.status === 'open').length;
+    const teamBalance  = memberKeys.reduce((s, k) => s + (mems[k]?.stats?.given || 0) - (mems[k]?.stats?.received || 0), 0);
+    const teamSupports = memberKeys.reduce((s, k) => s + (mems[k]?.stats?.given || 0), 0);
+    const lastSeen     = Math.max(0, ...memberKeys.map(k => mems[k]?.lastSeen || 0));
+    const dSince       = lastSeen ? (now - lastSeen) / DAY : 999;
+    const health       = dSince <= 7 ? '🟢' : dSince <= 30 ? '🟡' : '🔴';
+    const healthLabel  = dSince <= 7 ? 'Aktiv' : dSince <= 30 ? 'Träge' : 'Inaktiv';
+    const isOpen       = _expandedTeams.has(tid);
+
+    const statusBadge = team.status === 'verified'
+      ? `<span class="ta-badge ta-badge--verified">✅ Verified</span>`
+      : team.status === 'locked'
+      ? `<span class="ta-badge ta-badge--locked">🚫 Gesperrt</span>`
+      : `<span class="ta-badge" style="background:rgba(234,179,8,.15);color:#92400e">👁 Provisional</span>`;
+
+    const bossGrad = avatarGradient(team.admin_uid || '');
+    const bossAv   = boss.avatar
+      ? `<img src="${e(boss.avatar)}" style="width:26px;height:26px;border-radius:50%;object-fit:cover;display:block">`
+      : `<div style="width:26px;height:26px;border-radius:50%;background:${bossGrad};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">${(team.admin_uid||'?').slice(0,2).toUpperCase()}</div>`;
+
+    const memberRows = !isOpen ? '' : memberKeys.map(k => {
+      const m    = mems[k];
+      const isB  = k === team.admin_uid;
+      const bal  = (m.stats?.given || 0) - (m.stats?.received || 0);
+      const mvids= Object.values(vids).filter(v => v.owner === k && v.status === 'open').length;
+      const mls  = m.lastSeen || 0;
+      const mdS  = mls ? (now - mls) / DAY : 999;
+      const mH   = mdS <= 7 ? '🟢' : mdS <= 30 ? '🟡' : '🔴';
+      const lsTx = mls ? (mdS < 1 ? 'heute' : mdS < 2 ? 'gestern' : `vor ${Math.round(mdS)}T`) : '–';
+      const grad = avatarGradient(k);
+      const av   = m.avatar
+        ? `<img src="${e(m.avatar)}" style="width:30px;height:30px;border-radius:50%;object-fit:cover">`
+        : `<div style="width:30px;height:30px;border-radius:50%;background:${grad};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">${k.slice(0,2).toUpperCase()}</div>`;
+      return `
+        <div class="tu-member-row">
+          <div class="tu-member-av">${av}</div>
+          <div class="tu-member-info">
+            <div class="tu-member-handle">${isB ? '👑 ' : ''}<strong>@${e(fbDec(k))}</strong>${m.name && m.name !== fbDec(k) ? ` <span class="tu-member-alias">${e(m.name)}</span>` : ''}${m.status === 'inactive' ? ' 🔒' : ''}</div>
+            <div class="tu-member-stats">G:${m.stats?.given||0} R:${m.stats?.received||0} · <span style="color:${bal>=0?'#16a34a':'#dc2626'}">${bal>=0?'+':''}${bal}</span> · 🎬${mvids} · ${mH} ${lsTx}</div>
+          </div>
+          <div class="tu-member-actions">
+            <button class="tu-btn" data-action="admin:tu:dm" data-key="${e(k)}" title="DM">💬</button>
+            <button class="tu-btn" data-action="admin:tu:move" data-key="${e(k)}" data-tid="${e(tid)}" title="Verschieben">↗</button>
+            ${!isB ? `<button class="tu-btn" data-action="admin:tu:make-boss" data-key="${e(k)}" data-tid="${e(tid)}" title="Team Boss">👑</button>` : ''}
+            <button class="tu-btn${m.status==='inactive'?' tu-btn--locked':''}" data-action="admin:tu:lock" data-key="${e(k)}" title="${m.status==='inactive'?'Entsperren':'Sperren'}">🔒</button>
+            ${!isB ? `<button class="tu-btn" data-action="admin:tu:remove" data-key="${e(k)}" data-tid="${e(tid)}" title="Aus Team">✂</button>` : ''}
+            <button class="tu-btn tu-btn--danger" data-action="admin:tu:delete-member" data-key="${e(k)}" title="Löschen">🗑</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="tu-card tu-card--${team.status==='verified'?'verified':team.status==='locked'?'locked':'provisional'}">
+        <button class="tu-card__head" data-action="admin:tu:toggle" data-tid="${e(tid)}">
+          <div class="tu-card__head-left">
+            <span class="tu-chevron">${isOpen ? '▾' : '▸'}</span>
+            <span class="tu-card__name">🏢 ${e(team.name)}</span>
+            ${statusBadge}
+          </div>
+          <span class="tu-health">${health} <span class="tu-health__lbl">${healthLabel}</span></span>
+        </button>
+        <div class="tu-card__meta">
+          <div class="tu-boss-row">
+            ${bossAv}
+            <span class="tu-boss-handle">👑 @${e(team.admin_uid ? fbDec(team.admin_uid) : '–')}</span>
+            <span class="tu-code" data-action="admin:tu:copy-code" data-code="${e(team.invite_code||'')}">${e(team.invite_code||'–')}</span>
+          </div>
+          <div class="tu-stats-row">
+            <span class="tu-stat">👥 ${memberCount}</span>
+            <span class="tu-stat">🎬 ${openVids}</span>
+            <span class="tu-stat" style="color:${teamBalance>=0?'#16a34a':'#dc2626'}">${teamBalance>=0?'+':''}${teamBalance}</span>
+            <span class="tu-stat">⚡ ${teamSupports}</span>
+          </div>
+        </div>
+        ${isOpen ? `
+        <div class="tu-card__body">
+          <div class="tu-members-title">Mitglieder (${memberCount})</div>
+          <div class="tu-members">${memberRows}</div>
+          <div class="tu-team-actions">
+            <button class="btn btn--ghost btn--sm" data-action="admin:tu:rename" data-tid="${e(tid)}" data-name="${e(team.name)}">✏️ Umbenennen</button>
+            ${team.status !== 'verified' ? `<button class="btn btn--primary btn--sm" data-action="admin:tu:setstatus" data-tid="${e(tid)}" data-status="verified">✅ Verifizieren</button>` : ''}
+            ${team.status !== 'provisional' ? `<button class="btn btn--ghost btn--sm" data-action="admin:tu:setstatus" data-tid="${e(tid)}" data-status="provisional">👁 Provisional</button>` : ''}
+            ${team.status !== 'locked' ? `<button class="btn btn--ghost btn--sm" data-action="admin:tu:setstatus" data-tid="${e(tid)}" data-status="locked">🚫 Sperren</button>` : `<button class="btn btn--primary btn--sm" data-action="admin:tu:setstatus" data-tid="${e(tid)}" data-status="verified">✅ Entsperren</button>`}
+            <button class="btn btn--ghost btn--sm" data-action="admin:tu:new-code" data-tid="${e(tid)}">🔄 Neuer Code</button>
+            <button class="btn btn--danger btn--sm" data-action="admin:tu:delete-team" data-tid="${e(tid)}" data-name="${e(team.name)}">🗑️ Team löschen</button>
+          </div>
+        </div>` : ''}
+      </div>`;
+  }).join('')}</div>`;
 }
 
 // ── Team approval / reject handlers ──────────────────────
@@ -3232,4 +3358,203 @@ on('admin:team:reject', (el) => {
   }
   if (_tab === 'teamApps') render();
   toast(`❌ Antrag von @${handle} abgelehnt`, 'info', 2500);
+});
+
+// ════════════════════════════════════════════════════════════
+//  TEAM-ÜBERSICHT — Accordion-Handlers (super_admin only)
+// ════════════════════════════════════════════════════════════
+
+on('admin:tu:subtab', (el) => {
+  _teamSubTab = el.dataset.sub || 'apps';
+  render();
+});
+
+on('admin:tu:toggle', (el) => {
+  const tid = el.dataset.tid;
+  if (!tid) return;
+  if (_expandedTeams.has(tid)) _expandedTeams.delete(tid);
+  else _expandedTeams.add(tid);
+  render();
+});
+
+on('admin:tu:copy-code', (el) => {
+  const code = el.dataset.code;
+  if (!code) return;
+  navigator.clipboard?.writeText(code)
+    .then(() => toast(`✅ Code kopiert: ${code}`, 'success', 1500))
+    .catch(() => toast(code, 'info', 3000));
+});
+
+on('admin:tu:dm', (el) => {
+  const key = el.dataset.key;
+  if (!key) return;
+  Promise.all([import('./chat.js?v=20261227d'), import('../router.js')])
+    .then(([{ openDMWith }, { goScreen }]) => {
+      openDMWith(fbDec(key));
+      goScreen('chat');
+    });
+});
+
+on('admin:tu:remove', (el) => {
+  const key = el.dataset.key;
+  const tid = el.dataset.tid;
+  if (!key || !tid) return;
+  writeDB(`members/${key}/team_id`, null);
+  writeDB(`members/${key}/role`, 'member');
+  if (state.db.members?.[key]) { state.db.members[key].team_id = null; state.db.members[key].role = 'member'; }
+  toast(`✂ @${fbDec(key)} aus Team entfernt`, 'info', 2000);
+  setTimeout(render, 300);
+});
+
+on('admin:tu:lock', (el) => {
+  const key = el.dataset.key;
+  if (!key) return;
+  const m = state.db.members?.[key];
+  const newStatus = m?.status === 'inactive' ? 'active' : 'inactive';
+  writeDB(`members/${key}/status`, newStatus);
+  if (m) m.status = newStatus;
+  toast(newStatus === 'inactive' ? `🔒 @${fbDec(key)} gesperrt` : `✅ @${fbDec(key)} entsperrt`, 'info', 2000);
+  setTimeout(render, 300);
+});
+
+on('admin:tu:make-boss', (el) => {
+  const key = el.dataset.key;
+  const tid = el.dataset.tid;
+  if (!key || !tid) return;
+  const team    = state.db.teams?.[tid];
+  if (!team) return;
+  const oldBoss = team.admin_uid;
+  writeDB(`teams/${tid}/admin_uid`, key);
+  writeDB(`members/${key}/role`, 'team_admin');
+  writeDB(`members/${key}/team_id`, tid);
+  if (oldBoss && oldBoss !== key) writeDB(`members/${oldBoss}/role`, 'member');
+  if (state.db.teams?.[tid]) state.db.teams[tid].admin_uid = key;
+  if (state.db.members?.[key]) { state.db.members[key].role = 'team_admin'; state.db.members[key].team_id = tid; }
+  if (oldBoss && state.db.members?.[oldBoss]) state.db.members[oldBoss].role = 'member';
+  toast(`👑 @${fbDec(key)} ist jetzt Team Boss`, 'success', 3000);
+  setTimeout(render, 300);
+});
+
+on('admin:tu:delete-member', async (el) => {
+  const key = el.dataset.key;
+  if (!key) return;
+  const ok = await confirm({ title: `🗑️ @${fbDec(key)} löschen?`, body: 'Mitglied und alle Profildaten werden dauerhaft entfernt.', ok: 'Löschen', cancel: 'Abbrechen' });
+  if (!ok) return;
+  writeDB(`members/${key}`, null);
+  if (state.db.members) delete state.db.members[key];
+  toast(`🗑️ @${fbDec(key)} gelöscht`, 'success', 2000);
+  setTimeout(render, 300);
+});
+
+on('admin:tu:move', (el) => {
+  const key = el.dataset.key;
+  const currentTid = el.dataset.tid;
+  if (!key) return;
+  const otherTeams = Object.entries(state.db.teams || {}).filter(([t]) => t !== currentTid);
+  if (!otherTeams.length) { toast('Keine anderen Teams vorhanden', 'info', 2000); return; }
+  const modalId = 'tu-move-modal';
+  openModal({
+    id: modalId, title: `↗ @${fbDec(key)} verschieben`,
+    body: `<div style="display:flex;flex-direction:column;gap:12px">
+      <select id="tu-move-sel" class="ta-form__input">
+        ${otherTeams.map(([t, tm]) => `<option value="${esc(t)}">${esc(tm.name)}</option>`).join('')}
+      </select>
+      <button class="btn btn--primary btn--full" data-action="admin:tu:move-submit" data-key="${esc(key)}" data-from="${esc(currentTid)}" data-modal="${modalId}">↗ Verschieben</button>
+    </div>`,
+    actions: []
+  });
+});
+
+on('admin:tu:move-submit', (el) => {
+  const key     = el.dataset.key;
+  const fromTid = el.dataset.from;
+  const modalId = el.dataset.modal;
+  const toTid   = document.getElementById('tu-move-sel')?.value;
+  if (!key || !toTid) return;
+  const toTeam = state.db.teams?.[toTid];
+  writeDB(`members/${key}/team_id`, toTid);
+  if (key === state.db.teams?.[fromTid]?.admin_uid) {
+    writeDB(`members/${key}/role`, 'member');
+    if (state.db.members?.[key]) state.db.members[key].role = 'member';
+  }
+  if (state.db.members?.[key]) state.db.members[key].team_id = toTid;
+  closeModal(modalId);
+  toast(`↗ @${fbDec(key)} zu "${toTeam?.name || toTid}" verschoben`, 'success', 3000);
+  setTimeout(render, 300);
+});
+
+on('admin:tu:rename', (el) => {
+  const tid  = el.dataset.tid;
+  const name = el.dataset.name;
+  const modalId = 'tu-rename-modal';
+  openModal({
+    id: modalId, title: '✏️ Team umbenennen',
+    body: `<div style="display:flex;flex-direction:column;gap:12px">
+      <input id="tu-rename-inp" class="ta-form__input" type="text" value="${esc(name)}" maxlength="50" autocomplete="off">
+      <button class="btn btn--primary btn--full" data-action="admin:tu:rename-confirm" data-tid="${esc(tid)}" data-modal="${modalId}">✅ Speichern</button>
+    </div>`,
+    actions: []
+  });
+  setTimeout(() => { const i = document.getElementById('tu-rename-inp'); if (i) { i.focus(); i.select(); } }, 100);
+});
+
+on('admin:tu:rename-confirm', (el) => {
+  const tid     = el.dataset.tid;
+  const modalId = el.dataset.modal;
+  const name    = document.getElementById('tu-rename-inp')?.value?.trim();
+  if (!name) { toast('Bitte Namen eingeben', 'error'); return; }
+  writeDB(`teams/${tid}/name`, name);
+  if (state.db.teams?.[tid]) state.db.teams[tid].name = name;
+  closeModal(modalId);
+  toast(`✅ Umbenannt zu "${name}"`, 'success', 2500);
+  setTimeout(render, 300);
+});
+
+on('admin:tu:setstatus', (el) => {
+  const tid    = el.dataset.tid;
+  const status = el.dataset.status;
+  if (!tid || !status) return;
+  writeDB(`teams/${tid}/status`, status);
+  if (state.db.teams?.[tid]) state.db.teams[tid].status = status;
+  toast(`✅ Status → ${status}`, 'success', 2000);
+  setTimeout(render, 300);
+});
+
+on('admin:tu:new-code', (el) => {
+  const tid = el.dataset.tid;
+  if (!tid) return;
+  const code = _genInviteCode();
+  writeDB(`teams/${tid}/invite_code`, code);
+  if (state.db.teams?.[tid]) state.db.teams[tid].invite_code = code;
+  toast(`🔄 Neuer Code: ${code}`, 'success', 3000);
+  setTimeout(render, 300);
+});
+
+on('admin:tu:delete-team', async (el) => {
+  const tid  = el.dataset.tid;
+  const name = el.dataset.name;
+  if (!tid) return;
+  const ok = await confirm({
+    title: `🗑️ Team "${name}" löschen?`,
+    body: 'Alle Mitglieder verlieren ihre Team-Zuordnung. Nicht rückgängig machbar.',
+    ok: 'Team löschen', cancel: 'Abbrechen'
+  });
+  if (!ok) return;
+  const adminUid = state.db.teams?.[tid]?.admin_uid;
+  Object.entries(state.db.members || {}).forEach(([k, m]) => {
+    if (m.team_id === tid) {
+      writeDB(`members/${k}/team_id`, null);
+      writeDB(`members/${k}/role`, 'member');
+      if (state.db.members?.[k]) { state.db.members[k].team_id = null; state.db.members[k].role = 'member'; }
+    }
+  });
+  if (adminUid) {
+    writeDB(`members/${adminUid}/role`, 'member');
+    if (state.db.members?.[adminUid]) state.db.members[adminUid].role = 'member';
+  }
+  writeDB(`teams/${tid}`, null);
+  if (state.db.teams) delete state.db.teams[tid];
+  _expandedTeams.delete(tid);
+  toast(`🗑️ Team "${name}" gelöscht`, 'success', 3000);
+  setTimeout(render, 300);
 });
