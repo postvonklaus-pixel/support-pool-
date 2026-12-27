@@ -148,6 +148,18 @@ export function writeDB(path, value) {
   _flush();
 }
 
+/** Flush pending writes immediately (bypasses debounce). */
+export function flushDB() {
+  _flush.flush ? _flush.flush() : _flush();
+}
+
+/** Write a single path directly without joining the debounced batch. */
+export function writeDBDirect(path, value) {
+  if (!_db) return;
+  const pfx  = _base ? _base + '/' : '';
+  _db.ref(pfx + path).set(value).catch(() => {});
+}
+
 // Returns a snapshot of all queued-but-not-yet-sent writes.
 // Used by onDBUpdate to re-apply optimistic state after Firebase replaces state.db.
 export function getPendingPaths() {

@@ -9,7 +9,7 @@ import { on }         from '../events.js';
 import { progressRing, streakFlames } from '../components/progress.js';
 import { renderAchievements, ACHIEVEMENTS } from '../features/achievements.js';
 import { isVerified, VERIFIED_BADGE } from '../features/verification.js';
-import { writeDB }    from '../firebase.js';
+import { writeDB, writeDBDirect } from '../firebase.js';
 import { toast }      from '../components/toast.js';
 
 function _genInviteCode() {
@@ -792,11 +792,10 @@ function _submitTeamApplication(el) {
     const now        = Date.now();
 
     const teamRecord = { name: teamName, admin_uid: cu, lang, created_at: now, invite_code: inviteCode, status: 'provisional' };
-    // Write team record + member's team_id in separate calls to avoid batching with restricted paths
+    // Write team record alone — no members path in same batch (Firebase rules block non-admin writes)
     writeDB(`teams/${teamId}`, teamRecord);
-    // Note: role write is intentionally omitted — Firebase rules block non-admin role writes.
-    // Team-admin status is derived from team.admin_uid === currentUser instead.
-    setTimeout(() => writeDB(`members/${cu}/team_id`, teamId), 50);
+    // team_id written directly (isolated, silent on PERMISSION_DENIED — admin can set via 📁)
+    writeDBDirect(`members/${cu}/team_id`, teamId);
 
     if (!state.db.teams) state.db.teams = {};
     state.db.teams[teamId] = teamRecord;
@@ -847,7 +846,7 @@ function _openMyTeamModal() {
     }
 
     const teamMembers = Object.entries(state.db.members || {})
-      .filter(([, m]) => m.team_id === teamId && m.role !== 'admin')
+      .filter(([k, m]) => (m.team_id === teamId || k === team.admin_uid) && m.role !== 'admin')
       .sort(([a], [b]) => a.localeCompare(b));
 
     // Team-Statistiken berechnen
