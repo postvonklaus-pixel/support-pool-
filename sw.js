@@ -4,7 +4,7 @@
    Responds to SKIP_WAITING message from the page.
    ═══════════════════════════════════════════════════════ */
 
-const CACHE = 'nova-v207';
+const CACHE = 'nova-v208';
 
 const STATIC_CSS = [
   '/css/tokens.css',

@@ -327,10 +327,25 @@ function _setupNewMember(key, u) {
       // Record join timestamp for trust-level calculation
       if (!u.joined_at) wDB(`members/${key}/joined_at`, Date.now());
 
-      // Group assignment
+      // Team/group assignment — use live state (u may be stale from before _handleTeamJoin)
+      const liveU  = state.db.members?.[key] || u;
+      const teams  = state.db.teams  || {};
       const groups = state.db.groups || {};
+
+      // New team system: auto-assign to smallest non-locked team (if no team yet)
+      const teamEntries = Object.entries(teams).filter(([, t]) => t.status !== 'locked');
+      if (teamEntries.length > 0 && !liveU.team_id) {
+        const memberCount = tid => Object.values(state.db.members || {}).filter(m => m.team_id === tid).length;
+        const [bestTid] = teamEntries.reduce((best, cur) =>
+          memberCount(cur[0]) < memberCount(best[0]) ? cur : best
+        );
+        wDB(`members/${key}/team_id`, bestTid);
+        if (state.db.members?.[key]) state.db.members[key].team_id = bestTid;
+      }
+
+      // Old group assignment (legacy — only if no teams exist)
       const groupEntries = Object.entries(groups);
-      if (groupEntries.length > 0 && !u.group) {
+      if (teamEntries.length === 0 && groupEntries.length > 0 && !liveU.group) {
         const toArr = (v) => Array.isArray(v) ? v : Object.values(v || {});
         const [bestGid, bestG] = groupEntries.reduce((best, [gid, g]) => {
           return toArr(g.members).length < toArr(best[1].members).length ? [gid, g] : best;
