@@ -1198,15 +1198,25 @@ function _registerHandlers() {
     const newTid  = el.dataset.tid;
     const modalId = el.dataset.modal;
     if (!key) return;
-    // Apply optimistically to local state before Firebase confirms
-    if (state.db.members?.[key]) state.db.members[key].team_id = newTid || null;
+    const teamName = newTid ? (state.db.teams?.[newTid]?.name || newTid) : null;
+    // Force optimistic state (create member node if missing)
+    if (!state.db.members) state.db.members = {};
+    if (!state.db.members[key]) state.db.members[key] = {};
+    state.db.members[key].team_id = newTid || null;
     closeModal(modalId);
-    toast(`@${key} → ${newTid ? '🏢 ' + (state.db.teams?.[newTid]?.name || newTid) : 'kein neues Team'}`, 'success');
-    render(); // immediate optimistic render
-    // Write directly (no debounce) so Firebase confirms before next sync cycle overwrites state
+    toast(`@${fbDec(key)} → ${teamName ? '🏢 ' + teamName : 'kein Team'}`, 'success');
+    render();
     writeDBDirect(`members/${key}/team_id`, newTid || null)
-      .then(() => render()) // re-render once Firebase confirmed
-      .catch(() => {});
+      .then(() => {
+        // Re-apply after Firebase confirms — sync may have reset the value
+        if (state.db.members[key]) state.db.members[key].team_id = newTid || null;
+        render();
+      })
+      .catch(err => {
+        toast('⚠️ Team-Zuweisung fehlgeschlagen: ' + (err?.code || err?.message || 'Fehler'), 'error', 6000);
+        if (state.db.members[key]) state.db.members[key].team_id = null;
+        render();
+      });
   });
 
   on('admin:member:set-group', (el) => {
