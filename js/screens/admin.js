@@ -3634,14 +3634,16 @@ on('admin:tu:migrate-group', async (el) => {
   if (!state.db.teams) state.db.teams = {};
   state.db.teams[teamId] = teamRecord;
 
-  memberKeys.forEach(k => {
+  // Only write for members that exist in Firebase (prevents PERMISSION_DENIED on startup retry)
+  memberKeys.filter(k => state.db.members?.[k]).forEach(k => {
     writeDB(`members/${k}/team_id`, teamId);
-    if (state.db.members?.[k]) state.db.members[k].team_id = teamId;
+    state.db.members[k].team_id = teamId;
   });
-  if (adminKey) {
+  if (adminKey && state.db.members?.[adminKey]) {
     writeDB(`members/${adminKey}/role`, 'team_admin');
     writeDB(`members/${adminKey}/team_id`, teamId);
-    if (state.db.members?.[adminKey]) { state.db.members[adminKey].role = 'team_admin'; state.db.members[adminKey].team_id = teamId; }
+    state.db.members[adminKey].role    = 'team_admin';
+    state.db.members[adminKey].team_id = teamId;
   }
   toast(`✅ "${name}" migriert · Code: ${inviteCode}`, 'success', 4000);
   setTimeout(render, 300);
