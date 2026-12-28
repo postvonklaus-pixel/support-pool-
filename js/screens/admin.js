@@ -2982,9 +2982,19 @@ function _renderTeamOverview() {
   const now   = Date.now();
   const DAY   = 86400000;
 
-  const allTeams = Object.entries(teams)
-    .sort(([, a], [, b]) => (a.name || '').localeCompare(b.name || ''));
+  // Synthesize entries for orphaned team_ids (member has team_id but no teams/ doc exists)
+  const orphanedTids = [...new Set(
+    Object.values(mems).map(m => m.team_id).filter(tid => tid && !teams[tid])
+  )];
+  const allTeamEntries = [
+    ...Object.entries(teams),
+    ...orphanedTids.map(tid => [tid, {
+      name: tid, admin_uid: null, status: 'orphaned', invite_code: null, _orphaned: true,
+      _adminUid: Object.entries(mems).find(([, m]) => m.team_id === tid && m.role === 'team_admin')?.[0] || null,
+    }]),
+  ].sort(([, a], [, b]) => (a.name || '').localeCompare(b.name || ''));
 
+  const allTeams = allTeamEntries;
   if (!allTeams.length) return `<div class="af-empty" style="margin-top:16px">Keine Teams vorhanden.</div>`;
 
   const e = esc;
@@ -2993,9 +3003,11 @@ function _renderTeamOverview() {
     const memberKeys = [...new Set([
       ...Object.entries(mems).filter(([, m]) => m.team_id === tid).map(([k]) => k),
       ...(team.admin_uid ? [team.admin_uid] : []),
+      ...(team._adminUid  ? [team._adminUid]  : []),
     ])].filter(k => mems[k]);
 
-    const boss         = mems[team.admin_uid] || {};
+    const resolvedAdmin = team.admin_uid || team._adminUid || null;
+    const boss         = mems[resolvedAdmin] || {};
     const memberCount  = memberKeys.length;
     const openVids     = Object.values(vids).filter(v => memberKeys.includes(v.owner) && v.status === 'open').length;
     const teamBalance  = memberKeys.reduce((s, k) => s + (mems[k]?.stats?.given || 0) - (mems[k]?.stats?.received || 0), 0);
@@ -3006,20 +3018,22 @@ function _renderTeamOverview() {
     const healthLabel  = dSince <= 7 ? 'Aktiv' : dSince <= 30 ? 'Träge' : 'Inaktiv';
     const isOpen       = _expandedTeams.has(tid);
 
-    const statusBadge = team.status === 'verified'
+    const statusBadge = team._orphaned
+      ? `<span class="ta-badge" style="background:rgba(239,68,68,.12);color:#dc2626">⚠️ Kein Team-Dokument</span>`
+      : team.status === 'verified'
       ? `<span class="ta-badge ta-badge--verified">✅ Verified</span>`
       : team.status === 'locked'
       ? `<span class="ta-badge ta-badge--locked">🚫 Gesperrt</span>`
       : `<span class="ta-badge" style="background:rgba(234,179,8,.15);color:#92400e">👁 Provisional</span>`;
 
-    const bossGrad = avatarGradient(team.admin_uid || '');
+    const bossGrad = avatarGradient(resolvedAdmin || '');
     const bossAv   = boss.avatar
       ? `<img src="${e(boss.avatar)}" style="width:26px;height:26px;border-radius:50%;object-fit:cover;display:block">`
-      : `<div style="width:26px;height:26px;border-radius:50%;background:${bossGrad};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">${(team.admin_uid||'?').slice(0,2).toUpperCase()}</div>`;
+      : `<div style="width:26px;height:26px;border-radius:50%;background:${bossGrad};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">${(resolvedAdmin||'?').slice(0,2).toUpperCase()}</div>`;
 
     const memberRows = !isOpen ? '' : memberKeys.map(k => {
       const m    = mems[k];
-      const isB  = k === team.admin_uid;
+      const isB  = k === resolvedAdmin;
       const bal  = (m.stats?.given || 0) - (m.stats?.received || 0);
       const mvids= Object.values(vids).filter(v => v.owner === k && v.status === 'open').length;
       const mls  = m.lastSeen || 0;
@@ -3049,7 +3063,7 @@ function _renderTeamOverview() {
     }).join('');
 
     return `
-      <div class="tu-card tu-card--${team.status==='verified'?'verified':team.status==='locked'?'locked':'provisional'}">
+      <div class="tu-card tu-card--${team._orphaned?'locked':team.status==='verified'?'verified':team.status==='locked'?'locked':'provisional'}">
         <button class="tu-card__head" data-action="admin:tu:toggle" data-tid="${e(tid)}">
           <div class="tu-card__head-left">
             <span class="tu-chevron">${isOpen ? '▾' : '▸'}</span>
@@ -3061,7 +3075,7 @@ function _renderTeamOverview() {
         <div class="tu-card__meta">
           <div class="tu-boss-row">
             ${bossAv}
-            <span class="tu-boss-handle">👑 @${e(team.admin_uid ? fbDec(team.admin_uid) : '–')}</span>
+            <span class="tu-boss-handle">👑 @${e(resolvedAdmin ? fbDec(resolvedAdmin) : '–')}</span>
             <span class="tu-code" data-action="admin:tu:copy-code" data-code="${e(team.invite_code||'')}">${e(team.invite_code||'–')}</span>
           </div>
           <div class="tu-stats-row">
@@ -3076,11 +3090,13 @@ function _renderTeamOverview() {
           <div class="tu-members-title">Mitglieder (${memberCount})</div>
           <div class="tu-members">${memberRows}</div>
           <div class="tu-team-actions">
-            <button class="btn btn--ghost btn--sm" data-action="admin:tu:rename" data-tid="${e(tid)}" data-name="${e(team.name)}">✏️ Umbenennen</button>
+            ${team._orphaned
+              ? `<button class="btn btn--primary btn--sm" data-action="admin:tu:repair" data-tid="${e(tid)}" data-admin="${e(resolvedAdmin||'')}" data-name="${e(team.name)}">🔧 Team-Dokument anlegen</button>`
+              : `<button class="btn btn--ghost btn--sm" data-action="admin:tu:rename" data-tid="${e(tid)}" data-name="${e(team.name)}">✏️ Umbenennen</button>
             ${team.status !== 'verified' ? `<button class="btn btn--primary btn--sm" data-action="admin:tu:setstatus" data-tid="${e(tid)}" data-status="verified">✅ Verifizieren</button>` : ''}
             ${team.status !== 'provisional' ? `<button class="btn btn--ghost btn--sm" data-action="admin:tu:setstatus" data-tid="${e(tid)}" data-status="provisional">👁 Provisional</button>` : ''}
             ${team.status !== 'locked' ? `<button class="btn btn--ghost btn--sm" data-action="admin:tu:setstatus" data-tid="${e(tid)}" data-status="locked">🚫 Sperren</button>` : `<button class="btn btn--primary btn--sm" data-action="admin:tu:setstatus" data-tid="${e(tid)}" data-status="verified">✅ Entsperren</button>`}
-            <button class="btn btn--ghost btn--sm" data-action="admin:tu:new-code" data-tid="${e(tid)}">🔄 Neuer Code</button>
+            <button class="btn btn--ghost btn--sm" data-action="admin:tu:new-code" data-tid="${e(tid)}">🔄 Neuer Code</button>`}
             <button class="btn btn--danger btn--sm" data-action="admin:tu:delete-team" data-tid="${e(tid)}" data-name="${e(team.name)}">🗑️ Team löschen</button>
           </div>
         </div>` : ''}
@@ -3527,6 +3543,34 @@ on('admin:tu:new-code', (el) => {
   writeDB(`teams/${tid}/invite_code`, code);
   if (state.db.teams?.[tid]) state.db.teams[tid].invite_code = code;
   toast(`🔄 Neuer Code: ${code}`, 'success', 3000);
+  setTimeout(render, 300);
+});
+
+on('admin:tu:repair', (el) => {
+  const tid      = el.dataset.tid;
+  const adminKey = el.dataset.admin;
+  const name     = el.dataset.name || tid;
+  if (!tid) return;
+  const inviteCode = _genInviteCode();
+  const teamRecord = {
+    name,
+    admin_uid: adminKey || null,
+    status: 'provisional',
+    invite_code: inviteCode,
+    created_at: Date.now(),
+  };
+  writeDB(`teams/${tid}`, teamRecord);
+  if (!state.db.teams) state.db.teams = {};
+  state.db.teams[tid] = teamRecord;
+  if (adminKey) {
+    writeDB(`members/${adminKey}/role`, 'team_admin');
+    writeDB(`members/${adminKey}/team_id`, tid);
+    if (state.db.members?.[adminKey]) {
+      state.db.members[adminKey].role    = 'team_admin';
+      state.db.members[adminKey].team_id = tid;
+    }
+  }
+  toast(`🔧 Team-Dokument für "${name}" angelegt · Code: ${inviteCode}`, 'success', 4000);
   setTimeout(render, 300);
 });
 
