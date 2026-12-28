@@ -1052,11 +1052,17 @@ function _registerHandlers() {
   });
 
   on('admin:group:toggle', (el) => {
-    const groupId = el.dataset.group;
-    const body    = document.querySelector(`.admin-group[data-gid="${CSS.escape(groupId)}"] .admin-group__body`);
+    const groupId  = el.dataset.group;
+    const group    = document.querySelector(`.admin-group[data-gid="${CSS.escape(groupId)}"]`);
+    const body     = group?.querySelector('.admin-group__body');
     if (body) body.classList.toggle('hidden');
-    const chevron = el.querySelector('.admin-group__chevron');
-    if (chevron) chevron.style.transform = body?.classList.contains('hidden') ? '' : 'rotate(180deg)';
+    const chevron  = el.querySelector('.admin-group__chevron');
+    const isOpen   = body && !body.classList.contains('hidden');
+    if (chevron) chevron.style.transform = isOpen ? 'rotate(180deg)' : '';
+    // Scroll group header into view when opening
+    if (isOpen && group) {
+      requestAnimationFrame(() => group.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
   });
 
   on('admin:member:search', (el) => {
@@ -3492,9 +3498,18 @@ on('admin:tu:subtab', (el) => {
 on('admin:tu:toggle', (el) => {
   const tid = el.dataset.tid;
   if (!tid) return;
-  if (_expandedTeams.has(tid)) _expandedTeams.delete(tid);
+  const wasOpen = _expandedTeams.has(tid);
+  if (wasOpen) _expandedTeams.delete(tid);
   else _expandedTeams.add(tid);
   render();
+  // Scroll expanded card into view after DOM rebuild
+  if (!wasOpen) {
+    requestAnimationFrame(() => {
+      const btn  = document.querySelector(`.tu-card__head[data-tid="${CSS.escape(tid)}"]`);
+      const card = btn?.closest('.tu-card');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
 });
 
 on('admin:tu:copy-code', (el) => {
