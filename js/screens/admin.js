@@ -2976,22 +2976,38 @@ function _renderTeamApplications() {
 
 // ── Team Übersicht (Accordion) ─────────────────────────────
 function _renderTeamOverview() {
-  const mems  = state.db.members || {};
-  const vids  = state.db.videos  || {};
-  const teams = state.db.teams   || {};
-  const now   = Date.now();
-  const DAY   = 86400000;
+  const mems   = state.db.members || {};
+  const vids   = state.db.videos  || {};
+  const teams  = state.db.teams   || {};
+  const groups = state.db.groups  || {};
+  const now    = Date.now();
+  const DAY    = 86400000;
 
   // Synthesize entries for orphaned team_ids (member has team_id but no teams/ doc exists)
   const orphanedTids = [...new Set(
     Object.values(mems).map(m => m.team_id).filter(tid => tid && !teams[tid])
   )];
+
+  // Build legacy group entries from state.db.groups
+  const legacyEntries = Object.entries(groups).map(([gid, g]) => [gid, {
+    name: g.name || gid,
+    admin_uid: g.teamAdminKey || null,
+    status: 'legacy',
+    invite_code: null,
+    _legacy: true,
+    _gid: gid,
+    _memberKeys: Array.isArray(g.members) ? g.members : Object.values(g.members || {}),
+    _number: g.number,
+    _id: g.id,
+  }]);
+
   const allTeamEntries = [
     ...Object.entries(teams),
     ...orphanedTids.map(tid => [tid, {
       name: tid, admin_uid: null, status: 'orphaned', invite_code: null, _orphaned: true,
       _adminUid: Object.entries(mems).find(([, m]) => m.team_id === tid && m.role === 'team_admin')?.[0] || null,
     }]),
+    ...legacyEntries,
   ].sort(([, a], [, b]) => (a.name || '').localeCompare(b.name || ''));
 
   const allTeams = allTeamEntries;
@@ -3000,10 +3016,13 @@ function _renderTeamOverview() {
   const e = esc;
 
   return `<div class="tu-list">${allTeams.map(([tid, team]) => {
-    const memberKeys = [...new Set([
-      ...Object.entries(mems).filter(([, m]) => m.team_id === tid).map(([k]) => k),
-      ...(team.admin_uid ? [team.admin_uid] : []),
-      ...(team._adminUid  ? [team._adminUid]  : []),
+    // Legacy groups have their own member list; new teams look up by team_id on members
+    const memberKeys = team._legacy
+      ? (team._memberKeys || []).filter(k => mems[k])
+      : [...new Set([
+          ...Object.entries(mems).filter(([, m]) => m.team_id === tid).map(([k]) => k),
+          ...(team.admin_uid ? [team.admin_uid] : []),
+          ...(team._adminUid  ? [team._adminUid]  : []),
     ])].filter(k => mems[k]);
 
     const resolvedAdmin = team.admin_uid || team._adminUid || null;
@@ -3018,7 +3037,9 @@ function _renderTeamOverview() {
     const healthLabel  = dSince <= 7 ? 'Aktiv' : dSince <= 30 ? 'Träge' : 'Inaktiv';
     const isOpen       = _expandedTeams.has(tid);
 
-    const statusBadge = team._orphaned
+    const statusBadge = team._legacy
+      ? `<span class="ta-badge" style="background:rgba(99,102,241,.12);color:#4f46e5">📦 Legacy (altes System)</span>`
+      : team._orphaned
       ? `<span class="ta-badge" style="background:rgba(239,68,68,.12);color:#dc2626">⚠️ Kein Team-Dokument</span>`
       : team.status === 'verified'
       ? `<span class="ta-badge ta-badge--verified">✅ Verified</span>`
@@ -3063,7 +3084,7 @@ function _renderTeamOverview() {
     }).join('');
 
     return `
-      <div class="tu-card tu-card--${team._orphaned?'locked':team.status==='verified'?'verified':team.status==='locked'?'locked':'provisional'}">
+      <div class="tu-card tu-card--${team._legacy?'legacy':team._orphaned?'locked':team.status==='verified'?'verified':team.status==='locked'?'locked':'provisional'}">
         <button class="tu-card__head" data-action="admin:tu:toggle" data-tid="${e(tid)}">
           <div class="tu-card__head-left">
             <span class="tu-chevron">${isOpen ? '▾' : '▸'}</span>
@@ -3076,7 +3097,7 @@ function _renderTeamOverview() {
           <div class="tu-boss-row">
             ${bossAv}
             <span class="tu-boss-handle">👑 @${e(resolvedAdmin ? fbDec(resolvedAdmin) : '–')}</span>
-            <span class="tu-code" data-action="admin:tu:copy-code" data-code="${e(team.invite_code||'')}">${e(team.invite_code||'–')}</span>
+            ${!team._legacy ? `<span class="tu-code" data-action="admin:tu:copy-code" data-code="${e(team.invite_code||'')}">${e(team.invite_code||'–')}</span>` : team._id ? `<span class="tu-code" style="cursor:default">ID: ${e(team._id)} · Nr. ${e(String(team._number??'?'))}</span>` : ''}
           </div>
           <div class="tu-stats-row">
             <span class="tu-stat">👥 ${memberCount}</span>
@@ -3090,14 +3111,18 @@ function _renderTeamOverview() {
           <div class="tu-members-title">Mitglieder (${memberCount})</div>
           <div class="tu-members">${memberRows}</div>
           <div class="tu-team-actions">
-            ${team._orphaned
+            ${team._legacy
+              ? `<button class="btn btn--primary btn--sm" data-action="admin:tu:migrate-group" data-gid="${e(tid)}" data-name="${e(team.name)}" data-admin="${e(resolvedAdmin||'')}">🔄 In neues System migrieren</button>
+                 <button class="btn btn--ghost btn--sm" data-action="admin:tu:rename-group" data-gid="${e(tid)}" data-name="${e(team.name)}">✏️ Umbenennen</button>
+                 <button class="btn btn--danger btn--sm" data-action="admin:tu:delete-group" data-gid="${e(tid)}" data-name="${e(team.name)}">🗑️ Gruppe löschen</button>`
+              : team._orphaned
               ? `<button class="btn btn--primary btn--sm" data-action="admin:tu:repair" data-tid="${e(tid)}" data-admin="${e(resolvedAdmin||'')}" data-name="${e(team.name)}">🔧 Team-Dokument anlegen</button>`
               : `<button class="btn btn--ghost btn--sm" data-action="admin:tu:rename" data-tid="${e(tid)}" data-name="${e(team.name)}">✏️ Umbenennen</button>
             ${team.status !== 'verified' ? `<button class="btn btn--primary btn--sm" data-action="admin:tu:setstatus" data-tid="${e(tid)}" data-status="verified">✅ Verifizieren</button>` : ''}
             ${team.status !== 'provisional' ? `<button class="btn btn--ghost btn--sm" data-action="admin:tu:setstatus" data-tid="${e(tid)}" data-status="provisional">👁 Provisional</button>` : ''}
             ${team.status !== 'locked' ? `<button class="btn btn--ghost btn--sm" data-action="admin:tu:setstatus" data-tid="${e(tid)}" data-status="locked">🚫 Sperren</button>` : `<button class="btn btn--primary btn--sm" data-action="admin:tu:setstatus" data-tid="${e(tid)}" data-status="verified">✅ Entsperren</button>`}
-            <button class="btn btn--ghost btn--sm" data-action="admin:tu:new-code" data-tid="${e(tid)}">🔄 Neuer Code</button>`}
-            <button class="btn btn--danger btn--sm" data-action="admin:tu:delete-team" data-tid="${e(tid)}" data-name="${e(team.name)}">🗑️ Team löschen</button>
+            <button class="btn btn--ghost btn--sm" data-action="admin:tu:new-code" data-tid="${e(tid)}">🔄 Neuer Code</button>
+            <button class="btn btn--danger btn--sm" data-action="admin:tu:delete-team" data-tid="${e(tid)}" data-name="${e(team.name)}">🗑️ Team löschen</button>`}
           </div>
         </div>` : ''}
       </div>`;
@@ -3543,6 +3568,76 @@ on('admin:tu:new-code', (el) => {
   writeDB(`teams/${tid}/invite_code`, code);
   if (state.db.teams?.[tid]) state.db.teams[tid].invite_code = code;
   toast(`🔄 Neuer Code: ${code}`, 'success', 3000);
+  setTimeout(render, 300);
+});
+
+on('admin:tu:migrate-group', async (el) => {
+  const gid      = el.dataset.gid;
+  const name     = el.dataset.name;
+  const adminKey = el.dataset.admin;
+  if (!gid) return;
+  const g = state.db.groups?.[gid];
+  if (!g) return;
+
+  const teamId     = 'team_' + Date.now();
+  const inviteCode = _genInviteCode();
+  const memberKeys = Array.isArray(g.members) ? g.members : Object.values(g.members || {});
+
+  const teamRecord = { name, admin_uid: adminKey || null, status: 'provisional', invite_code: inviteCode, created_at: Date.now() };
+  writeDB(`teams/${teamId}`, teamRecord);
+  if (!state.db.teams) state.db.teams = {};
+  state.db.teams[teamId] = teamRecord;
+
+  memberKeys.forEach(k => {
+    writeDB(`members/${k}/team_id`, teamId);
+    if (state.db.members?.[k]) state.db.members[k].team_id = teamId;
+  });
+  if (adminKey) {
+    writeDB(`members/${adminKey}/role`, 'team_admin');
+    writeDB(`members/${adminKey}/team_id`, teamId);
+    if (state.db.members?.[adminKey]) { state.db.members[adminKey].role = 'team_admin'; state.db.members[adminKey].team_id = teamId; }
+  }
+  toast(`✅ "${name}" migriert · Code: ${inviteCode}`, 'success', 4000);
+  setTimeout(render, 300);
+});
+
+on('admin:tu:rename-group', (el) => {
+  const gid  = el.dataset.gid;
+  const name = el.dataset.name;
+  const modalId = 'tu-rename-group-modal';
+  openModal({
+    id: modalId, title: '✏️ Gruppe umbenennen',
+    body: `<div style="display:flex;flex-direction:column;gap:12px">
+      <input id="tu-rename-group-inp" class="ta-form__input" type="text" value="${esc(name)}" maxlength="50" autocomplete="off">
+      <button class="btn btn--primary btn--full" data-action="admin:tu:rename-group-confirm" data-gid="${esc(gid)}" data-modal="${modalId}">✅ Speichern</button>
+    </div>`,
+    actions: []
+  });
+  setTimeout(() => { const i = document.getElementById('tu-rename-group-inp'); if (i) { i.focus(); i.select(); } }, 100);
+});
+
+on('admin:tu:rename-group-confirm', (el) => {
+  const gid     = el.dataset.gid;
+  const modalId = el.dataset.modal;
+  const name    = document.getElementById('tu-rename-group-inp')?.value?.trim();
+  if (!name) { toast('Bitte Namen eingeben', 'error'); return; }
+  writeDB(`groups/${gid}/name`, name);
+  if (state.db.groups?.[gid]) state.db.groups[gid].name = name;
+  closeModal(modalId);
+  toast(`✅ Umbenannt zu "${name}"`, 'success', 2500);
+  setTimeout(render, 300);
+});
+
+on('admin:tu:delete-group', async (el) => {
+  const gid  = el.dataset.gid;
+  const name = el.dataset.name;
+  if (!gid) return;
+  const ok = await confirm({ title: `🗑️ Gruppe "${name}" löschen?`, body: 'Die Gruppe wird gelöscht. Members bleiben erhalten.', ok: 'Löschen', cancel: 'Abbrechen' });
+  if (!ok) return;
+  writeDB(`groups/${gid}`, null);
+  if (state.db.groups) delete state.db.groups[gid];
+  _expandedTeams.delete(gid);
+  toast(`🗑️ Gruppe "${name}" gelöscht`, 'success', 2500);
   setTimeout(render, 300);
 });
 

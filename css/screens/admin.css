@@ -1434,6 +1434,7 @@
 .tu-card--verified   { border-left: 3px solid #22c55e; }
 .tu-card--provisional{ border-left: 3px solid #eab308; }
 .tu-card--locked     { border-left: 3px solid #ef4444; opacity: .82; }
+.tu-card--legacy     { border-left: 3px solid #6366f1; }
 
 .tu-card__head {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
