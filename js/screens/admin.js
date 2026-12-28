@@ -6,7 +6,7 @@ import { state }   from '../state.js';
 import { t }       from '../i18n.js?v=20261227a';
 import { esc, avatarGradient, timeAgo, fbDec } from '../utils.js';
 import { on }      from '../events.js';
-import { writeDB } from '../firebase.js';
+import { writeDB, writeDBDirect } from '../firebase.js';
 import { toast }   from '../components/toast.js';
 import { confirm, openModal, closeModal } from '../components/modal.js';
 import { getTemplates, TEMPLATES } from '../features/adminTemplates.js';
@@ -1087,6 +1087,12 @@ function _registerHandlers() {
             found = true;
           }
         });
+        if (!found && m.team_id && (state.db.teams || {})[m.team_id]) {
+          const tid = m.team_id;
+          grouped[tid] = grouped[tid] || [];
+          grouped[tid].push([key, m]);
+          found = true;
+        }
         if (!found) ungrouped.push([key, m]);
       });
       listEl.innerHTML = _memberListHTML(filtered, grouped, ungrouped, groups);
@@ -1192,11 +1198,15 @@ function _registerHandlers() {
     const newTid  = el.dataset.tid;
     const modalId = el.dataset.modal;
     if (!key) return;
-    writeDB(`members/${key}/team_id`, newTid || null);
+    // Apply optimistically to local state before Firebase confirms
     if (state.db.members?.[key]) state.db.members[key].team_id = newTid || null;
     closeModal(modalId);
     toast(`@${key} → ${newTid ? '🏢 ' + (state.db.teams?.[newTid]?.name || newTid) : 'kein neues Team'}`, 'success');
-    setTimeout(render, 300);
+    render(); // immediate optimistic render
+    // Write directly (no debounce) so Firebase confirms before next sync cycle overwrites state
+    writeDBDirect(`members/${key}/team_id`, newTid || null)
+      .then(() => render()) // re-render once Firebase confirmed
+      .catch(() => {});
   });
 
   on('admin:member:set-group', (el) => {
