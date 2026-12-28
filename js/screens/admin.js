@@ -3404,7 +3404,7 @@ on('admin:tu:copy-code', (el) => {
 on('admin:tu:dm', (el) => {
   const key = el.dataset.key;
   if (!key) return;
-  Promise.all([import('./chat.js?v=20261227d'), import('../router.js')])
+  Promise.all([import('./chat.js?v=20261228a'), import('../router.js')])
     .then(([{ openDMWith }, { goScreen }]) => {
       openDMWith(fbDec(key));
       goScreen('chat');
