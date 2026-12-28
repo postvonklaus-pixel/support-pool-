@@ -1497,13 +1497,26 @@ function _registerHandlers() {
       writeDB('archivedStats/given',       state.db.archivedStats.given);
       writeDB('archivedStats/received',    state.db.archivedStats.received);
     }
+    // Delete videos belonging to this member
+    Object.entries(state.db.videos || {}).forEach(([vid, v]) => {
+      if ((v.ownerKey || v.owner || '').toLowerCase() === key.toLowerCase()) {
+        writeDB(`videos/${vid}`, null);
+      }
+    });
+    // Delete DM rooms where this member is a participant
+    Object.entries(state.db.chat?.dm || {}).forEach(([roomKey]) => {
+      const parts = roomKey.split('__');
+      if (parts.includes(key)) writeDB(`chat/dm/${roomKey}`, null);
+    });
     // Delete member record (makes username available again)
     writeDB(`members/${key}`, null);
+    // Update local state immediately so member disappears from list without waiting for Firebase sync
+    if (state.db.members) delete state.db.members[key];
     toast(`@${key} dauerhaft gelöscht`, 'success');
     if (_wg + _given + _recv > 0) {
       setTimeout(() => toast(`📦 Archiviert: ${_wg} wöchentl. · ${_given} gegeben · ${_recv} erhalten`, 'info', 5000), 600);
     }
-    setTimeout(render, 400);
+    render();
   });
 
   on('admin:vid:delete', async (el) => {
