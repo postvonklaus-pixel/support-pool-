@@ -203,6 +203,10 @@ export function render() {
   _ensureNovaListeners();
   _setupKeyboardHandling();
 
+  // Save DM list scroll position before full rebuild
+  const dmListEl    = document.querySelector('.dm-list') || document.getElementById('chat-content-area');
+  const savedDMScroll = (_chatTab === 'dm' && !_dmPartner) ? (dmListEl?.scrollTop || 0) : 0;
+
   const poolMsgs  = _poolMessages();
   const dmThreads = _dmThreads(cu);
   const unreadDM  = dmThreads.reduce((s, t) => s + t.unread, 0);
@@ -244,10 +248,16 @@ export function render() {
     }
     _setupScrollButton();
     if (el.classList.contains('active')) markPoolChatSeen();
-  } else if (_chatTab === 'dm' && !_dmPartner && _dmFocusHandle) {
-    // Scroll focused contact into view
+  } else if (_chatTab === 'dm' && !_dmPartner) {
     requestAnimationFrame(() => {
-      document.querySelector('.dm-row--focused')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (savedDMScroll > 0) {
+        // Restore scroll position after rebuild
+        const newDmList = document.querySelector('.dm-list') || document.getElementById('chat-content-area');
+        if (newDmList) newDmList.scrollTop = savedDMScroll;
+      } else if (_dmFocusHandle) {
+        // Scroll focused contact into view
+        document.querySelector('.dm-row--focused')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     });
   }
 }
@@ -513,10 +523,17 @@ function _renderDMList(cu, threads) {
             ${online ? '<span class="dm-row__online"></span>' : ''}
           </div>
           <div class="dm-row__body">
-            <div class="dm-row__name">${esc(m.name || fbDec(key))}${Object.keys(state.db.groups||{}).length > 1 ? (() => {
-              const grp = Object.values(state.db.groups||{}).find(g => (g.members||[]).includes(key));
-              return grp ? ` <span style="font-size:10px;color:var(--fg-3);font-weight:400">· ${esc(grp.name)}</span>` : '';
-            })() : ''}</div>
+            <div class="dm-row__name">${esc(m.name || fbDec(key))}${(() => {
+              // New team system takes priority
+              const teamName = m.team_id ? state.db.teams?.[m.team_id]?.name : null;
+              if (teamName) return ` <span style="font-size:10px;color:var(--fg-3);font-weight:400">· 🏢 ${esc(teamName)}</span>`;
+              // Fall back to old groups
+              if (Object.keys(state.db.groups||{}).length > 1) {
+                const grp = Object.values(state.db.groups||{}).find(g => (g.members||[]).includes(key));
+                if (grp) return ` <span style="font-size:10px;color:var(--fg-3);font-weight:400">· ${esc(grp.name)}</span>`;
+              }
+              return '';
+            })()}</div>
             <div class="dm-row__preview">${esc(lastMsg.slice(0, 48) || t('chatDMPreview'))}</div>
           </div>
           <div class="dm-row__aside">
