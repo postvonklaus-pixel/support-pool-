@@ -617,7 +617,7 @@ function _poolMessages() {
     .filter(m => m.text && (m.from || m.type === 'system'))
     .filter(m => _showSysMsgs || m.type !== 'system')
     .sort((a, b) => (a.ts || 0) - (b.ts || 0))
-    .slice(-60);
+    .slice(-400);
   if (_searchQuery) {
     const q = _searchQuery.toLowerCase();
     msgs = msgs.filter(m =>
@@ -635,7 +635,7 @@ function _dmMessages(cu, partner) {
     .map(([id, m]) => ({ id, ...m }))
     .filter(m => m.text && m.from)
     .sort((a, b) => (a.ts || 0) - (b.ts || 0))
-    .slice(-60);
+    .slice(-150);
 }
 
 function _dmThreads(cu) {
@@ -692,10 +692,14 @@ function _showReplyBar() {
 }
 
 // ── Chat cleanup — trim old messages in Firebase (no Cloud Functions on Spark plan) ──
-const POOL_MAX = 150, POOL_KEEP = 100;
-const DM_MAX   = 80,  DM_KEEP  = 60;
+// Higher limits so messages survive longer. Only admins trim the pool to avoid
+// race-condition mass-deletes when many members send simultaneously.
+const POOL_MAX = 500, POOL_KEEP = 400;
+const DM_MAX   = 200, DM_KEEP  = 150;
 
-function _trimPoolMessages() {
+function _trimPoolMessages(cu) {
+  // Only admins trim pool messages to prevent race-condition mass-deletion
+  if (state.db.members?.[cu]?.role !== 'admin') return;
   const raw = state.db.chat?.pool?.messages || {};
   const keys = Object.keys(raw);
   if (keys.length <= POOL_MAX) return;
@@ -733,7 +737,7 @@ function _sendPool(cu) {
   _clearTyping();
   _skipNextRender = true;
   writeDB(`chat/pool/messages/${msgId}`, msg);
-  _trimPoolMessages();
+  _trimPoolMessages(cu);
   const msgs = document.getElementById('pool-messages');
   if (msgs) {
     const empty = msgs.querySelector('.empty-state');
