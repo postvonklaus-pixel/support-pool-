@@ -346,7 +346,7 @@ function _renderStats() {
   const groups  = state.db.groups  || {};
   const videos  = state.db.videos  || {};
 
-  const groupCount    = Object.keys(groups).length;
+  const groupCount    = Object.keys(groups).length + Object.keys(state.db.teams || {}).length;
   const totalSupports = Object.values(members).reduce(
     (sum, m) => sum + (m.stats?.given || 0), 0
   ) + (state.db.archivedStats?.given || 0);

@@ -403,7 +403,7 @@ function _renderOverview() {
   const members  = Object.values(state.db.members || {});
   const active   = members.filter(m => m.status === 'active' && m.role !== 'admin').length;
   const online   = members.filter(m => (m.lastSeen || 0) > Date.now() - 10 * 60 * 1000).length;
-  const groups   = Object.keys(state.db.groups || {}).length;
+  const groups   = Object.keys(state.db.groups || {}).length + Object.keys(state.db.teams || {}).length;
   const allVids  = Object.values(state.db.videos || {});
   const openVids = allVids.filter(v => v.status !== 'done' && v.status !== 'expired').length;
   const totalMsg = Object.keys(state.db.messages || {}).length;
@@ -591,11 +591,19 @@ function _renderMembers() {
         found = true;
       }
     });
+    // Also count members that have a new-system team_id as "grouped"
+    if (!found && m.team_id && (state.db.teams || {})[m.team_id]) {
+      const tid = m.team_id;
+      grouped[tid] = grouped[tid] || [];
+      grouped[tid].push([key, m]);
+      found = true;
+    }
     if (!found) ungrouped.push([key, m]);
   });
 
   const ungroupedTotal = Object.entries(state.db.members || {}).filter(([k, m]) => {
     if (m.status === 'inactive' || m.role === 'admin') return false;
+    if (m.team_id && (state.db.teams || {})[m.team_id]) return false;
     return !Object.values(state.db.groups || {}).some(g => (g.members || []).includes(k));
   }).length;
 
@@ -616,7 +624,23 @@ function _renderMembers() {
 }
 
 function _memberListHTML(filtered, grouped, ungrouped, groups) {
+  const newTeams = state.db.teams || {};
   return `
+      ${Object.entries(newTeams).sort(([,a],[,b])=>(a.name||'').localeCompare(b.name||'')).map(([tid, team]) => {
+        const gm = grouped[tid] || [];
+        if (!gm.length) return '';
+        const statusColor = team.status==='verified'?'#22c55e':team.status==='locked'?'#ef4444':'#eab308';
+        return `<div class="admin-group" data-gid="${esc(tid)}">
+          <div class="admin-group__header" data-action="admin:group:toggle" data-group="${esc(tid)}" style="border-left:3px solid ${statusColor}">
+            <span class="admin-group__name">🏢 ${esc(team.name)}</span>
+            <span class="badge badge--primary">${gm.length}</span>
+            <svg class="admin-group__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="admin-group__body">
+            ${gm.map(([k, m]) => _adminMemberRow(k, m)).join('')}
+          </div>
+        </div>`;
+      }).join('')}
       ${Object.values(groups).sort((a, b) => (a.number||0) - (b.number||0)).map(g => {
         const gm = grouped[g.id] || [];
         if (!gm.length) return '';
@@ -909,8 +933,10 @@ function _renderMessages() {
 
 // ── Groups ─────────────────────────────────────────────────
 function _renderGroups() {
-  const groups = Object.values(state.db.groups || {})
+  const groups    = Object.values(state.db.groups || {})
     .sort((a, b) => (a.number||0) - (b.number||0));
+  const newTeams  = Object.entries(state.db.teams || {})
+    .sort(([, a], [, b]) => (a.name||'').localeCompare(b.name||''));
 
   const noGroupsHtml = `<div class="admin-empty">${t('adminNoGroups')}</div>`;
 
@@ -920,7 +946,27 @@ function _renderGroups() {
         ➕ ${t('adminTeamCreate') || 'Neues Team'}
       </button>
     </div>
-    ${!groups.length ? noGroupsHtml : `<div class="admin-groups-list">
+    ${newTeams.length ? `
+    <div style="font-size:11px;font-weight:700;color:var(--fg-3,#9ca3af);letter-spacing:.05em;margin-bottom:8px;margin-top:4px">🏢 NEUES TEAM-SYSTEM</div>
+    <div class="admin-groups-list" style="margin-bottom:12px">
+    ${newTeams.map(([tid, team]) => {
+      const memberCount = Object.values(state.db.members||{}).filter(m=>m.team_id===tid).length;
+      const statusColor = team.status==='verified'?'#22c55e':team.status==='locked'?'#ef4444':'#eab308';
+      const adminName = team.admin_uid ? (state.db.members?.[team.admin_uid]?.name || fbDec(team.admin_uid)) : '';
+      return `<div class="admin-group-card" style="border-left:3px solid ${statusColor}">
+        <div class="admin-group-card__head">
+          <div class="admin-group-card__name">${esc(team.name)}</div>
+          <span class="badge badge--primary">${memberCount} ${t('adminTabMembers')}</span>
+        </div>
+        <div class="admin-group-card__meta">
+          ${adminName ? `<span class="admin-group-card__admin">👑 @${esc(adminName)}</span>` : ''}
+          ${team.invite_code ? `<span class="admin-group-card__id">🔑 ${esc(team.invite_code)}</span>` : ''}
+          <span style="font-size:10px;color:${statusColor}">${team.status||'provisional'}</span>
+        </div>
+      </div>`;
+    }).join('')}
+    </div>` : ''}
+    ${!groups.length && !newTeams.length ? noGroupsHtml : groups.length ? `<div style="font-size:11px;font-weight:700;color:var(--fg-3,#9ca3af);letter-spacing:.05em;margin-bottom:8px">📁 POOL-GRUPPEN (Legacy)</div><div class="admin-groups-list">
     ${groups.map(g => {
       const gid     = g.id || '';
       const keys    = Array.isArray(g.members) ? g.members : Object.values(g.members || {});
@@ -946,7 +992,7 @@ function _renderGroups() {
         </div>
       </div>`;
     }).join('')}
-  </div>`}`;
+  </div>` : ''}`;
 }
 
 // ── Send weekly message to all active members ──────────────
