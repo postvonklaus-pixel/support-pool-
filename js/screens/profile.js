@@ -480,7 +480,7 @@ function _registerHandlers() {
     const partner = el.dataset.partner || el.dataset.handle;
     if (!partner) return;
     import('../components/modal.js').then(({ closeModal }) => closeModal('team-admin-modal'));
-    Promise.all([import('../screens/chat.js?v=20261228a'), import('../router.js')])
+    Promise.all([import('../screens/chat.js?v=20261229a'), import('../router.js')])
       .then(([{ openDMWith }, { goScreen }]) => {
         openDMWith(fbDec(partner));
         goScreen('chat');
@@ -1025,7 +1025,7 @@ function _openMyTeamModal() {
         const h = el.dataset.handle;
         if (!h) return;
         import('../components/modal.js').then(({ closeModal }) => closeModal('my-team-modal'));
-        Promise.all([import('../screens/chat.js?v=20261228a'), import('../router.js')])
+        Promise.all([import('../screens/chat.js?v=20261229a'), import('../router.js')])
           .then(([{ openDMWith }, { goScreen }]) => {
             openDMWith(fbDec(h));
             goScreen('chat');
