@@ -917,6 +917,7 @@ function _openMyTeamModal() {
           ? `<span class="myteam-vid-badge">${(t('teamVideoBadge')||'🎬 {n}').replace('{n}', memberVideos.length)}</span>`
           : `<span class="myteam-vid-badge myteam-vid-badge--none">—</span>`;
         const avHtml = avatarHtml(key, m, { size: 40 });
+        const bossBadgeText = (t('teamBossLabel') || '👑 Team Boss').replace(/^\S+\s/, '');
 
         if (isBoss) return `
           <div class="myteam-boss-row">
@@ -926,7 +927,7 @@ function _openMyTeamModal() {
             </div>
             <div class="myteam-boss-info">
               <span class="myteam-boss-handle">@${e(fbDec(key))}</span>
-              <span class="myteam-boss-sub"><span class="myteam-boss-badge">Team Boss</span>&nbsp;G:${given} · R:${recv} &nbsp;${vidBadge}</span>
+              <span class="myteam-boss-sub"><span class="myteam-boss-badge">${e(bossBadgeText)}</span>&nbsp;G:${given} · R:${recv} &nbsp;${vidBadge}</span>
             </div>
             <span class="myteam-boss-bal" style="color:${bColor};flex-shrink:0">${bal >= 0 ? '+' : ''}${bal}</span>
             <button class="btn btn--ghost btn--icon btn--sm" style="width:30px;height:30px;padding:3px;flex-shrink:0" data-action="profile:team:dm" data-handle="${e(key)}" title="DM">💬</button>
