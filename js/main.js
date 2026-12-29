@@ -332,20 +332,8 @@ function _setupNewMember(key, u) {
       const teams  = state.db.teams  || {};
       const groups = state.db.groups || {};
 
-      // New team system: auto-assign to smallest verified team with active boss (if no team yet)
-      const teamEntries = Object.entries(teams).filter(([tid, t]) =>
-        t.status === 'verified' && t.admin_uid && state.db.members?.[t.admin_uid]?.team_id === tid
-      );
-      if (teamEntries.length > 0 && !liveU.team_id) {
-        const memberCount = tid => Object.values(state.db.members || {}).filter(m => m.team_id === tid).length;
-        const [bestTid] = teamEntries.reduce((best, cur) =>
-          memberCount(cur[0]) < memberCount(best[0]) ? cur : best
-        );
-        wDB(`members/${key}/team_id`, bestTid);
-        if (state.db.members?.[key]) state.db.members[key].team_id = bestTid;
-      }
-
       // Old group assignment (legacy — only if no teams exist)
+      const teamEntries = Object.entries(teams);
       const groupEntries = Object.entries(groups);
       if (teamEntries.length === 0 && groupEntries.length > 0 && !liveU.group) {
         const toArr = (v) => Array.isArray(v) ? v : Object.values(v || {});

@@ -105,9 +105,9 @@ function _signInAnonymously(app) {
       const auth = firebase.auth(app);
       const unsub = auth.onAuthStateChanged(user => {
         unsub();
-        if (user) { _authUser = user; resolve(); return; }
+        if (user) { _authUser = user; resolve(); if (_pendingWrites.size) setTimeout(_flush, 100); return; }
         auth.signInAnonymously()
-          .then(cred => { _authUser = cred.user || cred; resolve(); })
+          .then(cred => { _authUser = cred.user || cred; resolve(); if (_pendingWrites.size) setTimeout(_flush, 100); })
           .catch(err => {
             console.warn('[firebase] anon auth failed (' + err.code + ')');
             toast('⚠️ Auth-Fehler: ' + err.code, 'error', 8000);
@@ -180,6 +180,11 @@ export function getPendingPaths() {
 
 const _flush = debounce(() => {
   if (!_db || !_pendingWrites.size) return;
+  if (!_authUser) {
+    // Auth not ready yet — retry after auth resolves
+    setTimeout(() => _pendingWrites.size && _flush(), 800);
+    return;
+  }
   const updates = {};
   _pendingWrites.forEach((val, path) => { updates[path] = val; });
   _pendingWrites.clear();
@@ -188,16 +193,6 @@ const _flush = debounce(() => {
       const code = err.code || err.message || 'unknown';
       console.error('[firebase] write error:', code);
       toast('⚠️ Speicherfehler: ' + code, 'error', 8000);
-      if (err.code === 'PERMISSION_DENIED') {
-        const app = firebase.app();
-        firebase.auth(app).signInAnonymously()
-          .then(cred => { _authUser = cred.user || cred; return _db.ref(_base || '/').update(updates); })
-          .then(() => toast('✅ Erneut gespeichert', 'success', 3000))
-          .catch(e2 => {
-            console.error('[firebase] retry write failed:', e2.code);
-            toast('❌ Retry fehlgeschlagen: ' + e2.code, 'error', 8000);
-          });
-      }
     });
 }, 300);
 
