@@ -248,8 +248,9 @@ export async function loginAs(username, { silent = false, isNew = false } = {}) 
 
   setState('currentUser', username);
 
-  // Link anonymous Firebase UID → handle+role for RTDB security rules
-  writeAuthLink(username, u.role || 'member', u.team_id || null);
+  // Link anonymous Firebase UID → handle+role for RTDB security rules.
+  // Awaited so privileged writes (settings/) only queue AFTER Firebase confirms the authLinks.
+  await writeAuthLink(username, u.role || 'member', u.team_id || null);
 
   // Track presence: write lastSeen + online flag, start heartbeat
   writeDB(`members/${username}/lastSeen`, Date.now());

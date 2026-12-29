@@ -226,9 +226,9 @@ export function getDBBase()  { return _base; }
 // ── AuthLink: map anonymous Firebase UID → handle+role ───
 // Called on every successful login so RTDB rules can verify identity.
 export function writeAuthLink(handle, role, teamId) {
-  if (!_db || !_authUser?.uid || !handle) return;
+  if (!_db || !_authUser?.uid || !handle) return Promise.resolve();
   const data = { handle, role: role || 'member', team_id: teamId || null, updated_at: Date.now() };
-  _db.ref('authLinks/' + _authUser.uid).set(data).catch(() => {});
+  return _db.ref('authLinks/' + _authUser.uid).set(data).catch(() => {});
 }
 
 // ── Presence ──────────────────────────────────────────────
