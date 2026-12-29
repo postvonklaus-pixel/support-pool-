@@ -3559,10 +3559,10 @@ on('admin:tu:make-boss', (el) => {
   const team    = state.db.teams?.[tid];
   if (!team) return;
   const oldBoss = team.admin_uid;
-  writeDB(`teams/${tid}/admin_uid`, key);
-  writeDB(`members/${key}/role`, 'team_admin');
-  writeDB(`members/${key}/team_id`, tid);
-  if (oldBoss && oldBoss !== key) writeDB(`members/${oldBoss}/role`, 'member');
+  writeDBDirect(`teams/${tid}/admin_uid`, key);
+  writeDBDirect(`members/${key}/role`, 'team_admin');
+  writeDBDirect(`members/${key}/team_id`, tid);
+  if (oldBoss && oldBoss !== key) writeDBDirect(`members/${oldBoss}/role`, 'member');
   if (state.db.teams?.[tid]) state.db.teams[tid].admin_uid = key;
   if (state.db.members?.[key]) { state.db.members[key].role = 'team_admin'; state.db.members[key].team_id = tid; }
   if (oldBoss && state.db.members?.[oldBoss]) state.db.members[oldBoss].role = 'member';
