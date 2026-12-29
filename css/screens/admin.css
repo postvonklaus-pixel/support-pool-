@@ -1325,7 +1325,7 @@
 .profile-team-join-input { flex: 1; min-width: 0; font-family: monospace; letter-spacing: .08em; text-transform: uppercase; }
 
 /* myteam-member-row2 — rich member row with avatar + stats */
-.myteam-member-row2 { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--border-subtle); }
+.myteam-member-row2 { display: flex; align-items: center; gap: 6px; padding: 8px 4px; border-bottom: 1px solid var(--border-subtle); }
 .myteam-member-row2:last-child { border-bottom: none; }
 /* avatarHtml renders either <img> or <div> — target both */
 .myteam-member-row2 > img,
@@ -1333,7 +1333,8 @@
 .myteam-member-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .myteam-member-handle2 { font-size: 13px; font-weight: 600; color: var(--accent-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .myteam-member-sub { font-size: 11px; color: var(--text-tertiary); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.myteam-member-bal { font-size: 13px; font-weight: 700; min-width: 36px; text-align: right; flex-shrink: 0; }
+/* compact icon buttons inside member rows — override default btn--icon 40px */
+.myteam-member-row2 .btn--icon { width: 30px; height: 30px; padding: 3px; font-size: 14px; }
 /* 3-stat row */
 .myteam-stats { display: flex; gap: 8px; margin-bottom: 14px; }
 
@@ -1369,7 +1370,7 @@
 }
 .myteam-boss-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .myteam-boss-top-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.myteam-boss-handle { font-size: 13px; font-weight: 700; color: #b45309; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.myteam-boss-handle { font-size: 13px; font-weight: 700; color: #b45309; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
 .myteam-boss-badge {
   display: inline-flex; align-items: center;
   background: rgba(234,179,8,.2); color: #92400e;

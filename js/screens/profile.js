@@ -940,9 +940,8 @@ function _openMyTeamModal() {
             ${avHtml}
             <div class="myteam-member-info">
               <span class="myteam-member-handle2">@${e(fbDec(key))}</span>
-              <span class="myteam-member-sub">G:${given} · R:${recv} &nbsp;${vidBadge}</span>
+              <span class="myteam-member-sub">G:${given} · R:${recv} &nbsp;<span style="color:${bColor};font-weight:700">${bal >= 0 ? '+' : ''}${bal}</span>&nbsp;${vidBadge}</span>
             </div>
-            <span class="myteam-member-bal" style="color:${bColor}">${bal >= 0 ? '+' : ''}${bal}</span>
             <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:dm" data-handle="${e(key)}" title="DM">💬</button>
             ${isTeamBoss ? `<button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:make-boss" data-handle="${e(key)}" title="Zum Boss machen">👑</button>` : ''}
             ${isTeamBoss ? `<button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:remove-member" data-handle="${e(key)}" title="Entfernen">✕</button>` : ''}
