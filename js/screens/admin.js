@@ -3573,11 +3573,11 @@ on('admin:tu:make-boss', (el) => {
 on('admin:tu:delete-member', async (el) => {
   const key = el.dataset.key;
   if (!key) return;
-  const ok = await confirm({ title: `🗑️ @${fbDec(key)} löschen?`, body: 'Mitglied und alle Profildaten werden dauerhaft entfernt.', ok: 'Löschen', cancel: 'Abbrechen' });
+  const ok = await confirm(`@${fbDec(key)} aus Team entfernen?`, 'Das Mitglied bleibt im Support Pool, verliert aber seine Team-Zuordnung.');
   if (!ok) return;
-  writeDB(`members/${key}`, null);
-  if (state.db.members) delete state.db.members[key];
-  toast(`🗑️ @${fbDec(key)} gelöscht`, 'success', 2000);
+  writeDB(`members/${key}/team_id`, null);
+  if (state.db.members?.[key]) state.db.members[key].team_id = null;
+  toast(`@${fbDec(key)} aus Team entfernt`, 'info', 2000);
   setTimeout(render, 300);
 });
 
@@ -3728,7 +3728,7 @@ on('admin:tu:delete-group', async (el) => {
   const gid  = el.dataset.gid;
   const name = el.dataset.name;
   if (!gid) return;
-  const ok = await confirm({ title: `🗑️ Gruppe "${name}" löschen?`, body: 'Die Gruppe wird gelöscht. Members bleiben erhalten.', ok: 'Löschen', cancel: 'Abbrechen' });
+  const ok = await confirm(`Gruppe "${name}" löschen?`, 'Die Gruppe wird gelöscht. Mitglieder bleiben erhalten.');
   if (!ok) return;
   writeDB(`groups/${gid}`, null);
   if (state.db.groups) delete state.db.groups[gid];
@@ -3769,11 +3769,7 @@ on('admin:tu:delete-team', async (el) => {
   const tid  = el.dataset.tid;
   const name = el.dataset.name;
   if (!tid) return;
-  const ok = await confirm({
-    title: `🗑️ Team "${name}" löschen?`,
-    body: 'Alle Mitglieder verlieren ihre Team-Zuordnung. Nicht rückgängig machbar.',
-    ok: 'Team löschen', cancel: 'Abbrechen'
-  });
+  const ok = await confirm(`Team "${name}" löschen?`, 'Alle Mitglieder verlieren ihre Team-Zuordnung. Nicht rückgängig machbar.');
   if (!ok) return;
   const adminUid = state.db.teams?.[tid]?.admin_uid;
   Object.entries(state.db.members || {}).forEach(([k, m]) => {
