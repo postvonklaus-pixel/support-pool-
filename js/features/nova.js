@@ -8,7 +8,7 @@
    ═══════════════════════════════════════════════════════ */
 
 import { state }  from '../state.js';
-import { writeDB } from '../firebase.js';
+import { writeDB, writeDBDirect } from '../firebase.js';
 
 export let novaIsTyping = false;
 
@@ -89,8 +89,8 @@ export async function checkAutoTrigger(message, chatId, lang) {
   const lastReply = state.db?.settings?.nova?.lastAutoReply?.[chatId] || 0;
   if (Date.now() - lastReply < RATE_MS) return;
 
-  // Update rate limit optimistically
-  writeDB(`settings/nova/lastAutoReply/${chatId}`, Date.now());
+  // Update rate limit optimistically (silent catch — non-admins can't write settings/)
+  writeDBDirect(`settings/nova/lastAutoReply/${chatId}`, Date.now()).catch(() => {});
   if (!state.db.settings) state.db.settings = {};
   if (!state.db.settings.nova) state.db.settings.nova = {};
   if (!state.db.settings.nova.lastAutoReply) state.db.settings.nova.lastAutoReply = {};
