@@ -288,8 +288,9 @@ export async function loginAs(username, { silent = false, isNew = false } = {}) 
   // Update header
   updateHeader(username, u);
 
-  // Auto weekly reset (runs silently on first login of each new week)
+  // Auto weekly reset + chat cleanup (admin only, runs silently)
   _checkAutoWeekReset();
+  _checkChatCleanup();
 
   // Client-side fallback for missed scheduled videos (CF is primary)
   import('./features/posting.js').then(m => m.checkPendingOnBoot());
@@ -365,6 +366,7 @@ function _setupNewMember(key, u) {
 
 // ── Auto Chat Cleanup (messages > 30 days, once per 24h) ─
 function _checkChatCleanup() {
+  if (!state.currentUser || state.db.members?.[state.currentUser]?.role !== 'admin') return;
   const lastCleanup = state.db.settings?.lastChatCleanup || 0;
   if (Date.now() - lastCleanup < 86400000) return;
 
@@ -386,6 +388,7 @@ function _checkChatCleanup() {
 
 // ── Auto Weekly Reset (Friday 00:00 WIB) ─────────────────
 function _checkAutoWeekReset() {
+  if (!state.currentUser || state.db.members?.[state.currentUser]?.role !== 'admin') return;
   const lastReset  = state.db.settings?.lastWeeklyReset || 0;
   const lastFriday = getLastFridayWIB();
   if (lastReset >= lastFriday) return;
