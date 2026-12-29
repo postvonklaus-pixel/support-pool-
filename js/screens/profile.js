@@ -1051,10 +1051,16 @@ function _openMyTeamModal() {
         const { confirm: dlgConfirm } = await import('../components/modal.js');
         const ok = await dlgConfirm(`@${fbDec(h)} zum Team Boss machen?`, 'Der bisherige Boss verliert seinen Boss-Status.');
         if (!ok) return;
+        const oldBoss = team.admin_uid;
         import('../firebase.js').then(({ writeDB: wDB }) => {
           wDB(`teams/${teamId}/admin_uid`, h);
+          wDB(`members/${h}/role`, 'team_admin');
+          wDB(`members/${h}/team_id`, teamId);
+          if (oldBoss && oldBoss !== h) wDB(`members/${oldBoss}/role`, 'member');
         });
         if (state.db.teams?.[teamId]) state.db.teams[teamId].admin_uid = h;
+        if (state.db.members?.[h]) { state.db.members[h].role = 'team_admin'; state.db.members[h].team_id = teamId; }
+        if (oldBoss && oldBoss !== h && state.db.members?.[oldBoss]) state.db.members[oldBoss].role = 'member';
         import('../components/modal.js').then(({ closeModal }) => closeModal('my-team-modal'));
         setTimeout(() => _openMyTeamModal(), 150);
         import('../components/toast.js').then(({ toast: tst }) => tst(`👑 @${fbDec(h)} ist jetzt Team Boss`, 'success', 3000));
@@ -1068,16 +1074,20 @@ function _openMyTeamModal() {
         );
         if (!ok) return;
         import('../firebase.js').then(({ writeDB: wDB }) => {
-          // Remove team_id from all members in this team
           Object.entries(state.db.members || {}).forEach(([k, m]) => {
-            if (m.team_id === teamId) wDB(`members/${k}/team_id`, null);
+            if (m.team_id === teamId) {
+              wDB(`members/${k}/team_id`, null);
+              wDB(`members/${k}/role`, 'member');
+            }
           });
+          if (team.admin_uid) wDB(`members/${team.admin_uid}/role`, 'member');
           wDB(`teams/${teamId}`, null);
         });
         // Update local state immediately
         Object.values(state.db.members || {}).forEach(m => {
-          if (m.team_id === teamId) m.team_id = null;
+          if (m.team_id === teamId) { m.team_id = null; m.role = 'member'; }
         });
+        if (team.admin_uid && state.db.members?.[team.admin_uid]) state.db.members[team.admin_uid].role = 'member';
         if (state.db.teams) delete state.db.teams[teamId];
         import('../components/modal.js').then(({ closeModal }) => closeModal('my-team-modal'));
         import('../components/toast.js').then(({ toast: tst }) => tst(`🗑 Team "${team.name}" gelöscht`, 'info', 3000));
