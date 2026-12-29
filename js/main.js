@@ -128,15 +128,19 @@ function onDBUpdate(snapshot) {
   _applyPendingWrites(pending); // re-apply unconfirmed optimistic writes
 
   // Auto-verify provisional teams that reached quality threshold (5 members + 20 supports)
-  Object.entries(state.db.teams || {}).forEach(([tid, team]) => {
-    if (team.status !== 'provisional') return;
-    const members  = Object.values(state.db.members || {}).filter(m => m.team_id === tid);
-    const supports = members.reduce((s, m) => s + (m.stats?.given || 0), 0);
-    if (members.length >= 5 && supports >= 20) {
-      writeDB(`teams/${tid}/status`, 'verified');
-      team.status = 'verified';
-    }
-  });
+  // Only run when logged-in admin can authorize the write
+  const _isAdmin = state.currentUser && state.db.members?.[state.currentUser]?.role === 'admin';
+  if (_isAdmin) {
+    Object.entries(state.db.teams || {}).forEach(([tid, team]) => {
+      if (team.status !== 'provisional') return;
+      const members  = Object.values(state.db.members || {}).filter(m => m.team_id === tid);
+      const supports = members.reduce((s, m) => s + (m.stats?.given || 0), 0);
+      if (members.length >= 5 && supports >= 20) {
+        writeDB(`teams/${tid}/status`, 'verified');
+        team.status = 'verified';
+      }
+    });
+  }
 
   // Notify all subscribers
   setState('db', state.db);
