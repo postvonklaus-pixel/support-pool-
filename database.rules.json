@@ -23,7 +23,7 @@
           },
 
           "team_id": {
-            ".write": "auth != null && (root.child('authLinks').child(auth.uid).child('role').val() === 'admin' || (root.child('authLinks').child(auth.uid).child('role').val() === 'team_admin' && root.child('authLinks').child(auth.uid).child('team_id').val() === newData.val()))"
+            ".write": "auth != null && (root.child('authLinks').child(auth.uid).child('role').val() === 'admin' || (root.child('authLinks').child(auth.uid).child('role').val() === 'team_admin' && (root.child('authLinks').child(auth.uid).child('team_id').val() === newData.val() || (!newData.exists() && root.child('authLinks').child(auth.uid).child('team_id').val() === data.val()))) || (root.child('authLinks').child(auth.uid).child('handle').val() === $handle && (!newData.exists() || root.child('sp6/teams').child(newData.val()).child('status').val() === 'verified')))"
           }
         }
       },
