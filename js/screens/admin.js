@@ -3575,8 +3575,9 @@ on('admin:tu:delete-member', async (el) => {
   if (!key) return;
   const ok = await confirm(`@${fbDec(key)} aus Team entfernen?`, 'Das Mitglied bleibt im Support Pool, verliert aber seine Team-Zuordnung.');
   if (!ok) return;
-  writeDB(`members/${key}/team_id`, null);
-  if (state.db.members?.[key]) state.db.members[key].team_id = null;
+  writeDBDirect(`members/${key}/team_id`, null);
+  writeDBDirect(`members/${key}/role`, 'member');
+  if (state.db.members?.[key]) { state.db.members[key].team_id = null; state.db.members[key].role = 'member'; }
   toast(`@${fbDec(key)} aus Team entfernt`, 'info', 2000);
   setTimeout(render, 300);
 });
@@ -3774,16 +3775,16 @@ on('admin:tu:delete-team', async (el) => {
   const adminUid = state.db.teams?.[tid]?.admin_uid;
   Object.entries(state.db.members || {}).forEach(([k, m]) => {
     if (m.team_id === tid) {
-      writeDB(`members/${k}/team_id`, null);
-      writeDB(`members/${k}/role`, 'member');
+      writeDBDirect(`members/${k}/team_id`, null);
+      writeDBDirect(`members/${k}/role`, 'member');
       if (state.db.members?.[k]) { state.db.members[k].team_id = null; state.db.members[k].role = 'member'; }
     }
   });
   if (adminUid) {
-    writeDB(`members/${adminUid}/role`, 'member');
+    writeDBDirect(`members/${adminUid}/role`, 'member');
     if (state.db.members?.[adminUid]) state.db.members[adminUid].role = 'member';
   }
-  writeDB(`teams/${tid}`, null);
+  writeDBDirect(`teams/${tid}`, null);
   if (state.db.teams) delete state.db.teams[tid];
   _expandedTeams.delete(tid);
   toast(`🗑️ Team "${name}" gelöscht`, 'success', 3000);

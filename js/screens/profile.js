@@ -278,11 +278,11 @@ export function render() {
         <button class="btn btn--primary btn--full" data-action="profile:my-team">
           👥 ${t('profileMyTeam') || 'Mein Team'}
         </button>` : ''}
-        ${(u.role === 'team_admin' || Object.values(state.db.teams || {}).some(tm => tm.admin_uid === cu)) ? `
+        ${(u.role === 'team_admin' || u.team_id || Object.values(state.db.teams || {}).some(tm => tm.admin_uid === cu)) ? `
         <button class="btn btn--primary btn--full" data-action="profile:my-team-new">
-          ${t('teamManageBtn') || '🏢 Mein Team verwalten'}
+          ${t('teamManageBtn') || '🏢 Mein Team'}
         </button>` : ''}
-        ${!u.role || (u.role !== 'admin' && u.role !== 'team_admin' && u.role !== 'team-admin' && !Object.values(state.db.teams || {}).some(tm => tm.admin_uid === cu)) ? (() => {
+        ${!u.role || (u.role !== 'admin' && u.role !== 'team_admin' && u.role !== 'team-admin' && !u.team_id && !Object.values(state.db.teams || {}).some(tm => tm.admin_uid === cu)) ? (() => {
           const myApp   = (state.db.teamApplications || {})[cu];
           const tLevel  = _trustLevel(u);
           const rateLim = _teamRateLimit(cu);
@@ -1052,12 +1052,10 @@ function _openMyTeamModal() {
         const ok = await dlgConfirm(`@${fbDec(h)} zum Team Boss machen?`, 'Der bisherige Boss verliert seinen Boss-Status.');
         if (!ok) return;
         const oldBoss = team.admin_uid;
-        import('../firebase.js').then(({ writeDB: wDB }) => {
-          wDB(`teams/${teamId}/admin_uid`, h);
-          wDB(`members/${h}/role`, 'team_admin');
-          wDB(`members/${h}/team_id`, teamId);
-          if (oldBoss && oldBoss !== h) wDB(`members/${oldBoss}/role`, 'member');
-        });
+        writeDBDirect(`teams/${teamId}/admin_uid`, h);
+        writeDBDirect(`members/${h}/role`, 'team_admin');
+        writeDBDirect(`members/${h}/team_id`, teamId);
+        if (oldBoss && oldBoss !== h) writeDBDirect(`members/${oldBoss}/role`, 'member');
         if (state.db.teams?.[teamId]) state.db.teams[teamId].admin_uid = h;
         if (state.db.members?.[h]) { state.db.members[h].role = 'team_admin'; state.db.members[h].team_id = teamId; }
         if (oldBoss && oldBoss !== h && state.db.members?.[oldBoss]) state.db.members[oldBoss].role = 'member';
@@ -1073,16 +1071,14 @@ function _openMyTeamModal() {
           'Alle Mitglieder werden aus dem Team entfernt. Dieser Vorgang kann nicht rückgängig gemacht werden.'
         );
         if (!ok) return;
-        import('../firebase.js').then(({ writeDB: wDB }) => {
-          Object.entries(state.db.members || {}).forEach(([k, m]) => {
-            if (m.team_id === teamId) {
-              wDB(`members/${k}/team_id`, null);
-              wDB(`members/${k}/role`, 'member');
-            }
-          });
-          if (team.admin_uid) wDB(`members/${team.admin_uid}/role`, 'member');
-          wDB(`teams/${teamId}`, null);
+        Object.entries(state.db.members || {}).forEach(([k, m]) => {
+          if (m.team_id === teamId) {
+            writeDBDirect(`members/${k}/team_id`, null);
+            writeDBDirect(`members/${k}/role`, 'member');
+          }
         });
+        if (team.admin_uid) writeDBDirect(`members/${team.admin_uid}/role`, 'member');
+        writeDBDirect(`teams/${teamId}`, null);
         // Update local state immediately
         Object.values(state.db.members || {}).forEach(m => {
           if (m.team_id === teamId) { m.team_id = null; m.role = 'member'; }
