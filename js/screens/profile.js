@@ -905,6 +905,8 @@ function _openMyTeamModal() {
     import('../utils.js').then(({ esc: e, fbDec, copyToClipboard, avatarHtml }) => {
       const videos = state.db.videos || {};
 
+      const isTeamBoss = cu === team.admin_uid || (state.db.members?.[cu]?.role === 'admin');
+
       const memberRow = (key, m, isBoss) => {
         const bal    = (m.stats?.given || 0) - (m.stats?.received || 0);
         const bColor = bal >= 0 ? 'var(--color-success,#22c55e)' : '#ef4444';
@@ -942,7 +944,8 @@ function _openMyTeamModal() {
             </div>
             <span class="myteam-member-bal" style="color:${bColor}">${bal >= 0 ? '+' : ''}${bal}</span>
             <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:dm" data-handle="${e(key)}" title="DM">💬</button>
-            <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:remove-member" data-handle="${e(key)}" title="Entfernen">✕</button>
+            ${isTeamBoss ? `<button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:make-boss" data-handle="${e(key)}" title="Zum Boss machen">👑</button>` : ''}
+            ${isTeamBoss ? `<button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:remove-member" data-handle="${e(key)}" title="Entfernen">✕</button>` : ''}
           </div>`;
       };
 
@@ -989,7 +992,8 @@ function _openMyTeamModal() {
             <input class="ta-form__input" id="myteam-add-input" type="text" placeholder="${t('teamModalAddPh')||'@handle hinzufügen'}" autocomplete="off" style="flex:1;min-width:0">
             <button class="btn btn--primary btn--sm" data-action="profile:team:add-member">${t('teamModalAddBtn')||'+ Hinzufügen'}</button>
           </div>
-          <button class="btn btn--primary btn--full" data-action="profile:team:pool-chat" style="margin-top:8px;margin-bottom:8px">${t('teamModalPoolChat')||'💬 Pool-Chat öffnen'}</button>
+          <button class="btn btn--primary btn--full" data-action="profile:team:pool-chat" style="margin-top:8px;margin-bottom:4px">${t('teamModalPoolChat')||'💬 Pool-Chat öffnen'}</button>
+          ${isTeamBoss ? `<button class="btn btn--danger btn--full" data-action="profile:team:delete" style="margin-top:4px;margin-bottom:8px">🗑 ${t('teamDeleteBtn')||'Team löschen'}</button>` : ''}
         `,
       });
 
@@ -1039,6 +1043,44 @@ function _openMyTeamModal() {
         import('../components/modal.js').then(({ closeModal }) => closeModal('my-team-modal'));
         setTimeout(() => _openMyTeamModal(), 150);
         import('../components/toast.js').then(({ toast: tst }) => tst(`@${h} aus Team entfernt`, 'info', 2000));
+      });
+
+      on('profile:team:make-boss', async (el) => {
+        const h = el.dataset.handle;
+        if (!h) return;
+        const { confirm: dlgConfirm } = await import('../components/modal.js');
+        const ok = await dlgConfirm(`@${fbDec(h)} zum Team Boss machen?`, 'Der bisherige Boss verliert seinen Boss-Status.');
+        if (!ok) return;
+        import('../firebase.js').then(({ writeDB: wDB }) => {
+          wDB(`teams/${teamId}/admin_uid`, h);
+        });
+        if (state.db.teams?.[teamId]) state.db.teams[teamId].admin_uid = h;
+        import('../components/modal.js').then(({ closeModal }) => closeModal('my-team-modal'));
+        setTimeout(() => _openMyTeamModal(), 150);
+        import('../components/toast.js').then(({ toast: tst }) => tst(`👑 @${fbDec(h)} ist jetzt Team Boss`, 'success', 3000));
+      });
+
+      on('profile:team:delete', async () => {
+        const { confirm: dlgConfirm } = await import('../components/modal.js');
+        const ok = await dlgConfirm(
+          `Team "${team.name}" endgültig löschen?`,
+          'Alle Mitglieder werden aus dem Team entfernt. Dieser Vorgang kann nicht rückgängig gemacht werden.'
+        );
+        if (!ok) return;
+        import('../firebase.js').then(({ writeDB: wDB }) => {
+          // Remove team_id from all members in this team
+          Object.entries(state.db.members || {}).forEach(([k, m]) => {
+            if (m.team_id === teamId) wDB(`members/${k}/team_id`, null);
+          });
+          wDB(`teams/${teamId}`, null);
+        });
+        // Update local state immediately
+        Object.values(state.db.members || {}).forEach(m => {
+          if (m.team_id === teamId) m.team_id = null;
+        });
+        if (state.db.teams) delete state.db.teams[teamId];
+        import('../components/modal.js').then(({ closeModal }) => closeModal('my-team-modal'));
+        import('../components/toast.js').then(({ toast: tst }) => tst(`🗑 Team "${team.name}" gelöscht`, 'info', 3000));
       });
     });
   });
