@@ -925,14 +925,11 @@ function _openMyTeamModal() {
               <span class="myteam-boss-av-crown">👑</span>
             </div>
             <div class="myteam-boss-info">
-              <div class="myteam-boss-top-row">
-                <span class="myteam-boss-handle">@${e(fbDec(key))}</span>
-                <span class="myteam-boss-badge">Team Boss</span>
-              </div>
-              <span class="myteam-boss-sub">G:${given} · R:${recv} &nbsp;${vidBadge}</span>
+              <span class="myteam-boss-handle">@${e(fbDec(key))}</span>
+              <span class="myteam-boss-sub"><span class="myteam-boss-badge">Team Boss</span>&nbsp;G:${given} · R:${recv} &nbsp;${vidBadge}</span>
             </div>
-            <span class="myteam-boss-bal" style="color:${bColor}">${bal >= 0 ? '+' : ''}${bal}</span>
-            <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:dm" data-handle="${e(key)}" title="DM">💬</button>
+            <span class="myteam-boss-bal" style="color:${bColor};flex-shrink:0">${bal >= 0 ? '+' : ''}${bal}</span>
+            <button class="btn btn--ghost btn--icon btn--sm" style="width:30px;height:30px;padding:3px;flex-shrink:0" data-action="profile:team:dm" data-handle="${e(key)}" title="DM">💬</button>
           </div>`;
 
         return `
@@ -942,9 +939,9 @@ function _openMyTeamModal() {
               <span class="myteam-member-handle2">@${e(fbDec(key))}</span>
               <span class="myteam-member-sub">G:${given} · R:${recv} &nbsp;<span style="color:${bColor};font-weight:700">${bal >= 0 ? '+' : ''}${bal}</span>&nbsp;${vidBadge}</span>
             </div>
-            <button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:dm" data-handle="${e(key)}" title="DM">💬</button>
-            ${isTeamBoss ? `<button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:make-boss" data-handle="${e(key)}" title="Zum Boss machen">👑</button>` : ''}
-            ${isTeamBoss ? `<button class="btn btn--ghost btn--icon btn--sm" data-action="profile:team:remove-member" data-handle="${e(key)}" title="Entfernen">✕</button>` : ''}
+            <button class="btn btn--ghost btn--icon btn--sm" style="width:30px;height:30px;padding:3px;flex-shrink:0" data-action="profile:team:dm" data-handle="${e(key)}" title="DM">💬</button>
+            ${isTeamBoss ? `<button class="btn btn--ghost btn--icon btn--sm" style="width:28px;height:28px;padding:2px;flex-shrink:0" data-action="profile:team:make-boss" data-handle="${e(key)}" title="Zum Boss machen">👑</button>` : ''}
+            ${isTeamBoss ? `<button class="btn btn--ghost btn--icon btn--sm" style="width:28px;height:28px;padding:2px;flex-shrink:0" data-action="profile:team:remove-member" data-handle="${e(key)}" title="Entfernen">✕</button>` : ''}
           </div>`;
       };
 
