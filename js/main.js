@@ -332,8 +332,10 @@ function _setupNewMember(key, u) {
       const teams  = state.db.teams  || {};
       const groups = state.db.groups || {};
 
-      // New team system: auto-assign to smallest non-locked team (if no team yet)
-      const teamEntries = Object.entries(teams).filter(([, t]) => t.status !== 'locked');
+      // New team system: auto-assign to smallest verified team with active boss (if no team yet)
+      const teamEntries = Object.entries(teams).filter(([tid, t]) =>
+        t.status === 'verified' && t.admin_uid && state.db.members?.[t.admin_uid]?.team_id === tid
+      );
       if (teamEntries.length > 0 && !liveU.team_id) {
         const memberCount = tid => Object.values(state.db.members || {}).filter(m => m.team_id === tid).length;
         const [bestTid] = teamEntries.reduce((best, cur) =>
