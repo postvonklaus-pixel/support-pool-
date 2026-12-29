@@ -7,7 +7,7 @@ import { t }          from '../i18n.js?v=20261227a';
 import { esc, avatarGradient, avatarHtml, getNextFridayWIB, todayWIB, getNextMidnightWIB, fmtCountdown, fbDec, compressImage } from '../utils.js';
 import { on }         from '../events.js';
 import { progressRing, streakFlames } from '../components/progress.js';
-import { renderAchievements, ACHIEVEMENTS } from '../features/achievements.js';
+import { renderAchievements, ACHIEVEMENTS, novaLegendInfo } from '../features/achievements.js';
 import { isVerified, VERIFIED_BADGE } from '../features/verification.js';
 import { writeDB, writeDBDirect, promoteToTeamAdmin } from '../firebase.js';
 import { toast }      from '../components/toast.js';
@@ -391,6 +391,41 @@ function _registerHandlers() {
   on('settings:logout', () => {
     if (window._nova?.logout) window._nova.logout();
     else import('../main.js').then(m => m.logout());
+  });
+
+  on('profile:nova-legend:detail', (el) => {
+    const existing = document.getElementById('nova-legend-popup');
+    if (existing) { existing.remove(); return; }
+    const cu   = state.currentUser;
+    const u    = state.db.members?.[cu] || {};
+    const info = novaLegendInfo(u);
+    const tier = info.tier;
+    const color = tier?.color || '#888';
+    const icon  = info.level >= 13 ? '💎' : info.level >= 11 ? '🔮' : info.level >= 9 ? '💠' : info.level >= 7 ? '🏅' : info.level >= 5 ? '✨' : info.level >= 3 ? '⭐' : info.level >= 1 ? '🥉' : '⬡';
+    const tierName = tier ? t(tier.nameKey) : '';
+    const nextLabel = tier ? (t('achNovaLegNext') || '').replace('{n}', info.daysToNext).replace('{next}', info.level + 1)
+                           : (t('achNovaLegStart') || '').replace('{n}', info.daysToNext);
+    const daysLabel = (t('achNovaLegDays') || '{n} aktive Tage').replace('{n}', info.days);
+    const popup = document.createElement('div');
+    popup.id = 'nova-legend-popup';
+    popup.className = 'nova-legend-popup';
+    popup.style.setProperty('--nlc-pop', color);
+    popup.innerHTML = `
+      <div class="nova-legend-popup__icon">${icon}</div>
+      <div class="nova-legend-popup__title" style="color:${color}">${t('achNovaLeg') || 'NOVA LEGENDE'}</div>
+      ${tier ? `<div class="nova-legend-popup__tier" style="color:${color}">Lv. ${info.level} · ${tierName}</div>` : ''}
+      <div class="nova-legend-popup__row">📅 ${daysLabel}</div>
+      <div class="nova-legend-popup__next">⏳ ${nextLabel}</div>`;
+    document.body.appendChild(popup);
+    setTimeout(() => {
+      const dismiss = (e) => {
+        if (!popup.contains(e.target) && e.target !== el && !el.contains(e.target)) {
+          popup.remove();
+          document.removeEventListener('click', dismiss);
+        }
+      };
+      document.addEventListener('click', dismiss);
+    }, 10);
   });
 
   on('profile:my-team', () => {

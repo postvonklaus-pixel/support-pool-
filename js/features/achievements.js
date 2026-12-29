@@ -26,6 +26,26 @@ const ACH_DEFS = [
   { id: 'verified',       icon: '✅', key: 'achVerified',  descKey: 'achVerifiedDesc', cond: u => isVerified(u) },
 ];
 
+// ── Nova Legende: endless endgame achievement ─────────────
+// One level per 7 active days (supportDays / activeDays array).
+const NOVA_TIERS = [
+  { minLevel: 1,  nameKey: 'novaLegBronze',  color: '#cd7f32', glow: 1 },
+  { minLevel: 3,  nameKey: 'novaLegSilver',  color: '#c0c0c0', glow: 2 },
+  { minLevel: 5,  nameKey: 'novaLegGold',    color: '#ffd700', glow: 3 },
+  { minLevel: 7,  nameKey: 'novaLegPlat',    color: '#e2e8f0', glow: 4 },
+  { minLevel: 9,  nameKey: 'novaLegDia',     color: '#67e8f9', glow: 5 },
+  { minLevel: 11, nameKey: 'novaLegNova',    color: '#c084fc', glow: 6 },
+  { minLevel: 13, nameKey: 'novaLegLegend',  color: '#facc15', glow: 7 },
+];
+
+export function novaLegendInfo(u) {
+  const days      = (u.supportDays || u.activeDays || []).length;
+  const level     = Math.floor(days / 7);
+  const daysToNext = level === 0 ? 7 - days : 7 - (days % 7 || 7);
+  const tier      = [...NOVA_TIERS].reverse().find(ti => level >= ti.minLevel) || null;
+  return { level, days, daysToNext: daysToNext <= 0 ? 7 : daysToNext, tier };
+}
+
 function _achievTitle(def) {
   return def.key ? t(def.key) : def.title;
 }
@@ -56,16 +76,46 @@ export function checkAchievements(cu) {
 export function renderAchievements(cu) {
   const u        = state.db.members?.[cu] || {};
   const unlocked = new Set(u.achievements || []);
+  const info     = novaLegendInfo(u);
+  const tier     = info.tier;
+
+  // 16th tile: Nova Legende (always visible, never "done" — level grows endlessly)
+  const novaIcon  = tier ? (info.level >= 13 ? '💎' : info.level >= 11 ? '🔮' : info.level >= 9 ? '💠' : info.level >= 7 ? '🏅' : info.level >= 5 ? '✨' : info.level >= 3 ? '⭐' : '🥉') : '⬡';
+  const tierName  = tier ? t(tier.nameKey) : '';
+  const glowClass = tier ? `achievement-badge--nova-glow-${tier.glow}` : '';
+  const nextLvl   = info.level + 1;
+  const toNextKey = tier ? 'achNovaLegNext' : 'achNovaLegStart';
+  const toNextTxt = (t(toNextKey) || '')
+    .replace('{n}', info.daysToNext)
+    .replace('{next}', nextLvl);
+
+  const novaTile = `
+    <div class="achievement-badge achievement-badge--nova-legend ${glowClass}"
+         style="${tier ? `--nlc:${tier.color}` : ''}"
+         data-action="profile:nova-legend:detail"
+         data-level="${info.level}"
+         data-days="${info.days}"
+         data-toNext="${info.daysToNext}"
+         data-nextLvl="${nextLvl}"
+         data-tierName="${tierName}">
+      <div class="achievement-badge__icon nova-legend__icon">${novaIcon}</div>
+      <div class="achievement-badge__title">${t('achNovaLeg') || 'NOVA LEGENDE'}</div>
+      ${tier
+        ? `<div class="nova-legend__level" style="color:var(--nlc,#facc15)">Lv. ${info.level}</div>
+           <div class="nova-legend__tier" style="color:var(--nlc,#facc15)">${tierName}</div>`
+        : `<div class="nova-legend__level nova-legend__level--zero">${toNextTxt}</div>`}
+    </div>`;
 
   return `
     <div class="achievements-grid">
       ${ACHIEVEMENTS.map(a => {
         const done = unlocked.has(a.id);
-        return `<div class="achievement-badge ${done ? 'achievement-badge--done' : ''}" title="${a.title}: ${a.desc}">
+        return `<div class="achievement-badge ${done ? 'achievement-badge--done' : ''}">
           <div class="achievement-badge__icon">${a.icon}</div>
           <div class="achievement-badge__title">${_achievTitle(a)}</div>
         </div>`;
       }).join('')}
+      ${novaTile}
     </div>
   `;
 }
